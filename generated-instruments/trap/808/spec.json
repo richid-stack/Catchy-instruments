@@ -1,0 +1,418 @@
+{
+ "name": "Trap 808",
+ "genre": "trap",
+ "type": "808",
+ "description": "808 basses from real 808 one-shots. Each patch plays its sample at its own pitch and re-pitches it across the keyboard (mono, so a new note cuts the last one); the multi-sample patches switch between the recorded pitches. Every sample was screened by rendering it across the keys: fundamental within 30 cents and level within 8 dB.",
+ "default_patch": "purewater",
+ "match_loudness": true,
+ "target_rms_db": -22.0,
+ "measure": {
+  "keys": [
+   28,
+   48,
+   4
+  ],
+  "vel": 100,
+  "dur": 1.0,
+  "window_s": 1.0
+ },
+ "max_trim_db": 18,
+ "patches": [
+  {
+   "id": "purewater",
+   "name": "Pure Water 808",
+   "note": "Five 808s recorded at different pitches (C1 to G1), switching between them as you play up the keyboard.",
+   "source": {
+    "pack": "pure-water-rnb-flips",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "include": "(?i)/91V_PW_808_bass_(careful_D#|flawless_C|skip_it_C|slap_D#|walk_away_G)\\.wav$",
+     "key_span": 26,
+     "key_range": [
+      21,
+      60
+     ]
+    }
+   },
+   "balance": {
+    "keys": [
+     24,
+     52
+    ],
+    "max_db": 6,
+    "strength": 0.8,
+    "window_s": 0.6
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.18,
+    "mono": true,
+    "mono_release_s": 0.04,
+    "highpass_hz": 18,
+    "dynamic_range_db": 18
+   }
+  },
+  {
+   "id": "bamba",
+   "name": "Bamba 808",
+   "note": "Three Bamba 808s (C1 and F1), switching by pitch.",
+   "source": {
+    "pack": "bamba",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "include": "(?i)/FA_BA_(01_808_1|03_808_2|04_808_2)\\.wav$",
+     "key_span": 26,
+     "key_range": [
+      21,
+      60
+     ]
+    }
+   },
+   "balance": {
+    "keys": [
+     24,
+     52
+    ],
+    "max_db": 6,
+    "strength": 0.8,
+    "window_s": 0.6
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.18,
+    "mono": true,
+    "mono_release_s": 0.04,
+    "highpass_hz": 18,
+    "dynamic_range_db": 18
+   }
+  },
+  {
+   "id": "delusion",
+   "name": "Delusion 808",
+   "note": "Delusion Vol 2 808, re-pitched.",
+   "source": {
+    "pack": "delusion2",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "include": "(?i)/808_4\\.wav$",
+     "key_span": 40,
+     "key_range": [
+      21,
+      60
+     ]
+    }
+   },
+   "balance": {
+    "keys": [
+     24,
+     52
+    ],
+    "max_db": 6,
+    "strength": 0.8,
+    "window_s": 0.6
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.18,
+    "mono": true,
+    "mono_release_s": 0.04,
+    "highpass_hz": 18,
+    "dynamic_range_db": 18
+   }
+  },
+  {
+   "id": "franchise",
+   "name": "Franchise (deep)",
+   "note": "Very deep, long 808, re-pitched.",
+   "source": {
+    "pack": "jazzfeezy-jazzfeezy-x-sikky-beats-verified-bounce-nu-drill",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "include": "(?i)/JSB_VBND_C_808_franchise\\.wav$",
+     "key_span": 40,
+     "key_range": [
+      21,
+      60
+     ]
+    }
+   },
+   "balance": {
+    "keys": [
+     24,
+     52
+    ],
+    "max_db": 6,
+    "strength": 0.8,
+    "window_s": 0.6
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.18,
+    "mono": true,
+    "mono_release_s": 0.04,
+    "highpass_hz": 18,
+    "dynamic_range_db": 18
+   }
+  },
+  {
+   "id": "fat_amy",
+   "name": "Fat Amy",
+   "note": "Round, long 808, re-pitched.",
+   "source": {
+    "pack": "jazzfeezy-jazzfeezy-x-sikky-beats-verified-bounce-nu-drill",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "include": "(?i)/JSB_VBND_C_808_fat_amy\\.wav$",
+     "key_span": 40,
+     "key_range": [
+      21,
+      60
+     ]
+    }
+   },
+   "balance": {
+    "keys": [
+     24,
+     52
+    ],
+    "max_db": 6,
+    "strength": 0.8,
+    "window_s": 0.6
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.18,
+    "mono": true,
+    "mono_release_s": 0.04,
+    "highpass_hz": 18,
+    "dynamic_range_db": 18
+   }
+  },
+  {
+   "id": "cellphone",
+   "name": "Cellphone",
+   "note": "Clean sub 808, re-pitched.",
+   "source": {
+    "pack": "jazzfeezy-jazzfeezy-x-sikky-beats-verified-bounce-nu-drill",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "include": "(?i)/JSB_VBND_C_808_cellphone\\.wav$",
+     "key_span": 40,
+     "key_range": [
+      21,
+      60
+     ]
+    }
+   },
+   "balance": {
+    "keys": [
+     24,
+     52
+    ],
+    "max_db": 6,
+    "strength": 0.8,
+    "window_s": 0.6
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.18,
+    "mono": true,
+    "mono_release_s": 0.04,
+    "highpass_hz": 18,
+    "dynamic_range_db": 18
+   }
+  },
+  {
+   "id": "manchester",
+   "name": "Manchester",
+   "note": "Warm long 808, re-pitched.",
+   "source": {
+    "pack": "jazzfeezy-jazzfeezy-x-sikky-beats-verified-bounce-nu-drill",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "include": "(?i)/JSB_VBND_C_808_manchester\\.wav$",
+     "key_span": 40,
+     "key_range": [
+      21,
+      60
+     ]
+    }
+   },
+   "balance": {
+    "keys": [
+     24,
+     52
+    ],
+    "max_db": 6,
+    "strength": 0.8,
+    "window_s": 0.6
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.18,
+    "mono": true,
+    "mono_release_s": 0.04,
+    "highpass_hz": 18,
+    "dynamic_range_db": 18
+   }
+  },
+  {
+   "id": "purity",
+   "name": "Purity",
+   "note": "Smooth long 808, re-pitched.",
+   "source": {
+    "pack": "jazzfeezy-jazzfeezy-x-sikky-beats-verified-bounce-nu-drill",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "include": "(?i)/JSB_VBND_C_808_purity\\.wav$",
+     "key_span": 40,
+     "key_range": [
+      21,
+      60
+     ]
+    }
+   },
+   "balance": {
+    "keys": [
+     24,
+     52
+    ],
+    "max_db": 6,
+    "strength": 0.8,
+    "window_s": 0.6
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.18,
+    "mono": true,
+    "mono_release_s": 0.04,
+    "highpass_hz": 18,
+    "dynamic_range_db": 18
+   }
+  },
+  {
+   "id": "death_whisper",
+   "name": "Death Whisper",
+   "note": "Darker 808 with more upper harmonics, re-pitched.",
+   "source": {
+    "pack": "jazzfeezy-jazzfeezy-x-sikky-beats-verified-bounce-nu-drill",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "include": "(?i)/JSB_VBND_C_808_death_whisper\\.wav$",
+     "key_span": 40,
+     "key_range": [
+      21,
+      60
+     ]
+    }
+   },
+   "balance": {
+    "keys": [
+     24,
+     52
+    ],
+    "max_db": 6,
+    "strength": 0.8,
+    "window_s": 0.6
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.18,
+    "mono": true,
+    "mono_release_s": 0.04,
+    "highpass_hz": 18,
+    "dynamic_range_db": 18
+   }
+  },
+  {
+   "id": "see_ya",
+   "name": "See Ya",
+   "note": "Short-medium 808, re-pitched.",
+   "source": {
+    "pack": "jazzfeezy-jazzfeezy-x-sikky-beats-verified-bounce-nu-drill",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "include": "(?i)/JSB_VBND_C_808_see_ya\\.wav$",
+     "key_span": 40,
+     "key_range": [
+      21,
+      60
+     ]
+    }
+   },
+   "balance": {
+    "keys": [
+     24,
+     52
+    ],
+    "max_db": 6,
+    "strength": 0.8,
+    "window_s": 0.6
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.18,
+    "mono": true,
+    "mono_release_s": 0.04,
+    "highpass_hz": 18,
+    "dynamic_range_db": 18
+   }
+  },
+  {
+   "id": "slide",
+   "name": "Slide",
+   "note": "808 with a pitch slide, re-pitched (playable C1 to C3; higher keys lose the slide).",
+   "source": {
+    "pack": "jazzfeezy-jazzfeezy-x-sikky-beats-verified-bounce-nu-drill",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "include": "(?i)/JSB_VBND_C_808_slide\\.wav$",
+     "key_span": 40,
+     "key_range": [
+      21,
+      48
+     ]
+    }
+   },
+   "balance": {
+    "keys": [
+     24,
+     52
+    ],
+    "max_db": 6,
+    "strength": 0.8,
+    "window_s": 0.6
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.18,
+    "mono": true,
+    "mono_release_s": 0.04,
+    "highpass_hz": 18,
+    "dynamic_range_db": 18
+   }
+  }
+ ]
+}

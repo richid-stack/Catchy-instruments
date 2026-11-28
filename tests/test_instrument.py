@@ -673,6 +673,58 @@ class KitTests(unittest.TestCase):
                              str(self.datasets), str(self.inv))
 
 
+class AutomapDetectedPitchTests(unittest.TestCase):
+    """808-style packs: one sample per file, no note names, the key comes from the detected pitch."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        base = Path(cls.tmp.name)
+        cls.datasets = base / "datasets"
+        pack = cls.datasets / "clean" / "bass808"
+        pack.mkdir(parents=True)
+        t = np.arange(int(1.2 * SR)) / SR
+        for name, hz in (("deep", 55.0), ("round", 41.2)):                    # A1 and E1
+            tone = 0.5 * np.sin(2 * np.pi * hz * t) * np.exp(-t * 1.5) + 0.2 * np.sin(2 * np.pi * 2 * hz * t) * np.exp(-t * 2)
+            sf.write(pack / f"808_{name}.wav", tone.astype(np.float32), SR)
+        noise = (0.3 * np.random.default_rng(1).standard_normal(len(t)) * np.exp(-t * 4)).astype(np.float32)
+        sf.write(pack / "808_noise.wav", noise, SR)
+        cls.inv = base / "inventory"
+        inventory.process_pack("clean", "bass808", str(pack), str(cls.inv), str(base / "reports"), 1, True)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def _build(self, **opts):
+        return build_pitched_zones(str(self.datasets), "clean", "bass808", str(self.inv),
+                                   {"include": "808_", "from_pitch": True, **opts})
+
+    def test_keys_and_roots_come_from_the_detected_pitch(self):
+        zones, rep = self._build()
+        roots = sorted(round(z["root"]) for z in zones)
+        self.assertEqual(roots, [28, 33])                                     # E1 and A1, with no octave in any name
+        for z in zones:
+            self.assertAlmostEqual(z["root"], round(z["root"]), delta=0.25)
+        self.assertEqual(rep["skipped"].get("no reliable pitch"), 1)           # the noise hit has no pitch
+
+    def test_zones_meet_between_the_two_pitches_and_cover_the_span(self):
+        zones, _ = self._build(key_span=10)
+        by_root = {round(z["root"]): z for z in zones}
+        self.assertEqual(by_root[28]["lk"], 18)
+        self.assertEqual(by_root[33]["hk"], 43)
+        self.assertEqual(by_root[28]["hk"] + 1, by_root[33]["lk"])
+
+    def test_key_range_clamps_zones_and_drops_those_outside(self):
+        zones, _ = self._build(key_span=10, key_range=[21, 40])
+        self.assertTrue(all(21 <= z["lk"] and z["hk"] <= 40 for z in zones))
+        zones, _ = self._build(key_span=10, key_range=[32, 60])
+        self.assertEqual([round(z["root"]) for z in zones], [33])              # the E1 zone ended below key 32
+        self.assertEqual(zones[0]["lk"], 32)
+        with self.assertRaises(ValueError):
+            self._build(key_span=0, key_range=[60, 72])
+
+
 class AutomapFillVelocityTests(unittest.TestCase):
     """Sparse packs (harvested notes) have keys with only some of the velocity layers."""
 

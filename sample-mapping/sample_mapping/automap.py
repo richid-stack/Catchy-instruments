@@ -31,6 +31,9 @@ DEFAULTS = {
     "trim_lead": True,
     "level_scope": "key",
     "fill_velocity": False,  # a key that lacks some velocity layers lets its nearest layer cover the gap (sparse, harvested packs)
+    "from_pitch": False,    # no note names: key and root come from the detected pitch (808s, one-note-per-file packs)
+    "min_pitch_conf": 0.9,  # detector confidence needed in from_pitch mode
+    "key_range": None,      # [low, high]: zones are clamped to these keys and dropped outside them
 }
 
 
@@ -57,6 +60,14 @@ def build_pitched_zones(datasets_root, tier, pack_id, inventory_dir, options=Non
             continue
         if "error" in rec:
             skipped["unreadable"] += 1
+            continue
+        if opts["from_pitch"]:
+            det = rec.get("pitch_midi") if rec.get("pitched") else None
+            if det is None or (rec.get("pitch_conf") or 0.0) < opts["min_pitch_conf"]:
+                skipped["no reliable pitch"] += 1
+                continue
+            items.append({"path": path, "rec": rec, "named": int(round(det)), "det": det, "octave": 0, "residual": 0.0,
+                          "vel": 1, "rr": None})
             continue
         m = name_re.search(os.path.splitext(path)[0])
         if not m:
@@ -101,6 +112,13 @@ def build_pitched_zones(datasets_root, tier, pack_id, inventory_dir, options=Non
     lo = {k: (k - span if idx == 0 else (keys[idx - 1] + k) // 2 + 1) for idx, k in enumerate(keys)}
     hi = {k: (k + span if idx == len(keys) - 1 else (k + keys[idx + 1]) // 2) for idx, k in enumerate(keys)}
 
+    if opts["key_range"]:
+        kr = [int(opts["key_range"][0]), int(opts["key_range"][1])]
+        lo = {k: max(v, kr[0]) for k, v in lo.items()}
+        hi = {k: min(v, kr[1]) for k, v in hi.items()}
+        items = [i for i in items if lo[i["key"]] <= hi[i["key"]]]
+        if not items:
+            raise ValueError(f"no samples of {pack_id} fall inside key_range={opts['key_range']}")
     by_cell = collections.defaultdict(list)
     for i in items:
         by_cell[(i["key"], i["vel"])].append(i)
