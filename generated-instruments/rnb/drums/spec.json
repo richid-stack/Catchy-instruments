@@ -1,0 +1,785 @@
+{
+ "name": "R&B Drums",
+ "genre": "rnb",
+ "type": "drums",
+ "description": "R&B drums from real one-shots: a soft kick, rim, snare, clap, ghost snare, snap, closed, soft and open hats (the closed hats cut the open one), hat rolls and a ride, each key with round robins. Three kits share one key map (36 kick, 37 rim, 38 snare, 39 clap, 40 ghost snare, 41 snap, 42 and 44 hats, 46 open hat, 47 roll, 49 ride): the mix picks the best of both packs, Pure Water is clean and punchy, Vinyl is dusty and warm.",
+ "default_patch": "kit",
+ "match_loudness": true,
+ "target_rms_db": -27.0,
+ "measure": {
+  "keys": [
+   36,
+   46,
+   2
+  ],
+  "vel": 100,
+  "dur": 0.3,
+  "window_s": 0.5
+ },
+ "max_trim_db": 18,
+ "patches": [
+  {
+   "id": "kit",
+   "name": "R&B Kit",
+   "note": "Kick and hats from Pure Water, snares, rims and snaps from Jaded Vinyl, with a light glue compressor and a small room.",
+   "source": {
+    "tier": "research-private",
+    "mode": "kit",
+    "pack": "pure-water-rnb-flips",
+    "options": {
+     "slots": [
+      {
+       "key": 36,
+       "name": "Kick",
+       "pack": "pure-water-rnb-flips",
+       "rr": 5,
+       "peak_db": -2,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_kick_",
+       "dur": [
+        0,
+        0.3
+       ]
+      },
+      {
+       "key": 37,
+       "name": "Rim",
+       "pack": "91vocals-jaded-vinyl-rnb-soul",
+       "rr": 4,
+       "peak_db": -6,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_rim_",
+       "dur": [
+        0,
+        0.2
+       ],
+       "name_exclude": "(?i)reverb"
+      },
+      {
+       "key": 38,
+       "name": "Snare",
+       "pack": "91vocals-jaded-vinyl-rnb-soul",
+       "rr": 4,
+       "peak_db": -3,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_snare_",
+       "dur": [
+        0.14,
+        0.3
+       ],
+       "name_exclude": "(?i)reverb|double|ghost|_rim"
+      },
+      {
+       "key": 39,
+       "name": "Clap",
+       "pack": "pure-water-rnb-flips",
+       "rr": 4,
+       "peak_db": -4,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_clap_"
+      },
+      {
+       "key": 40,
+       "name": "Ghost snare",
+       "pack": "91vocals-jaded-vinyl-rnb-soul",
+       "rr": 3,
+       "peak_db": -9,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_snare_(cherry_soft|meat_soft|last_stand_ghosts)"
+      },
+      {
+       "key": 41,
+       "name": "Snap",
+       "pack": "91vocals-jaded-vinyl-rnb-soul",
+       "rr": 4,
+       "peak_db": -6,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_snap_",
+       "dur": [
+        0,
+        0.2
+       ],
+       "name_exclude": "(?i)reverb"
+      },
+      {
+       "key": 42,
+       "name": "Closed hat",
+       "pack": "pure-water-rnb-flips",
+       "rr": 5,
+       "peak_db": -8,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_hihat_closed_",
+       "dur": [
+        0,
+        0.15
+       ],
+       "grp": 1
+      },
+      {
+       "key": 44,
+       "name": "Soft hat",
+       "pack": "91vocals-jaded-vinyl-rnb-soul",
+       "rr": 4,
+       "peak_db": -11,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_hihat_.*_soft",
+       "dur": [
+        0,
+        0.35
+       ],
+       "grp": 1
+      },
+      {
+       "key": 46,
+       "name": "Open hat",
+       "pack": "pure-water-rnb-flips",
+       "rr": 3,
+       "peak_db": -8,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_hihat_open_",
+       "dur": [
+        0.25,
+        0.6
+       ],
+       "grp": 2,
+       "off_by": 1
+      },
+      {
+       "key": 47,
+       "name": "Hat roll",
+       "pack": "pure-water-rnb-flips",
+       "rr": 3,
+       "peak_db": -9,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_hihat_roll_",
+       "dur": [
+        0,
+        0.3
+       ]
+      },
+      {
+       "key": 49,
+       "name": "Ride",
+       "pack": "91vocals-jaded-vinyl-rnb-soul",
+       "rr": 1,
+       "peak_db": -10,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_cymbal_ride"
+      }
+     ]
+    }
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.05,
+    "dynamic_range_db": 24,
+    "highpass_hz": 25
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 25
+      },
+      {
+       "type": "low_shelf",
+       "freq": 120,
+       "gain_db": 0.8,
+       "slope": 0.8
+      },
+      {
+       "type": "high_shelf",
+       "freq": 9000,
+       "gain_db": -1.0,
+       "slope": 0.8
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 2.5,
+     "ref_db": -14,
+     "bias": 0.06,
+     "mix": 0.35
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -20,
+     "ratio": 2.2,
+     "attack_ms": 22,
+     "release_ms": 120,
+     "knee_db": 6
+    },
+    {
+     "type": "reverb",
+     "decay_s": 0.8,
+     "predelay_ms": 10,
+     "damping": 0.6,
+     "mix": 0.1,
+     "low_cut_hz": 260,
+     "high_cut_hz": 8500,
+     "width": 0.9
+    }
+   ]
+  },
+  {
+   "id": "kit_pure",
+   "name": "Pure Water Kit",
+   "note": "Clean, punchy and close: Pure Water hits only.",
+   "source": {
+    "tier": "research-private",
+    "mode": "kit",
+    "pack": "pure-water-rnb-flips",
+    "options": {
+     "slots": [
+      {
+       "key": 36,
+       "name": "Kick",
+       "pack": "pure-water-rnb-flips",
+       "rr": 5,
+       "peak_db": -2,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_kick_",
+       "dur": [
+        0,
+        0.3
+       ]
+      },
+      {
+       "key": 37,
+       "name": "Rim",
+       "pack": "pure-water-rnb-flips",
+       "rr": 4,
+       "peak_db": -6,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_rim_",
+       "dur": [
+        0,
+        0.22
+       ],
+       "name_exclude": "(?i)reverb"
+      },
+      {
+       "key": 38,
+       "name": "Snare",
+       "pack": "pure-water-rnb-flips",
+       "rr": 4,
+       "peak_db": -3,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_snare_(?!clap)",
+       "dur": [
+        0.11,
+        0.32
+       ]
+      },
+      {
+       "key": 39,
+       "name": "Clap",
+       "pack": "pure-water-rnb-flips",
+       "rr": 4,
+       "peak_db": -4,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_clap_"
+      },
+      {
+       "key": 40,
+       "name": "Ghost snare",
+       "pack": "pure-water-rnb-flips",
+       "rr": 3,
+       "peak_db": -9,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_snare_",
+       "dur": [
+        0,
+        0.11
+       ]
+      },
+      {
+       "key": 41,
+       "name": "Snap",
+       "pack": "pure-water-rnb-flips",
+       "rr": 1,
+       "peak_db": -6,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)perc_snap"
+      },
+      {
+       "key": 42,
+       "name": "Closed hat",
+       "pack": "pure-water-rnb-flips",
+       "rr": 5,
+       "peak_db": -8,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_hihat_closed_",
+       "dur": [
+        0,
+        0.15
+       ],
+       "grp": 1
+      },
+      {
+       "key": 44,
+       "name": "Soft hat",
+       "pack": "pure-water-rnb-flips",
+       "rr": 4,
+       "peak_db": -11,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_hihat_closed_",
+       "dur": [
+        0.1,
+        0.2
+       ],
+       "centroid": [
+        3000,
+        8400
+       ],
+       "grp": 1
+      },
+      {
+       "key": 46,
+       "name": "Open hat",
+       "pack": "pure-water-rnb-flips",
+       "rr": 3,
+       "peak_db": -8,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_hihat_open_",
+       "dur": [
+        0.25,
+        0.6
+       ],
+       "grp": 2,
+       "off_by": 1
+      },
+      {
+       "key": 47,
+       "name": "Hat roll",
+       "pack": "pure-water-rnb-flips",
+       "rr": 3,
+       "peak_db": -9,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_hihat_roll_",
+       "dur": [
+        0,
+        0.3
+       ]
+      }
+     ]
+    }
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.05,
+    "dynamic_range_db": 24,
+    "highpass_hz": 25
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 25
+      },
+      {
+       "type": "low_shelf",
+       "freq": 120,
+       "gain_db": 0.8,
+       "slope": 0.8
+      },
+      {
+       "type": "high_shelf",
+       "freq": 9000,
+       "gain_db": -1.0,
+       "slope": 0.8
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 2.5,
+     "ref_db": -14,
+     "bias": 0.06,
+     "mix": 0.35
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -20,
+     "ratio": 2.2,
+     "attack_ms": 22,
+     "release_ms": 120,
+     "knee_db": 6
+    },
+    {
+     "type": "reverb",
+     "decay_s": 0.8,
+     "predelay_ms": 10,
+     "damping": 0.6,
+     "mix": 0.1,
+     "low_cut_hz": 260,
+     "high_cut_hz": 8500,
+     "width": 0.9
+    }
+   ]
+  },
+  {
+   "id": "kit_vinyl",
+   "name": "Vinyl Kit",
+   "note": "Dusty and warm: Jaded Vinyl hits only.",
+   "source": {
+    "tier": "research-private",
+    "mode": "kit",
+    "pack": "pure-water-rnb-flips",
+    "options": {
+     "slots": [
+      {
+       "key": 36,
+       "name": "Kick",
+       "pack": "91vocals-jaded-vinyl-rnb-soul",
+       "rr": 5,
+       "peak_db": -2,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_kick_",
+       "dur": [
+        0,
+        0.25
+       ]
+      },
+      {
+       "key": 37,
+       "name": "Rim",
+       "pack": "91vocals-jaded-vinyl-rnb-soul",
+       "rr": 4,
+       "peak_db": -6,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_rim_",
+       "dur": [
+        0,
+        0.2
+       ],
+       "name_exclude": "(?i)reverb"
+      },
+      {
+       "key": 38,
+       "name": "Snare",
+       "pack": "91vocals-jaded-vinyl-rnb-soul",
+       "rr": 4,
+       "peak_db": -3,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_snare_",
+       "dur": [
+        0.14,
+        0.3
+       ],
+       "name_exclude": "(?i)reverb|double|ghost|_rim"
+      },
+      {
+       "key": 39,
+       "name": "Clap",
+       "pack": "91vocals-jaded-vinyl-rnb-soul",
+       "rr": 2,
+       "peak_db": -4,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_clap_(808|rossa)$|_clap_(808|rossa)\\.wav",
+       "name_exclude": "(?i)reverse|bless"
+      },
+      {
+       "key": 40,
+       "name": "Ghost snare",
+       "pack": "91vocals-jaded-vinyl-rnb-soul",
+       "rr": 3,
+       "peak_db": -9,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_snare_(cherry_soft|meat_soft|last_stand_ghosts)"
+      },
+      {
+       "key": 41,
+       "name": "Snap",
+       "pack": "91vocals-jaded-vinyl-rnb-soul",
+       "rr": 4,
+       "peak_db": -6,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_snap_",
+       "dur": [
+        0,
+        0.2
+       ],
+       "name_exclude": "(?i)reverb"
+      },
+      {
+       "key": 42,
+       "name": "Closed hat",
+       "pack": "91vocals-jaded-vinyl-rnb-soul",
+       "rr": 5,
+       "peak_db": -8,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_hihat_(808|bless|treat_me|what|chocolate|trust_high)",
+       "dur": [
+        0,
+        0.2
+       ],
+       "name_exclude": "(?i)open|roll",
+       "grp": 1
+      },
+      {
+       "key": 44,
+       "name": "Soft hat",
+       "pack": "91vocals-jaded-vinyl-rnb-soul",
+       "rr": 4,
+       "peak_db": -11,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_hihat_.*_soft",
+       "dur": [
+        0,
+        0.35
+       ],
+       "grp": 1
+      },
+      {
+       "key": 46,
+       "name": "Open hat",
+       "pack": "91vocals-jaded-vinyl-rnb-soul",
+       "rr": 2,
+       "peak_db": -8,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_hihat_open_",
+       "grp": 2,
+       "off_by": 1
+      },
+      {
+       "key": 47,
+       "name": "Hat roll",
+       "pack": "91vocals-jaded-vinyl-rnb-soul",
+       "rr": 2,
+       "peak_db": -9,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_hihat_roll_"
+      },
+      {
+       "key": 49,
+       "name": "Ride",
+       "pack": "91vocals-jaded-vinyl-rnb-soul",
+       "rr": 1,
+       "peak_db": -10,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_cymbal_ride"
+      }
+     ]
+    }
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.05,
+    "dynamic_range_db": 24,
+    "highpass_hz": 25
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 25
+      },
+      {
+       "type": "low_shelf",
+       "freq": 120,
+       "gain_db": 0.8,
+       "slope": 0.8
+      },
+      {
+       "type": "high_shelf",
+       "freq": 9000,
+       "gain_db": -1.0,
+       "slope": 0.8
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 2.5,
+     "ref_db": -14,
+     "bias": 0.06,
+     "mix": 0.35
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -20,
+     "ratio": 2.2,
+     "attack_ms": 22,
+     "release_ms": 120,
+     "knee_db": 6
+    },
+    {
+     "type": "reverb",
+     "decay_s": 0.8,
+     "predelay_ms": 10,
+     "damping": 0.6,
+     "mix": 0.1,
+     "low_cut_hz": 260,
+     "high_cut_hz": 8500,
+     "width": 0.9
+    }
+   ]
+  },
+  {
+   "id": "kit_dry",
+   "name": "R&B Kit (dry)",
+   "note": "The mixed kit with no effects, to process in your own chain.",
+   "source": {
+    "tier": "research-private",
+    "mode": "kit",
+    "pack": "pure-water-rnb-flips",
+    "options": {
+     "slots": [
+      {
+       "key": 36,
+       "name": "Kick",
+       "pack": "pure-water-rnb-flips",
+       "rr": 5,
+       "peak_db": -2,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_kick_",
+       "dur": [
+        0,
+        0.3
+       ]
+      },
+      {
+       "key": 37,
+       "name": "Rim",
+       "pack": "91vocals-jaded-vinyl-rnb-soul",
+       "rr": 4,
+       "peak_db": -6,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_rim_",
+       "dur": [
+        0,
+        0.2
+       ],
+       "name_exclude": "(?i)reverb"
+      },
+      {
+       "key": 38,
+       "name": "Snare",
+       "pack": "91vocals-jaded-vinyl-rnb-soul",
+       "rr": 4,
+       "peak_db": -3,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_snare_",
+       "dur": [
+        0.14,
+        0.3
+       ],
+       "name_exclude": "(?i)reverb|double|ghost|_rim"
+      },
+      {
+       "key": 39,
+       "name": "Clap",
+       "pack": "pure-water-rnb-flips",
+       "rr": 4,
+       "peak_db": -4,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_clap_"
+      },
+      {
+       "key": 40,
+       "name": "Ghost snare",
+       "pack": "91vocals-jaded-vinyl-rnb-soul",
+       "rr": 3,
+       "peak_db": -9,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_snare_(cherry_soft|meat_soft|last_stand_ghosts)"
+      },
+      {
+       "key": 41,
+       "name": "Snap",
+       "pack": "91vocals-jaded-vinyl-rnb-soul",
+       "rr": 4,
+       "peak_db": -6,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_snap_",
+       "dur": [
+        0,
+        0.2
+       ],
+       "name_exclude": "(?i)reverb"
+      },
+      {
+       "key": 42,
+       "name": "Closed hat",
+       "pack": "pure-water-rnb-flips",
+       "rr": 5,
+       "peak_db": -8,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_hihat_closed_",
+       "dur": [
+        0,
+        0.15
+       ],
+       "grp": 1
+      },
+      {
+       "key": 44,
+       "name": "Soft hat",
+       "pack": "91vocals-jaded-vinyl-rnb-soul",
+       "rr": 4,
+       "peak_db": -11,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_hihat_.*_soft",
+       "dur": [
+        0,
+        0.35
+       ],
+       "grp": 1
+      },
+      {
+       "key": 46,
+       "name": "Open hat",
+       "pack": "pure-water-rnb-flips",
+       "rr": 3,
+       "peak_db": -8,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_hihat_open_",
+       "dur": [
+        0.25,
+        0.6
+       ],
+       "grp": 2,
+       "off_by": 1
+      },
+      {
+       "key": 47,
+       "name": "Hat roll",
+       "pack": "pure-water-rnb-flips",
+       "rr": 3,
+       "peak_db": -9,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_hihat_roll_",
+       "dur": [
+        0,
+        0.3
+       ]
+      },
+      {
+       "key": 49,
+       "name": "Ride",
+       "pack": "91vocals-jaded-vinyl-rnb-soul",
+       "rr": 1,
+       "peak_db": -10,
+       "include": "(?i)/one_shots/(Drums|Percussion)/",
+       "name_include": "(?i)_cymbal_ride"
+      }
+     ]
+    }
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.05,
+    "dynamic_range_db": 24,
+    "highpass_hz": 25
+   }
+  }
+ ]
+}

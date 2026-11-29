@@ -463,6 +463,26 @@ class FeatureTests(unittest.TestCase):
         self.assertLess(info["after_spread_db"], 1.5)
         del spec
 
+    def test_split_zones_lets_one_stretched_sample_be_balanced_key_by_key(self):
+        from instrument_builder.build import balance_keys, split_zones
+        stretched = self._zone("tone_a.wav", 57, 57.0)
+        stretched.update({"lk": 55, "hk": 62})
+        outside = self._zone("tone_b.wav", 69, 69.0)
+        patch = {"id": "p", "voice": {"attack_s": 0.002, "release_s": 0.1, "gain_db": 0.0, "dynamic_range_db": 30.0,
+                                      "velocity_curve": 1.0, "loop_decay_s": None}, "zones": [stretched, outside]}
+        self.assertEqual(split_zones(patch, 57, 60), 9)                      # eight keys of the stretched zone, plus the other one
+        keys = sorted((z["lk"], z["hk"]) for z in patch["zones"])
+        self.assertEqual(keys, [(k, k) for k in range(55, 63)] + [(69, 69)])
+        self.assertTrue(all(z["root"] == 57.0 and z["s"] == stretched["s"] for z in patch["zones"] if z["lk"] < 63))
+        manifest = {"format": FORMAT, "name": "t", "patches": [patch]}
+        for z in patch["zones"]:
+            if z["lk"] == 59:
+                z["g"] = -10.0                                                # one key much quieter than its neighbours
+        info = balance_keys(manifest, patch, str(self.datasets), range(57, 62), max_db=12.0, strength=1.0)
+        self.assertGreater(info["before_spread_db"], 8.0)
+        self.assertLess(info["after_spread_db"], 1.5)
+        self.assertEqual(split_zones(patch, 57, 61), 9)                      # already one key each: nothing more to split
+
     def test_stack_patch_plays_the_same_notes_through_transposed_layers(self):
         zones = [self._zone("tone_a.wav", 57, 57.0)]
         zones[0].update({"lk": 40, "hk": 80})

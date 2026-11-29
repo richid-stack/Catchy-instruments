@@ -1,0 +1,429 @@
+{
+ "name": "R&B Bass",
+ "genre": "rnb",
+ "type": "bass",
+ "description": "Smooth, round basses for R&B: a soft fingered bass, a warm short-scale, a hollow-body, an upright, and sliding versions of the fingered and warm basses. All are monophonic; the low end is rounded, gently saturated and compressed so lines sit evenly under keys and vocals.",
+ "default_patch": "finger",
+ "match_loudness": true,
+ "target_rms_db": -22.0,
+ "measure": {
+  "keys": [
+   31,
+   55,
+   4
+  ],
+  "vel": 100,
+  "dur": 0.9
+ },
+ "balance": {
+  "keys": [
+   28,
+   55
+  ],
+  "max_db": 9,
+  "strength": 0.85,
+  "passes": 2
+ },
+ "patches": [
+  {
+   "id": "finger",
+   "name": "Soft Finger Bass",
+   "note": "Warm and round with a long, smooth note.",
+   "source": {
+    "pack": "pastabass",
+    "sfz": "fetuccine.sfz",
+    "options": {
+     "level_scope": "key"
+    }
+   },
+   "voice": {
+    "attack_s": 0.002,
+    "release_s": 0.2,
+    "highpass_hz": 28,
+    "dynamic_range_db": 22,
+    "mono": true,
+    "mono_release_s": 0.05
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 28
+      },
+      {
+       "type": "low_shelf",
+       "freq": 110,
+       "gain_db": 1.5,
+       "slope": 0.8
+      },
+      {
+       "type": "peak",
+       "freq": 450,
+       "gain_db": -2.0,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 4000,
+       "gain_db": -2.0,
+       "slope": 0.8
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 3,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.35
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -24,
+     "ratio": 2.5,
+     "attack_ms": 20,
+     "release_ms": 160,
+     "knee_db": 8
+    }
+   ]
+  },
+  {
+   "id": "warm",
+   "name": "Warm Short-scale",
+   "note": "Dark and woody, a little shorter.",
+   "source": {
+    "pack": "black-and-blue-basses",
+    "sfz": "Programs/04-babyblue_warm.sfz",
+    "options": {
+     "level_scope": "key"
+    }
+   },
+   "voice": {
+    "attack_s": 0.002,
+    "release_s": 0.18,
+    "highpass_hz": 28,
+    "dynamic_range_db": 22,
+    "mono": true,
+    "mono_release_s": 0.05
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 28
+      },
+      {
+       "type": "low_shelf",
+       "freq": 110,
+       "gain_db": 1.5,
+       "slope": 0.8
+      },
+      {
+       "type": "peak",
+       "freq": 450,
+       "gain_db": -2.0,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 4000,
+       "gain_db": -2.0,
+       "slope": 0.8
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 3,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.35
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -24,
+     "ratio": 2.5,
+     "attack_ms": 20,
+     "release_ms": 160,
+     "knee_db": 8
+    }
+   ]
+  },
+  {
+   "id": "hollow",
+   "name": "Hollow Bass",
+   "note": "Hollow-body pluck with a soft bloom.",
+   "source": {
+    "pack": "black-and-blue-basses",
+    "sfz": "Programs/05-darkblack_pluck.sfz",
+    "options": {
+     "level_scope": "key"
+    }
+   },
+   "voice": {
+    "attack_s": 0.002,
+    "release_s": 0.22,
+    "highpass_hz": 28,
+    "dynamic_range_db": 22,
+    "mono": true,
+    "mono_release_s": 0.05
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 28
+      },
+      {
+       "type": "low_shelf",
+       "freq": 110,
+       "gain_db": 1.5,
+       "slope": 0.8
+      },
+      {
+       "type": "peak",
+       "freq": 450,
+       "gain_db": -2.0,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 4000,
+       "gain_db": -2.0,
+       "slope": 0.8
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 3,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.35
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -24,
+     "ratio": 2.5,
+     "attack_ms": 20,
+     "release_ms": 160,
+     "knee_db": 8
+    }
+   ]
+  },
+  {
+   "id": "upright",
+   "name": "Upright Bass",
+   "note": "Wooden and intimate, for slow jams.",
+   "source": {
+    "pack": "sneakybass",
+    "sfz": "Programs/02-sneakybass_pluck.sfz",
+    "options": {
+     "level_scope": "key",
+     "key_range": [
+      21,
+      53
+     ]
+    }
+   },
+   "voice": {
+    "attack_s": 0.002,
+    "release_s": 0.25,
+    "highpass_hz": 38,
+    "dynamic_range_db": 20,
+    "mono": true,
+    "mono_release_s": 0.05,
+    "extend_semitones": 5
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 28
+      },
+      {
+       "type": "low_shelf",
+       "freq": 110,
+       "gain_db": 1.5,
+       "slope": 0.8
+      },
+      {
+       "type": "peak",
+       "freq": 450,
+       "gain_db": -2.0,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 4000,
+       "gain_db": -2.0,
+       "slope": 0.8
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 3,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.35
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -24,
+     "ratio": 2.5,
+     "attack_ms": 20,
+     "release_ms": 160,
+     "knee_db": 8
+    }
+   ],
+   "balance": {
+    "keys": [
+     28,
+     53
+    ],
+    "max_db": 14,
+    "strength": 0.9,
+    "passes": 4
+   }
+  },
+  {
+   "id": "finger_slide",
+   "name": "Soft Finger Bass (slide)",
+   "note": "The fingered bass with slides between overlapping notes.",
+   "source": {
+    "pack": "pastabass",
+    "sfz": "fetuccine.sfz",
+    "options": {
+     "level_scope": "key"
+    }
+   },
+   "voice": {
+    "attack_s": 0.002,
+    "release_s": 0.2,
+    "highpass_hz": 28,
+    "dynamic_range_db": 22,
+    "mono": true,
+    "mono_release_s": 0.05,
+    "glide_s": 0.07
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 28
+      },
+      {
+       "type": "low_shelf",
+       "freq": 110,
+       "gain_db": 1.5,
+       "slope": 0.8
+      },
+      {
+       "type": "peak",
+       "freq": 450,
+       "gain_db": -2.0,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 4000,
+       "gain_db": -2.0,
+       "slope": 0.8
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 3,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.35
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -24,
+     "ratio": 2.5,
+     "attack_ms": 20,
+     "release_ms": 160,
+     "knee_db": 8
+    }
+   ]
+  },
+  {
+   "id": "warm_slide",
+   "name": "Warm Short-scale (slide)",
+   "note": "The warm bass with slides between overlapping notes.",
+   "source": {
+    "pack": "black-and-blue-basses",
+    "sfz": "Programs/04-babyblue_warm.sfz",
+    "options": {
+     "level_scope": "key"
+    }
+   },
+   "voice": {
+    "attack_s": 0.002,
+    "release_s": 0.18,
+    "highpass_hz": 28,
+    "dynamic_range_db": 22,
+    "mono": true,
+    "mono_release_s": 0.05,
+    "glide_s": 0.07
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 28
+      },
+      {
+       "type": "low_shelf",
+       "freq": 110,
+       "gain_db": 1.5,
+       "slope": 0.8
+      },
+      {
+       "type": "peak",
+       "freq": 450,
+       "gain_db": -2.0,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 4000,
+       "gain_db": -2.0,
+       "slope": 0.8
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 3,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.35
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -24,
+     "ratio": 2.5,
+     "attack_ms": 20,
+     "release_ms": 160,
+     "knee_db": 8
+    }
+   ]
+  }
+ ]
+}

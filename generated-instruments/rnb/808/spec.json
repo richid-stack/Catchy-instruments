@@ -1,0 +1,638 @@
+{
+ "name": "R&B 808",
+ "genre": "rnb",
+ "type": "808",
+ "description": "Smooth R&B 808 basses from real one-shots (Pure Water and Jaded Vinyl). Overlapping notes do not retrigger: the voice glides to the next pitch. Each patch re-pitches its sample across the keyboard (mono) with a little tape-style saturation so the bass carries on small speakers.",
+ "default_patch": "flawless",
+ "match_loudness": true,
+ "target_rms_db": -16.0,
+ "measure": {
+  "keys": [
+   28,
+   48,
+   4
+  ],
+  "vel": 100,
+  "dur": 1.0,
+  "window_s": 1.0
+ },
+ "max_trim_db": 18,
+ "patches": [
+  {
+   "id": "flawless",
+   "name": "Flawless",
+   "note": "Smooth, round and long: the classic R&B 808. Slides between overlapping notes.",
+   "source": {
+    "pack": "pure-water-rnb-flips",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "include": "(?i)/91V_PW_808_bass_flawless_C\\.wav$",
+     "key_span": 40,
+     "key_range": [
+      21,
+      60
+     ]
+    }
+   },
+   "balance": {
+    "keys": [
+     24,
+     52
+    ],
+    "max_db": 9,
+    "strength": 0.9,
+    "window_s": 0.6,
+    "passes": 3,
+    "split": true
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.3,
+    "mono": true,
+    "mono_release_s": 0.05,
+    "highpass_hz": 18,
+    "dynamic_range_db": 18,
+    "glide_s": 0.1
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 24
+      },
+      {
+       "type": "peak",
+       "freq": 55,
+       "gain_db": 1.5,
+       "q": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 320,
+       "gain_db": -2.0,
+       "q": 1.0
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 5,
+     "ref_db": -14,
+     "bias": 0.1,
+     "mix": 0.5
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -22,
+     "ratio": 2.2,
+     "attack_ms": 14,
+     "release_ms": 140,
+     "knee_db": 6
+    }
+   ]
+  },
+  {
+   "id": "careful",
+   "name": "Careful",
+   "note": "Soft, deep and slow to fade, for ballads.",
+   "source": {
+    "pack": "pure-water-rnb-flips",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "include": "(?i)/91V_PW_808_bass_careful_D#\\.wav$",
+     "key_span": 40,
+     "key_range": [
+      21,
+      60
+     ]
+    }
+   },
+   "balance": {
+    "keys": [
+     24,
+     52
+    ],
+    "max_db": 9,
+    "strength": 0.9,
+    "window_s": 0.6,
+    "passes": 3,
+    "split": true
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.3,
+    "mono": true,
+    "mono_release_s": 0.05,
+    "highpass_hz": 18,
+    "dynamic_range_db": 18,
+    "glide_s": 0.1
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 24
+      },
+      {
+       "type": "peak",
+       "freq": 55,
+       "gain_db": 1.5,
+       "q": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 320,
+       "gain_db": -2.0,
+       "q": 1.0
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 4,
+     "ref_db": -14,
+     "bias": 0.1,
+     "mix": 0.5
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -22,
+     "ratio": 2.2,
+     "attack_ms": 14,
+     "release_ms": 140,
+     "knee_db": 6
+    }
+   ]
+  },
+  {
+   "id": "walk_away",
+   "name": "Walk Away",
+   "note": "Fuller tail with a little grit.",
+   "source": {
+    "pack": "pure-water-rnb-flips",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "include": "(?i)/91V_PW_808_bass_walk_away_G\\.wav$",
+     "key_span": 40,
+     "key_range": [
+      21,
+      60
+     ]
+    }
+   },
+   "balance": {
+    "keys": [
+     24,
+     52
+    ],
+    "max_db": 9,
+    "strength": 0.9,
+    "window_s": 0.6,
+    "passes": 3,
+    "split": true
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.3,
+    "mono": true,
+    "mono_release_s": 0.05,
+    "highpass_hz": 18,
+    "dynamic_range_db": 18,
+    "glide_s": 0.1
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 24
+      },
+      {
+       "type": "peak",
+       "freq": 55,
+       "gain_db": 1.5,
+       "q": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 320,
+       "gain_db": -2.0,
+       "q": 1.0
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 6,
+     "ref_db": -14,
+     "bias": 0.1,
+     "mix": 0.5
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -22,
+     "ratio": 2.2,
+     "attack_ms": 14,
+     "release_ms": 140,
+     "knee_db": 6
+    }
+   ]
+  },
+  {
+   "id": "skip_it",
+   "name": "Skip It",
+   "note": "Clean and tight with a long sub.",
+   "source": {
+    "pack": "pure-water-rnb-flips",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "include": "(?i)/91V_PW_808_bass_skip_it_C\\.wav$",
+     "key_span": 40,
+     "key_range": [
+      21,
+      60
+     ]
+    }
+   },
+   "balance": {
+    "keys": [
+     24,
+     52
+    ],
+    "max_db": 9,
+    "strength": 0.9,
+    "window_s": 0.6,
+    "passes": 3,
+    "split": true
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.3,
+    "mono": true,
+    "mono_release_s": 0.05,
+    "highpass_hz": 18,
+    "dynamic_range_db": 18,
+    "glide_s": 0.1
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 24
+      },
+      {
+       "type": "peak",
+       "freq": 55,
+       "gain_db": 1.5,
+       "q": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 320,
+       "gain_db": -2.0,
+       "q": 1.0
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 5,
+     "ref_db": -14,
+     "bias": 0.1,
+     "mix": 0.5
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -22,
+     "ratio": 2.2,
+     "attack_ms": 14,
+     "release_ms": 140,
+     "knee_db": 6
+    }
+   ]
+  },
+  {
+   "id": "jewel",
+   "name": "Jewel",
+   "note": "Warm low A, a little shorter.",
+   "source": {
+    "pack": "pure-water-rnb-flips",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "include": "(?i)/91V_PW_808_bass_jewel_A\\.wav$",
+     "key_span": 40,
+     "key_range": [
+      21,
+      60
+     ]
+    }
+   },
+   "balance": {
+    "keys": [
+     24,
+     52
+    ],
+    "max_db": 9,
+    "strength": 0.9,
+    "window_s": 0.6,
+    "passes": 3,
+    "split": true
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.3,
+    "mono": true,
+    "mono_release_s": 0.05,
+    "highpass_hz": 18,
+    "dynamic_range_db": 18,
+    "glide_s": 0.1
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 24
+      },
+      {
+       "type": "peak",
+       "freq": 55,
+       "gain_db": 1.5,
+       "q": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 320,
+       "gain_db": -2.0,
+       "q": 1.0
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 5,
+     "ref_db": -14,
+     "bias": 0.1,
+     "mix": 0.5
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -22,
+     "ratio": 2.2,
+     "attack_ms": 14,
+     "release_ms": 140,
+     "knee_db": 6
+    }
+   ]
+  },
+  {
+   "id": "slap",
+   "name": "Slap",
+   "note": "A bit more attack up front, for rhythmic lines.",
+   "source": {
+    "pack": "pure-water-rnb-flips",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "include": "(?i)/91V_PW_808_bass_slap_D#\\.wav$",
+     "key_span": 40,
+     "key_range": [
+      21,
+      60
+     ]
+    }
+   },
+   "balance": {
+    "keys": [
+     24,
+     52
+    ],
+    "max_db": 9,
+    "strength": 0.9,
+    "window_s": 0.6,
+    "passes": 3,
+    "split": true
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.3,
+    "mono": true,
+    "mono_release_s": 0.05,
+    "highpass_hz": 18,
+    "dynamic_range_db": 18,
+    "glide_s": 0.1
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 24
+      },
+      {
+       "type": "peak",
+       "freq": 55,
+       "gain_db": 1.5,
+       "q": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 320,
+       "gain_db": -2.0,
+       "q": 1.0
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 6,
+     "ref_db": -14,
+     "bias": 0.1,
+     "mix": 0.5
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -22,
+     "ratio": 2.2,
+     "attack_ms": 14,
+     "release_ms": 140,
+     "knee_db": 6
+    }
+   ]
+  },
+  {
+   "id": "no_sleep",
+   "name": "No Sleep",
+   "note": "Short and punchy, for bouncy patterns.",
+   "source": {
+    "pack": "pure-water-rnb-flips",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "include": "(?i)/91V_PW_808_bass_no_sleep_E\\.wav$",
+     "key_span": 40,
+     "key_range": [
+      21,
+      60
+     ]
+    }
+   },
+   "balance": {
+    "keys": [
+     24,
+     52
+    ],
+    "max_db": 9,
+    "strength": 0.9,
+    "window_s": 0.6,
+    "passes": 3,
+    "split": true
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.2,
+    "mono": true,
+    "mono_release_s": 0.05,
+    "highpass_hz": 18,
+    "dynamic_range_db": 18,
+    "glide_s": 0.1
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 24
+      },
+      {
+       "type": "peak",
+       "freq": 55,
+       "gain_db": 1.5,
+       "q": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 320,
+       "gain_db": -2.0,
+       "q": 1.0
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 5,
+     "ref_db": -14,
+     "bias": 0.1,
+     "mix": 0.5
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -22,
+     "ratio": 2.2,
+     "attack_ms": 14,
+     "release_ms": 140,
+     "knee_db": 6
+    }
+   ]
+  },
+  {
+   "id": "soft_lows",
+   "name": "Soft Lows",
+   "note": "A smooth synth sub from Jaded Vinyl; the softest of the set.",
+   "source": {
+    "pack": "91vocals-jaded-vinyl-rnb-soul",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "include": "(?i)/91V_JVR_bass_synth_rnb_soft_lows_F\\.wav$",
+     "key_span": 40,
+     "key_range": [
+      21,
+      60
+     ]
+    }
+   },
+   "balance": {
+    "keys": [
+     24,
+     52
+    ],
+    "max_db": 9,
+    "strength": 0.9,
+    "window_s": 0.6,
+    "passes": 3,
+    "split": true
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.35,
+    "mono": true,
+    "mono_release_s": 0.05,
+    "highpass_hz": 18,
+    "dynamic_range_db": 18,
+    "glide_s": 0.1
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 24
+      },
+      {
+       "type": "peak",
+       "freq": 55,
+       "gain_db": 1.5,
+       "q": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 320,
+       "gain_db": -2.0,
+       "q": 1.0
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 3,
+     "ref_db": -14,
+     "bias": 0.1,
+     "mix": 0.5
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -22,
+     "ratio": 2.2,
+     "attack_ms": 14,
+     "release_ms": 140,
+     "knee_db": 6
+    }
+   ]
+  }
+ ]
+}

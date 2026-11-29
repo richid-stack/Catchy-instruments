@@ -72,6 +72,13 @@ piano packs with amapiano effect chains. The drum kit mixes packs: a kit slot ca
 builder asks for `--allow-private` when any slot is private and credits each pack with its own tier.
 `instrument-builder/demo_amapiano.py` writes an eight-bar groove at 112 bpm, one MIDI file per instrument.
 
+**R&B.** `generated-instruments/rnb/` has drums, an 808, bass and keys. The drum kits mix Pure Water and Jaded Vinyl one-shots
+(a mixed kit, a clean Pure Water kit and a dusty Vinyl kit sharing one key map). The 808 patches stretch one sample over
+many keys, so the builder can split that zone into one zone per key (`balance.split`) and balance every key's level on its
+own; without it a single zone cannot be corrected and the low and high notes come out several dB apart. The bass and keys
+use the clean packs with darker, rounder effect chains than amapiano and Afrobeat. `instrument-builder/demo_rnb.py`
+writes an eight-bar groove at 68 bpm.
+
 An instrument is a set of patches. Each patch is one sample pack program mapped into zones (key range,
 velocity range, root pitch, loop). Zones start from the pack's own SFZ mapping. The analysis then
 sets root pitch from the detected pitch when it is within 50 cents of the declared one (this puts

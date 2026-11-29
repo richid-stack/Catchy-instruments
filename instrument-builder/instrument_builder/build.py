@@ -97,13 +97,31 @@ def balance_keys(manifest, patch, datasets_root, keys, max_db=9.0, strength=0.85
     lo, hi = min(ks), max(ks)
     applied = 0.0
     for z in patch["zones"]:
-        k = int(round(max(lo, min(hi, z["root"]))))
+        k = z["lk"] if z["lk"] == z["hk"] else int(round(z["root"]))     # a one-key zone is measured at its own key
+        k = int(max(lo, min(hi, k)))
         c = corr_of.get(k, 0.0)
         z["g"] = round(z.get("g", 0.0) + c, 2)
         applied = max(applied, abs(c))
     after = _key_levels_db(manifest, patch["id"], datasets_root, ks, vel, window_s, repeats)
     spread = lambda d: round(max(d.values()) - min(d.values()), 1)  # noqa: E731
     return {"before_spread_db": spread(before), "after_spread_db": spread(after), "max_correction_db": round(applied, 1)}
+
+
+def split_zones(patch, lo, hi):
+    """Give every key of lo..hi its own zone, so a sample stretched over many keys can be balanced key by key.
+
+    A zone that covers several keys in that range becomes one copy per key (same sample, same root pitch, so the sound
+    is unchanged) and each copy can then carry its own gain. Zones outside the range and one-key zones are left alone.
+    """
+    out = []
+    for z in patch["zones"]:
+        if z["lk"] == z["hk"] or z["hk"] < lo or z["lk"] > hi:
+            out.append(z)
+            continue
+        for k in range(z["lk"], z["hk"] + 1):
+            out.append({**z, "lk": k, "hk": k})
+    patch["zones"] = out
+    return len(out)
 
 
 def _fx_of(p):
@@ -184,6 +202,8 @@ def build_instrument(spec, datasets_root, inventory_dir, allow_private=False):
         bal = {**(spec.get("balance") or {}), **(by_id[b["id"]].get("balance") or {})}
         if bal.get("keys") and not b.get("stack"):
             lo, hi = bal["keys"][0], bal["keys"][1]
+            if bal.get("split"):                                    # one sample over many keys: balance each key separately
+                report["patches"][b["id"]]["zones_after_split"] = split_zones(b, int(lo), int(hi))
             result = None
             for _ in range(max(int(bal.get("passes", 1)), 1)):     # more passes where the effects make the levels respond unevenly
                 again = balance_keys(trial, b, datasets_root, range(int(lo), int(hi) + 1), max_db=bal.get("max_db", 9.0),

@@ -1,0 +1,425 @@
+{
+ "name": "R&B Keys",
+ "genre": "rnb",
+ "type": "keys",
+ "description": "Keys for R&B: a warm Rhodes-style electric grand, a soft Wurlitzer, a mellow felt-like grand, a dreamy Pianet and a lo-fi vinyl piano. Each is rounded and darker than the amapiano and Afrobeat keys, with slow chorus, tape-style saturation and a long soft room, so chords float.",
+ "default_patch": "rhodes",
+ "match_loudness": true,
+ "target_rms_db": -22.0,
+ "measure": {
+  "keys": [
+   48,
+   84,
+   6
+  ],
+  "vel": 100,
+  "dur": 0.8,
+  "window_s": 0.6
+ },
+ "patches": [
+  {
+   "id": "rhodes",
+   "name": "Silk Rhodes",
+   "note": "Warm electric grand with slow chorus and a soft room: the smooth R&B chord bed.",
+   "source": {
+    "pack": "greg-sullivan-epianos",
+    "sfz": "CP80/CP80.sfz",
+    "options": {
+     "sfz_volume": false
+    }
+   },
+   "voice": {
+    "attack_s": 0.003,
+    "release_s": 0.5,
+    "highpass_hz": 60,
+    "loop_decay_s": 6.0
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 90
+      },
+      {
+       "type": "low_shelf",
+       "freq": 220,
+       "gain_db": 1.5,
+       "slope": 0.8
+      },
+      {
+       "type": "peak",
+       "freq": 420,
+       "gain_db": -1.5,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 3200,
+       "gain_db": -2.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 9000,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 4,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.45
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -26,
+     "ratio": 2.2,
+     "attack_ms": 18,
+     "release_ms": 160,
+     "knee_db": 6
+    },
+    {
+     "type": "chorus",
+     "rate_hz": 0.28,
+     "depth_ms": 3.5,
+     "delay_ms": 15,
+     "mix": 0.5,
+     "voices": 2
+    },
+    {
+     "type": "delay",
+     "time_ms": 535,
+     "feedback": 0.3,
+     "mix": 0.12,
+     "lowpass_hz": 2800,
+     "highpass_hz": 260
+    },
+    {
+     "type": "reverb",
+     "decay_s": 2.4,
+     "predelay_ms": 22,
+     "damping": 0.55,
+     "mix": 0.36,
+     "low_cut_hz": 240,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    }
+   ]
+  },
+  {
+   "id": "wurly",
+   "name": "Soft Wurly",
+   "note": "A rounded Wurlitzer with a little grit and a gentle room.",
+   "source": {
+    "pack": "greg-sullivan-epianos",
+    "sfz": "Wurlitzer EP200/Wurlitzer EP200.sfz",
+    "options": {
+     "sfz_volume": false
+    }
+   },
+   "voice": {
+    "attack_s": 0.003,
+    "release_s": 0.35,
+    "highpass_hz": 70,
+    "loop_decay_s": 5.0
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 100
+      },
+      {
+       "type": "peak",
+       "freq": 500,
+       "gain_db": -2.0,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 3500,
+       "gain_db": -1.5,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 8500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 5,
+     "ref_db": -14,
+     "bias": 0.1,
+     "mix": 0.5
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -25,
+     "ratio": 2.5,
+     "attack_ms": 12,
+     "release_ms": 130,
+     "knee_db": 5
+    },
+    {
+     "type": "chorus",
+     "rate_hz": 0.4,
+     "depth_ms": 2.5,
+     "delay_ms": 13,
+     "mix": 0.3,
+     "voices": 2
+    },
+    {
+     "type": "reverb",
+     "decay_s": 1.6,
+     "predelay_ms": 16,
+     "damping": 0.55,
+     "mix": 0.28,
+     "low_cut_hz": 240,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    }
+   ]
+  },
+  {
+   "id": "felt_grand",
+   "name": "Felt Grand",
+   "note": "Mellow, rounded grand piano with the top end softened, as if felted.",
+   "source": {
+    "pack": "salamander-grand",
+    "sfz": "Salamander Grand Piano V3.sfz",
+    "options": {
+     "sw_last": "C0"
+    }
+   },
+   "voice": {
+    "attack_s": 0.004,
+    "release_s": 0.55,
+    "highpass_hz": 60,
+    "lowpass_hz": 7500
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 80
+      },
+      {
+       "type": "low_shelf",
+       "freq": 200,
+       "gain_db": 1.2,
+       "slope": 0.8
+      },
+      {
+       "type": "peak",
+       "freq": 3000,
+       "gain_db": -2.0,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 5000,
+       "gain_db": -3.0,
+       "slope": 0.8
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 2.5,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.3
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -26,
+     "ratio": 2.0,
+     "attack_ms": 18,
+     "release_ms": 180,
+     "knee_db": 6
+    },
+    {
+     "type": "reverb",
+     "decay_s": 2.0,
+     "predelay_ms": 18,
+     "damping": 0.6,
+     "mix": 0.3,
+     "low_cut_hz": 240,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    },
+    {
+     "type": "width",
+     "width": 1.15,
+     "bass_mono_hz": 180
+    }
+   ]
+  },
+  {
+   "id": "pianet_dream",
+   "name": "Dream Pianet",
+   "note": "Pianet with a long dotted echo and a wide, slow chorus, for floating lines.",
+   "source": {
+    "pack": "greg-sullivan-epianos",
+    "sfz": "Pianet T/Pianet T.sfz",
+    "options": {
+     "sfz_volume": false
+    }
+   },
+   "voice": {
+    "attack_s": 0.003,
+    "release_s": 0.3,
+    "highpass_hz": 100
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 130
+      },
+      {
+       "type": "high_shelf",
+       "freq": 4500,
+       "gain_db": -2.5,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 7500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 3,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.35
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -26,
+     "ratio": 2.0,
+     "attack_ms": 14,
+     "release_ms": 150,
+     "knee_db": 6
+    },
+    {
+     "type": "chorus",
+     "rate_hz": 0.22,
+     "depth_ms": 4.5,
+     "delay_ms": 18,
+     "mix": 0.65,
+     "voices": 3
+    },
+    {
+     "type": "delay",
+     "time_ms": 804,
+     "feedback": 0.42,
+     "mix": 0.25,
+     "lowpass_hz": 3000,
+     "highpass_hz": 300
+    },
+    {
+     "type": "reverb",
+     "decay_s": 3.2,
+     "predelay_ms": 30,
+     "damping": 0.4,
+     "mix": 0.6,
+     "low_cut_hz": 240,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    },
+    {
+     "type": "width",
+     "width": 1.25
+    }
+   ]
+  },
+  {
+   "id": "vinyl_keys",
+   "name": "Vinyl Piano",
+   "note": "A grand piano on dusty vinyl: band-limited, a little saturated and worn.",
+   "source": {
+    "pack": "salamander-grand",
+    "sfz": "Salamander Grand Piano V3.sfz",
+    "options": {
+     "sw_last": "C0"
+    }
+   },
+   "voice": {
+    "attack_s": 0.004,
+    "release_s": 0.5,
+    "highpass_hz": 120,
+    "lowpass_hz": 6000
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 200
+      },
+      {
+       "type": "peak",
+       "freq": 800,
+       "gain_db": 2.0,
+       "q": 0.8
+      },
+      {
+       "type": "high_shelf",
+       "freq": 3500,
+       "gain_db": -4.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 6000,
+       "q": 0.7
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 8,
+     "ref_db": -14,
+     "bias": 0.15,
+     "mix": 0.7
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -28,
+     "ratio": 3.0,
+     "attack_ms": 10,
+     "release_ms": 140,
+     "knee_db": 6
+    },
+    {
+     "type": "reverb",
+     "decay_s": 1.2,
+     "predelay_ms": 12,
+     "damping": 0.65,
+     "mix": 0.2,
+     "low_cut_hz": 300,
+     "high_cut_hz": 6000,
+     "width": 1.0
+    }
+   ]
+  }
+ ]
+}
