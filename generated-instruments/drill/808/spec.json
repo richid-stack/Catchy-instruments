@@ -41,9 +41,11 @@
      24,
      52
     ],
-    "max_db": 6,
-    "strength": 0.8,
-    "window_s": 0.6
+    "max_db": 9,
+    "strength": 0.9,
+    "window_s": 0.6,
+    "passes": 3,
+    "split": true
    },
    "voice": {
     "attack_s": 0.0,
@@ -116,9 +118,11 @@
      24,
      52
     ],
-    "max_db": 6,
-    "strength": 0.8,
-    "window_s": 0.6
+    "max_db": 9,
+    "strength": 0.9,
+    "window_s": 0.6,
+    "passes": 3,
+    "split": true
    },
    "voice": {
     "attack_s": 0.0,
@@ -191,9 +195,11 @@
      24,
      52
     ],
-    "max_db": 6,
-    "strength": 0.8,
-    "window_s": 0.6
+    "max_db": 9,
+    "strength": 0.9,
+    "window_s": 0.6,
+    "passes": 3,
+    "split": true
    },
    "voice": {
     "attack_s": 0.0,
@@ -266,9 +272,11 @@
      24,
      52
     ],
-    "max_db": 6,
-    "strength": 0.8,
-    "window_s": 0.6
+    "max_db": 9,
+    "strength": 0.9,
+    "window_s": 0.6,
+    "passes": 3,
+    "split": true
    },
    "voice": {
     "attack_s": 0.0,
@@ -341,9 +349,11 @@
      24,
      52
     ],
-    "max_db": 6,
-    "strength": 0.8,
-    "window_s": 0.6
+    "max_db": 9,
+    "strength": 0.9,
+    "window_s": 0.6,
+    "passes": 3,
+    "split": true
    },
    "voice": {
     "attack_s": 0.0,
@@ -416,9 +426,11 @@
      24,
      52
     ],
-    "max_db": 6,
-    "strength": 0.8,
-    "window_s": 0.6
+    "max_db": 9,
+    "strength": 0.9,
+    "window_s": 0.6,
+    "passes": 3,
+    "split": true
    },
    "voice": {
     "attack_s": 0.0,
@@ -491,9 +503,11 @@
      24,
      52
     ],
-    "max_db": 6,
-    "strength": 0.8,
-    "window_s": 0.6
+    "max_db": 9,
+    "strength": 0.9,
+    "window_s": 0.6,
+    "passes": 3,
+    "split": true
    },
    "voice": {
     "attack_s": 0.0,
