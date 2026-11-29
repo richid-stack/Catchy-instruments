@@ -5,6 +5,7 @@
 
 Writes drums.mid (Amapiano Drums keys), log.mid (log drum riff that slides into each next bar), bass.mid (sub bass),
 keys.mid (piano stabs and runs), rhodes.mid (held chords) and bells.mid (a high line that joins in the second half).
+band.mid has them all on separate MIDI channels (drums on 10), for an all-in-one instrument's parts.
 The chords are Am9, Fmaj7, Dm9 and E7 for two bars each cycle of four, played twice.
 """
 import argparse
@@ -27,6 +28,8 @@ SWING = 0.06                                   # every second sixteenth lands th
 
 def _swung(i):
     return i * 0.25 + (SWING if i % 2 else 0.0)
+
+CHANNELS = {'drums': 9, 'log': 1, 'bass': 0, 'keys': 2, 'rhodes': 3, 'bells': 4}                  # band.mid: one MIDI channel per instrument (drums on channel 10), for an all-in-one's parts
 
 
 def drums():
@@ -123,11 +126,15 @@ def main():
     ap.add_argument("--out-dir", required=True)
     args = ap.parse_args()
     os.makedirs(args.out_dir, exist_ok=True)
+    band = []
     for name, fn in (("drums", drums), ("log", log_drum), ("bass", sub), ("keys", keys), ("rhodes", rhodes), ("bells", bells)):
         notes = fn()
         path = os.path.join(args.out_dir, f"{name}.mid")
         write_midi(path, notes, bpm=BPM)
+        band += [(*n, CHANNELS[name]) for n in notes]
         print(f"wrote {path} ({len(notes)} notes)")
+    write_midi(os.path.join(args.out_dir, "band.mid"), band, bpm=BPM)
+    print(f"wrote band.mid ({len(band)} notes on {len(CHANNELS)} channels)")
 
 
 if __name__ == "__main__":

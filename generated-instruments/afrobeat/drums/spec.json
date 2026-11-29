@@ -2,7 +2,7 @@
  "name": "Afrobeat Drums",
  "genre": "afrobeat",
  "type": "drums",
- "description": "Afrobeat drums and percussion from real, velocity-layered recordings (Virtuosity Drums): kick, cross stick, snare, rimshot, muted snare, toms, closed, pedal and open hats, then the Afrobeat percussion section on its own keys: shaker, tambourine, cabasa, cowbell, agogo bells, congas, bongos, tumba, claves, triangle, guiro and vibraslap. Hits have up to three velocity layers, each with round robins, so soft and hard playing sound different, not just louder or quieter.",
+ "description": "Modern Afrobeats drums: a tight kick, rim, snare, clap, closed and open hats (the closed hat cuts the open one) from your one-shot packs, with the percussion section from real velocity-layered recordings on its own keys: tambourine, shaker (alternating down and up strokes), cabasa, cowbell, agogo bells, congas, bongos, tumba, claves, triangle, guiro and vibraslap. Keys: 36 kick, 37 rim, 38 snare, 39 clap, 42 closed hat, 46 open hat, 53 tambourine, 54/55 shaker down/up, 56 and up percussion.",
  "default_patch": "kit",
  "match_loudness": true,
  "target_rms_db": -27.0,
@@ -20,117 +20,92 @@
  "patches": [
   {
    "id": "kit",
-   "name": "Afrobeat Kit",
-   "note": "The full kit and percussion with a light glue compressor; dry and natural.",
+   "name": "Afrobeats Kit",
+   "note": "Tight kick, snappy clap and snare, crisp hats, with the live percussion; a light glue compressor and a very small room.",
    "source": {
-    "tier": "clean",
+    "tier": "research-private",
     "mode": "kit",
-    "pack": "virtuosity-drums",
+    "pack": "delusion2",
     "options": {
      "slots": [
       {
        "key": 36,
        "name": "Kick",
-       "pack": "virtuosity-drums",
-       "include": "(?i)Samples/mid/kick/",
-       "name_include": "(?i)kick_snoff",
-       "rr": 2,
-       "layers": 3,
-       "peak_db": -2.0
+       "pack": "delusion2",
+       "rr": 4,
+       "peak_db": -2.0,
+       "include": "(?i)/Kicks/",
+       "name_include": "(?i)^Kick[0-9]*\\.wav",
+       "name_exclude": "(?i)Kick3"
       },
       {
        "key": 37,
-       "name": "Cross stick",
-       "pack": "virtuosity-drums",
-       "include": "(?i)Samples/mid/snare/",
-       "name_include": "(?i)snare_crossstick",
-       "rr": 2,
-       "layers": 2,
-       "peak_db": -5.0
+       "name": "Rim",
+       "pack": "delusion2",
+       "rr": 3,
+       "peak_db": -6.0,
+       "include": "(?i)/Percs/",
+       "name_include": "(?i)^Rim"
       },
       {
        "key": 38,
        "name": "Snare",
-       "pack": "virtuosity-drums",
-       "include": "(?i)Samples/mid/snare/",
-       "name_include": "(?i)snare_center",
-       "rr": 3,
-       "layers": 3,
-       "peak_db": -3.0
+       "pack": "delusion2",
+       "rr": 4,
+       "peak_db": -4.0,
+       "include": "(?i)/Snare & Claps/",
+       "name_include": "(?i)^Snare",
+       "dur": [
+        0.0,
+        0.25
+       ]
       },
       {
        "key": 39,
-       "name": "Rimshot",
-       "pack": "virtuosity-drums",
-       "include": "(?i)Samples/mid/snare/",
-       "name_include": "(?i)snare_rimshot",
-       "rr": 2,
-       "layers": 2,
-       "peak_db": -4.0
-      },
-      {
-       "key": 40,
-       "name": "Muted snare",
-       "pack": "virtuosity-drums",
-       "include": "(?i)Samples/mid/snare/",
-       "name_include": "(?i)snare_muted",
-       "rr": 2,
-       "layers": 2,
-       "peak_db": -6.0
-      },
-      {
-       "key": 41,
-       "name": "Low tom",
-       "pack": "virtuosity-drums",
-       "include": "(?i)Samples/mid/ltom/",
-       "name_include": "(?i)ltom_center",
-       "rr": 2,
-       "layers": 2,
-       "peak_db": -4.0
+       "name": "Clap",
+       "pack": "delusion2",
+       "rr": 4,
+       "peak_db": -4.0,
+       "include": "(?i)/Snare & Claps/",
+       "name_include": "(?i)^Clap"
       },
       {
        "key": 42,
        "name": "Closed hat",
-       "pack": "virtuosity-drums",
-       "include": "(?i)Samples/mid/hh/",
-       "name_include": "(?i)hh_closed",
-       "rr": 3,
-       "layers": 2,
-       "peak_db": -8.0,
-       "grp": 1
-      },
-      {
-       "key": 44,
-       "name": "Pedal hat",
-       "pack": "virtuosity-drums",
-       "include": "(?i)Samples/mid/hh/",
-       "name_include": "(?i)hh_pedal",
-       "rr": 3,
-       "layers": 1,
+       "pack": "bamba",
+       "rr": 5,
        "peak_db": -9.0,
+       "include": "(?i)/One-Shots/",
+       "name_include": "(?i)Hi_Hat_Closed",
+       "dur": [
+        0.0,
+        0.2
+       ],
        "grp": 1
-      },
-      {
-       "key": 45,
-       "name": "High tom",
-       "pack": "virtuosity-drums",
-       "include": "(?i)Samples/mid/htom/",
-       "name_include": "(?i)htom_center",
-       "rr": 2,
-       "layers": 2,
-       "peak_db": -4.0
       },
       {
        "key": 46,
        "name": "Open hat",
-       "pack": "virtuosity-drums",
-       "include": "(?i)Samples/mid/hh/",
-       "name_include": "(?i)hh_half",
-       "rr": 2,
-       "layers": 2,
-       "peak_db": -8.0,
+       "pack": "delusion2",
+       "rr": 3,
+       "peak_db": -9.0,
+       "include": "(?i)/HH & OH/",
+       "name_include": "(?i)^OH",
+       "t20": [
+        0.2,
+        0.4
+       ],
        "grp": 2,
        "off_by": 1
+      },
+      {
+       "key": 53,
+       "name": "Tambourine",
+       "pack": "beat-butcha-pure-protein-drum-kit-vol-5",
+       "rr": 4,
+       "peak_db": -9.0,
+       "include": "(?i)/PERC/",
+       "name_include": "(?i)^Tambourine"
       },
       {
        "key": 54,
@@ -140,7 +115,8 @@
        "name_include": "(?i)Shake\\d*D",
        "rr": 2,
        "layers": 1,
-       "peak_db": -8.0
+       "peak_db": -8.0,
+       "tier": "clean"
       },
       {
        "key": 55,
@@ -150,17 +126,8 @@
        "name_include": "(?i)Shake\\d*U",
        "rr": 2,
        "layers": 1,
-       "peak_db": -9.0
-      },
-      {
-       "key": 56,
-       "name": "Tambourine",
-       "pack": "virtuosity-drums",
-       "include": "(?i)Samples/perc/close/tambourine/",
-       "name_include": "(?i)Tamb\\d*_Shake",
-       "rr": 3,
-       "layers": 1,
-       "peak_db": -9.0
+       "peak_db": -9.0,
+       "tier": "clean"
       },
       {
        "key": 57,
@@ -170,7 +137,8 @@
        "name_include": "(?i)Cabasa",
        "rr": 3,
        "layers": 1,
-       "peak_db": -9.0
+       "peak_db": -9.0,
+       "tier": "clean"
       },
       {
        "key": 58,
@@ -180,7 +148,8 @@
        "name_include": "(?i)Cowbell",
        "rr": 2,
        "layers": 3,
-       "peak_db": -6.0
+       "peak_db": -6.0,
+       "tier": "clean"
       },
       {
        "key": 59,
@@ -190,7 +159,8 @@
        "name_include": "(?i)Agogo_High",
        "rr": 2,
        "layers": 3,
-       "peak_db": -6.0
+       "peak_db": -6.0,
+       "tier": "clean"
       },
       {
        "key": 60,
@@ -200,7 +170,8 @@
        "name_include": "(?i)Agogo_Low",
        "rr": 2,
        "layers": 2,
-       "peak_db": -6.0
+       "peak_db": -6.0,
+       "tier": "clean"
       },
       {
        "key": 61,
@@ -210,7 +181,8 @@
        "name_include": "(?i)Conga_\\d+_HitN",
        "rr": 2,
        "layers": 3,
-       "peak_db": -5.0
+       "peak_db": -5.0,
+       "tier": "clean"
       },
       {
        "key": 62,
@@ -220,7 +192,8 @@
        "name_include": "(?i)Conga_\\d+_HitHM",
        "rr": 2,
        "layers": 2,
-       "peak_db": -6.0
+       "peak_db": -6.0,
+       "tier": "clean"
       },
       {
        "key": 63,
@@ -230,7 +203,8 @@
        "name_include": "(?i)BongoH_Hit",
        "rr": 2,
        "layers": 3,
-       "peak_db": -5.0
+       "peak_db": -5.0,
+       "tier": "clean"
       },
       {
        "key": 64,
@@ -240,7 +214,8 @@
        "name_include": "(?i)BongoL_Hit",
        "rr": 2,
        "layers": 3,
-       "peak_db": -5.0
+       "peak_db": -5.0,
+       "tier": "clean"
       },
       {
        "key": 65,
@@ -250,7 +225,8 @@
        "name_include": "(?i)Tumba",
        "rr": 3,
        "layers": 3,
-       "peak_db": -5.0
+       "peak_db": -5.0,
+       "tier": "clean"
       },
       {
        "key": 66,
@@ -260,7 +236,8 @@
        "name_include": "(?i)Claves\\d*_Hit",
        "rr": 2,
        "layers": 3,
-       "peak_db": -6.0
+       "peak_db": -6.0,
+       "tier": "clean"
       },
       {
        "key": 67,
@@ -270,7 +247,8 @@
        "name_include": "(?i)Triangle\\d*_HitM_",
        "rr": 2,
        "layers": 1,
-       "peak_db": -8.0
+       "peak_db": -8.0,
+       "tier": "clean"
       },
       {
        "key": 68,
@@ -280,7 +258,8 @@
        "name_include": "(?i)Triangle\\d*_Hit_",
        "rr": 2,
        "layers": 2,
-       "peak_db": -8.0
+       "peak_db": -8.0,
+       "tier": "clean"
       },
       {
        "key": 69,
@@ -290,7 +269,8 @@
        "name_include": "(?i)Guiro_Fast",
        "rr": 2,
        "layers": 1,
-       "peak_db": -8.0
+       "peak_db": -8.0,
+       "tier": "clean"
       },
       {
        "key": 70,
@@ -300,7 +280,8 @@
        "name_include": "(?i)Guiro_Med",
        "rr": 2,
        "layers": 1,
-       "peak_db": -8.0
+       "peak_db": -8.0,
+       "tier": "clean"
       },
       {
        "key": 71,
@@ -310,15 +291,16 @@
        "name_include": "(?i)Vibraslap",
        "rr": 2,
        "layers": 2,
-       "peak_db": -8.0
+       "peak_db": -8.0,
+       "tier": "clean"
       }
      ]
     }
    },
    "voice": {
     "attack_s": 0.0,
-    "release_s": 0.12,
-    "dynamic_range_db": 26,
+    "release_s": 0.08,
+    "dynamic_range_db": 24,
     "highpass_hz": 25
    },
    "fx": [
@@ -327,133 +309,124 @@
      "bands": [
       {
        "type": "hp",
-       "freq": 28
+       "freq": 25
+      },
+      {
+       "type": "high_shelf",
+       "freq": 8000,
+       "gain_db": 1.0,
+       "slope": 0.8
       }
      ]
     },
     {
      "type": "compressor",
-     "threshold_db": -22,
-     "ratio": 1.8,
-     "attack_ms": 28,
-     "release_ms": 140,
-     "knee_db": 8
+     "threshold_db": -20,
+     "ratio": 2.0,
+     "attack_ms": 25,
+     "release_ms": 120,
+     "knee_db": 6
+    },
+    {
+     "type": "reverb",
+     "decay_s": 0.6,
+     "predelay_ms": 6,
+     "damping": 0.6,
+     "mix": 0.08,
+     "low_cut_hz": 250,
+     "high_cut_hz": 9000,
+     "width": 0.8
     }
    ]
   },
   {
    "id": "kit_dry",
-   "name": "Afrobeat Kit (dry)",
-   "note": "The same hits with no effects, for your own processing.",
+   "name": "Afrobeats Kit (dry)",
+   "note": "The same hits with no effects.",
    "source": {
-    "tier": "clean",
+    "tier": "research-private",
     "mode": "kit",
-    "pack": "virtuosity-drums",
+    "pack": "delusion2",
     "options": {
      "slots": [
       {
        "key": 36,
        "name": "Kick",
-       "pack": "virtuosity-drums",
-       "include": "(?i)Samples/mid/kick/",
-       "name_include": "(?i)kick_snoff",
-       "rr": 2,
-       "layers": 3,
-       "peak_db": -2.0
+       "pack": "delusion2",
+       "rr": 4,
+       "peak_db": -2.0,
+       "include": "(?i)/Kicks/",
+       "name_include": "(?i)^Kick[0-9]*\\.wav",
+       "name_exclude": "(?i)Kick3"
       },
       {
        "key": 37,
-       "name": "Cross stick",
-       "pack": "virtuosity-drums",
-       "include": "(?i)Samples/mid/snare/",
-       "name_include": "(?i)snare_crossstick",
-       "rr": 2,
-       "layers": 2,
-       "peak_db": -5.0
+       "name": "Rim",
+       "pack": "delusion2",
+       "rr": 3,
+       "peak_db": -6.0,
+       "include": "(?i)/Percs/",
+       "name_include": "(?i)^Rim"
       },
       {
        "key": 38,
        "name": "Snare",
-       "pack": "virtuosity-drums",
-       "include": "(?i)Samples/mid/snare/",
-       "name_include": "(?i)snare_center",
-       "rr": 3,
-       "layers": 3,
-       "peak_db": -3.0
+       "pack": "delusion2",
+       "rr": 4,
+       "peak_db": -4.0,
+       "include": "(?i)/Snare & Claps/",
+       "name_include": "(?i)^Snare",
+       "dur": [
+        0.0,
+        0.25
+       ]
       },
       {
        "key": 39,
-       "name": "Rimshot",
-       "pack": "virtuosity-drums",
-       "include": "(?i)Samples/mid/snare/",
-       "name_include": "(?i)snare_rimshot",
-       "rr": 2,
-       "layers": 2,
-       "peak_db": -4.0
-      },
-      {
-       "key": 40,
-       "name": "Muted snare",
-       "pack": "virtuosity-drums",
-       "include": "(?i)Samples/mid/snare/",
-       "name_include": "(?i)snare_muted",
-       "rr": 2,
-       "layers": 2,
-       "peak_db": -6.0
-      },
-      {
-       "key": 41,
-       "name": "Low tom",
-       "pack": "virtuosity-drums",
-       "include": "(?i)Samples/mid/ltom/",
-       "name_include": "(?i)ltom_center",
-       "rr": 2,
-       "layers": 2,
-       "peak_db": -4.0
+       "name": "Clap",
+       "pack": "delusion2",
+       "rr": 4,
+       "peak_db": -4.0,
+       "include": "(?i)/Snare & Claps/",
+       "name_include": "(?i)^Clap"
       },
       {
        "key": 42,
        "name": "Closed hat",
-       "pack": "virtuosity-drums",
-       "include": "(?i)Samples/mid/hh/",
-       "name_include": "(?i)hh_closed",
-       "rr": 3,
-       "layers": 2,
-       "peak_db": -8.0,
-       "grp": 1
-      },
-      {
-       "key": 44,
-       "name": "Pedal hat",
-       "pack": "virtuosity-drums",
-       "include": "(?i)Samples/mid/hh/",
-       "name_include": "(?i)hh_pedal",
-       "rr": 3,
-       "layers": 1,
+       "pack": "bamba",
+       "rr": 5,
        "peak_db": -9.0,
+       "include": "(?i)/One-Shots/",
+       "name_include": "(?i)Hi_Hat_Closed",
+       "dur": [
+        0.0,
+        0.2
+       ],
        "grp": 1
-      },
-      {
-       "key": 45,
-       "name": "High tom",
-       "pack": "virtuosity-drums",
-       "include": "(?i)Samples/mid/htom/",
-       "name_include": "(?i)htom_center",
-       "rr": 2,
-       "layers": 2,
-       "peak_db": -4.0
       },
       {
        "key": 46,
        "name": "Open hat",
-       "pack": "virtuosity-drums",
-       "include": "(?i)Samples/mid/hh/",
-       "name_include": "(?i)hh_half",
-       "rr": 2,
-       "layers": 2,
-       "peak_db": -8.0,
+       "pack": "delusion2",
+       "rr": 3,
+       "peak_db": -9.0,
+       "include": "(?i)/HH & OH/",
+       "name_include": "(?i)^OH",
+       "t20": [
+        0.2,
+        0.4
+       ],
        "grp": 2,
        "off_by": 1
+      },
+      {
+       "key": 53,
+       "name": "Tambourine",
+       "pack": "beat-butcha-pure-protein-drum-kit-vol-5",
+       "rr": 4,
+       "peak_db": -9.0,
+       "include": "(?i)/PERC/",
+       "name_include": "(?i)^Tambourine"
       },
       {
        "key": 54,
@@ -463,7 +436,8 @@
        "name_include": "(?i)Shake\\d*D",
        "rr": 2,
        "layers": 1,
-       "peak_db": -8.0
+       "peak_db": -8.0,
+       "tier": "clean"
       },
       {
        "key": 55,
@@ -473,17 +447,8 @@
        "name_include": "(?i)Shake\\d*U",
        "rr": 2,
        "layers": 1,
-       "peak_db": -9.0
-      },
-      {
-       "key": 56,
-       "name": "Tambourine",
-       "pack": "virtuosity-drums",
-       "include": "(?i)Samples/perc/close/tambourine/",
-       "name_include": "(?i)Tamb\\d*_Shake",
-       "rr": 3,
-       "layers": 1,
-       "peak_db": -9.0
+       "peak_db": -9.0,
+       "tier": "clean"
       },
       {
        "key": 57,
@@ -493,7 +458,8 @@
        "name_include": "(?i)Cabasa",
        "rr": 3,
        "layers": 1,
-       "peak_db": -9.0
+       "peak_db": -9.0,
+       "tier": "clean"
       },
       {
        "key": 58,
@@ -503,7 +469,8 @@
        "name_include": "(?i)Cowbell",
        "rr": 2,
        "layers": 3,
-       "peak_db": -6.0
+       "peak_db": -6.0,
+       "tier": "clean"
       },
       {
        "key": 59,
@@ -513,7 +480,8 @@
        "name_include": "(?i)Agogo_High",
        "rr": 2,
        "layers": 3,
-       "peak_db": -6.0
+       "peak_db": -6.0,
+       "tier": "clean"
       },
       {
        "key": 60,
@@ -523,7 +491,8 @@
        "name_include": "(?i)Agogo_Low",
        "rr": 2,
        "layers": 2,
-       "peak_db": -6.0
+       "peak_db": -6.0,
+       "tier": "clean"
       },
       {
        "key": 61,
@@ -533,7 +502,8 @@
        "name_include": "(?i)Conga_\\d+_HitN",
        "rr": 2,
        "layers": 3,
-       "peak_db": -5.0
+       "peak_db": -5.0,
+       "tier": "clean"
       },
       {
        "key": 62,
@@ -543,7 +513,8 @@
        "name_include": "(?i)Conga_\\d+_HitHM",
        "rr": 2,
        "layers": 2,
-       "peak_db": -6.0
+       "peak_db": -6.0,
+       "tier": "clean"
       },
       {
        "key": 63,
@@ -553,7 +524,8 @@
        "name_include": "(?i)BongoH_Hit",
        "rr": 2,
        "layers": 3,
-       "peak_db": -5.0
+       "peak_db": -5.0,
+       "tier": "clean"
       },
       {
        "key": 64,
@@ -563,7 +535,8 @@
        "name_include": "(?i)BongoL_Hit",
        "rr": 2,
        "layers": 3,
-       "peak_db": -5.0
+       "peak_db": -5.0,
+       "tier": "clean"
       },
       {
        "key": 65,
@@ -573,7 +546,8 @@
        "name_include": "(?i)Tumba",
        "rr": 3,
        "layers": 3,
-       "peak_db": -5.0
+       "peak_db": -5.0,
+       "tier": "clean"
       },
       {
        "key": 66,
@@ -583,7 +557,8 @@
        "name_include": "(?i)Claves\\d*_Hit",
        "rr": 2,
        "layers": 3,
-       "peak_db": -6.0
+       "peak_db": -6.0,
+       "tier": "clean"
       },
       {
        "key": 67,
@@ -593,7 +568,8 @@
        "name_include": "(?i)Triangle\\d*_HitM_",
        "rr": 2,
        "layers": 1,
-       "peak_db": -8.0
+       "peak_db": -8.0,
+       "tier": "clean"
       },
       {
        "key": 68,
@@ -603,7 +579,8 @@
        "name_include": "(?i)Triangle\\d*_Hit_",
        "rr": 2,
        "layers": 2,
-       "peak_db": -8.0
+       "peak_db": -8.0,
+       "tier": "clean"
       },
       {
        "key": 69,
@@ -613,7 +590,8 @@
        "name_include": "(?i)Guiro_Fast",
        "rr": 2,
        "layers": 1,
-       "peak_db": -8.0
+       "peak_db": -8.0,
+       "tier": "clean"
       },
       {
        "key": 70,
@@ -623,7 +601,8 @@
        "name_include": "(?i)Guiro_Med",
        "rr": 2,
        "layers": 1,
-       "peak_db": -8.0
+       "peak_db": -8.0,
+       "tier": "clean"
       },
       {
        "key": 71,
@@ -633,15 +612,16 @@
        "name_include": "(?i)Vibraslap",
        "rr": 2,
        "layers": 2,
-       "peak_db": -8.0
+       "peak_db": -8.0,
+       "tier": "clean"
       }
      ]
     }
    },
    "voice": {
     "attack_s": 0.0,
-    "release_s": 0.12,
-    "dynamic_range_db": 26,
+    "release_s": 0.08,
+    "dynamic_range_db": 24,
     "highpass_hz": 25
    }
   }

@@ -1,14 +1,14 @@
 {
  "format": "catchy-instrument/1",
- "name": "Afrobeat Drums",
+ "name": "Afrobeat Live Drums",
  "genre": "afrobeat",
  "type": "drums",
- "description": "Afrobeat drums and percussion from real, velocity-layered recordings (Virtuosity Drums): kick, cross stick, snare, rimshot, muted snare, toms, closed, pedal and open hats, then the Afrobeat percussion section on its own keys: shaker, tambourine, cabasa, cowbell, agogo bells, congas, bongos, tumba, claves, triangle, guiro and vibraslap. Hits have up to three velocity layers, each with round robins, so soft and hard playing sound different, not just louder or quieter.",
- "default_patch": "kit",
+ "description": "A live, acoustic drum kit and percussion section from real, velocity-layered recordings (Virtuosity Drums): kick, cross stick, snare, rimshot, muted snare, toms, closed, pedal and open hats, then the Afrobeat percussion section on its own keys: shaker, tambourine, cabasa, cowbell, agogo bells, congas, bongos, tumba, claves, triangle, guiro and vibraslap. Hits have up to three velocity layers, each with round robins, so soft and hard playing sound different, not just louder or quieter.",
+ "default_patch": "live",
  "distributable": true,
  "credits": [{"pack": "virtuosity-drums", "tier": "clean", "license": "CC0-1.0", "attribution": "no"}],
  "patches": [
-  {"id": "kit", "name": "Afrobeat Kit", "note": "The full kit and percussion with a light glue compressor; dry and natural.", "voice": {"attack_s": 0.0, "release_s": 0.12, "gain_db": 0.0, "dynamic_range_db": 26, "velocity_curve": 1.0, "lowpass_hz": null, "highpass_hz": 25, "loop_decay_s": null}, "fx": [{"type": "eq", "bands": [{"type": "hp", "freq": 28}]}, {"type": "compressor", "threshold_db": -22, "ratio": 1.8, "attack_ms": 28, "release_ms": 140, "knee_db": 8}], "output_db": 2.9,
+  {"id": "live", "name": "Live Kit", "note": "The full kit and percussion with a light glue compressor; dry and natural.", "voice": {"attack_s": 0.0, "release_s": 0.12, "gain_db": 0.0, "dynamic_range_db": 26, "velocity_curve": 1.0, "lowpass_hz": null, "highpass_hz": 25, "loop_decay_s": null}, "fx": [{"type": "eq", "bands": [{"type": "hp", "freq": 28}]}, {"type": "compressor", "threshold_db": -22, "ratio": 1.8, "attack_ms": 28, "release_ms": 140, "knee_db": 8}], "output_db": 2.9,
    "zones": [
     {"s":"clean/virtuosity-drums/Samples/mid/kick/mid_kick_snoff_vl1_rr1.flac","lk":36,"hk":36,"lv":1,"hv":42,"root":36,"g":24.0,"st":0.003,"os":1,"rl":0.0,"rr":[1,2]},
     {"s":"clean/virtuosity-drums/Samples/mid/kick/mid_kick_snoff_vl1_rr2.flac","lk":36,"hk":36,"lv":1,"hv":42,"root":36,"g":24.0,"st":0.0,"os":1,"rl":0.0,"rr":[2,2]},
@@ -136,7 +136,7 @@
     {"s":"clean/virtuosity-drums/Samples/perc/close/vibraslap/Vibraslap1_1_Hit_71_127_rr2_Close.wav","lk":71,"hk":71,"lv":65,"hv":127,"root":71,"g":15.42,"st":0.0,"os":1,"rl":0.0,"rr":[1,2]},
     {"s":"clean/virtuosity-drums/Samples/perc/close/vibraslap/Vibraslap1_1_Hit_71_127_rr6_Close.wav","lk":71,"hk":71,"lv":65,"hv":127,"root":71,"g":16.48,"st":0.0,"os":1,"rl":0.0,"rr":[2,2]}
    ]},
-  {"id": "kit_dry", "name": "Afrobeat Kit (dry)", "note": "The same hits with no effects, for your own processing.", "voice": {"attack_s": 0.0, "release_s": 0.12, "gain_db": 1.43, "dynamic_range_db": 26, "velocity_curve": 1.0, "lowpass_hz": null, "highpass_hz": 25, "loop_decay_s": null},
+  {"id": "live_dry", "name": "Live Kit (dry)", "note": "The same hits with no effects, for your own processing.", "voice": {"attack_s": 0.0, "release_s": 0.12, "gain_db": 1.43, "dynamic_range_db": 26, "velocity_curve": 1.0, "lowpass_hz": null, "highpass_hz": 25, "loop_decay_s": null},
    "zones": [
     {"s":"clean/virtuosity-drums/Samples/mid/kick/mid_kick_snoff_vl1_rr1.flac","lk":36,"hk":36,"lv":1,"hv":42,"root":36,"g":24.0,"st":0.003,"os":1,"rl":0.0,"rr":[1,2]},
     {"s":"clean/virtuosity-drums/Samples/mid/kick/mid_kick_snoff_vl1_rr2.flac","lk":36,"hk":36,"lv":1,"hv":42,"root":36,"g":24.0,"st":0.0,"os":1,"rl":0.0,"rr":[2,2]},

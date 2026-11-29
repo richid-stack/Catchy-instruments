@@ -1,0 +1,73 @@
+{
+ "name": "Amapiano All-in-One",
+ "genre": "amapiano",
+ "description": "The whole amapiano set in one instrument: log drum, basses, keys and drums. The parts play a full band from one MIDI file: channel 10 drums, 1 bass, 2 log drum, 3 piano, 4 Rhodes, 5 bell keys.",
+ "instruments": [
+  {
+   "dir": "drums",
+   "label": "Drums",
+   "parts": [
+    {
+     "name": "Drums",
+     "channel": 9,
+     "part": "kit",
+     "demo": "demo/drums.mid",
+     "target_lufs": -21.0
+    }
+   ]
+  },
+  {
+   "dir": "log-drum",
+   "label": "Log Drum",
+   "parts": [
+    {
+     "name": "Log drum",
+     "channel": 1,
+     "part": "log_slide",
+     "demo": "demo/log.mid",
+     "target_lufs": -20.0
+    }
+   ]
+  },
+  {
+   "dir": "bass",
+   "label": "Bass",
+   "parts": [
+    {
+     "name": "Bass",
+     "channel": 0,
+     "part": "sub",
+     "demo": "demo/bass.mid",
+     "target_lufs": -21.5
+    }
+   ]
+  },
+  {
+   "dir": "keys",
+   "label": "Keys",
+   "parts": [
+    {
+     "name": "Piano",
+     "channel": 2,
+     "part": "private_school",
+     "demo": "demo/keys.mid",
+     "target_lufs": -24.0
+    },
+    {
+     "name": "Rhodes",
+     "channel": 3,
+     "part": "rhodes",
+     "demo": "demo/rhodes.mid",
+     "target_lufs": -29.0
+    },
+    {
+     "name": "Bells",
+     "channel": 4,
+     "part": "bell_keys",
+     "demo": "demo/bells.mid",
+     "target_lufs": -28.0
+    }
+   ]
+  }
+ ]
+}

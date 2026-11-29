@@ -16,6 +16,7 @@ for sub in ("analysis", "sample-mapping", "instrument-builder", "audio-engine"):
 import inventory  # noqa: E402
 from audioinv.features import detect_pitch  # noqa: E402
 from instrument_builder.build import BuildError, _fx_of, build_instrument, measure_loudness_db  # noqa: E402
+from instrument_builder.combine import CombineError, balance_parts, combine, load_manifest  # noqa: E402
 from sample_mapping import harvest  # noqa: E402
 from sample_mapping.automap import build_pitched_zones  # noqa: E402
 from sample_mapping.kit import build_kit_zones  # noqa: E402
@@ -68,6 +69,12 @@ class MidiTests(unittest.TestCase):
         self.assertAlmostEqual(held[0].dur, 2.0, places=2)      # until the pedal comes up at beat 4
         free = self._roundtrip(notes, bpm=120)
         self.assertAlmostEqual(free[0].dur, 0.5, places=3)
+
+    def test_channels_survive_a_round_trip_and_bad_ones_are_refused(self):
+        out = self._roundtrip([(0, 1, 60, 100, 9), (0, 1, 62, 90, 0), (1, 1, 64, 80, 15), (2, 1, 65, 70)], bpm=120)
+        self.assertEqual(sorted((n.key, n.channel) for n in out), [(60, 9), (62, 0), (64, 15), (65, 0)])
+        with self.assertRaises(ValueError):
+            self._roundtrip([(0, 1, 60, 100, 16)])
 
     def test_bad_files_raise(self):
         for blob in (b"", b"not midi at all", b"MThd" + b"\x00" * 3,
@@ -355,6 +362,48 @@ class FeatureTests(unittest.TestCase):
     @staticmethod
     def _zone(sample, key, root, **kw):
         return {"s": f"clean/featpack/Samples/{sample}", "lk": key, "hk": key, "lv": 1, "hv": 127, "root": root, **kw}
+
+    # --- parts: one instrument, a patch per MIDI channel ------------------------------------------
+    def _band(self, **parts_kw):
+        v = {"attack_s": 0.002, "release_s": 0.1, "gain_db": 0.0, "dynamic_range_db": 30.0, "velocity_curve": 1.0, "loop_decay_s": None}
+        manifest = {"format": FORMAT, "name": "band", "patches": [
+            {"id": "low", "voice": dict(v), "zones": [self._zone("tone_a.wav", 60, 60.0)]},
+            {"id": "high", "voice": dict(v), "zones": [self._zone("tone_b.wav", 60, 60.0)]}],
+            "parts": [{"name": "Low", "channel": 0, "patch": "low"},
+                      {"name": "High", "channel": 9, "patch": "high", "gain_db": -6.0}]}
+        manifest.update(parts_kw)
+        return manifest
+
+    def test_parts_play_each_channel_through_its_patch_at_its_level(self):
+        inst = Instrument(self._band())
+        eng = Engine(inst, str(self.datasets), sr=SR)
+        notes = [Note(0.0, 1.0, 60, 100, 0), Note(0.0, 1.0, 60, 100, 9), Note(0.5, 0.2, 60, 100, 5)]
+        audio, stats = eng.render_parts(notes, tail_s=0.2, peak_limit=1e9)
+        self.assertEqual(stats["notes_unrouted"], 1)                               # channel 5 has no part
+        self.assertEqual(set(stats["parts"]), {"Low", "High"})
+        low, _ = eng.render([notes[0]], patch="low", tail_s=0.2, peak_limit=1e9)
+        high, _ = eng.render([notes[1]], patch="high", tail_s=0.2, peak_limit=1e9)
+        want = np.zeros_like(low)
+        want[: high.shape[0]] += low[: high.shape[0]] + high[: low.shape[0]] * np.float32(10 ** (-6 / 20))
+        n = min(len(audio), len(want))
+        self.assertLess(float(np.max(np.abs(audio[:n] - want[:n]))), 1e-4)
+        # peak_limit scales the whole sum
+        limited, st = eng.render_parts(notes, tail_s=0.2, peak_limit=0.05)
+        self.assertAlmostEqual(float(np.max(np.abs(limited))), 0.05, places=3)
+        self.assertLess(st["scale"], 1.0)
+        # a channel with notes only for one part leaves the other silent and out of the stats
+        _, only = eng.render_parts([notes[1]], tail_s=0.2)
+        self.assertEqual(set(only["parts"]), {"High"})
+        silent, nothing = eng.render_parts([Note(0.0, 1.0, 60, 100, 3)], tail_s=0.2)
+        self.assertEqual((float(np.max(np.abs(silent))), nothing["notes_unrouted"]), (0.0, 1))
+
+    def test_bad_parts_are_refused(self):
+        for bad in ([{"channel": 0, "patch": "nope"}], [{"channel": 16, "patch": "low"}], [{"channel": True, "patch": "low"}],
+                    [{"channel": 0, "patch": "low", "gain_db": 99}], ["low"]):
+            with self.assertRaises(InstrumentError):
+                Instrument(self._band(parts=bad))
+        with self.assertRaises(ValueError):                                         # an instrument without parts has nothing to play
+            Engine(Instrument(self._band(parts=[])), str(self.datasets), sr=SR).render_parts([Note(0.0, 1.0, 60, 100)])
 
     # --- mapper -------------------------------------------------------------------------------
     def test_pack_written_an_octave_off_is_moved_to_its_sounding_pitch(self):
@@ -747,6 +796,94 @@ class KitTests(unittest.TestCase):
         manifest, _ = build_instrument(spec, str(self.datasets), str(self.inv), allow_private=True)
         self.assertEqual({c["pack"]: c["tier"] for c in manifest["credits"]}, {"drums": "clean", "perc": "research-private"})
         self.assertFalse(manifest["distributable"])
+
+
+class CombineTests(unittest.TestCase):
+    """The all-in-one: patches from several instruments under prefixes, parts per channel, credits and levels carried over."""
+
+    VOICE = {"attack_s": 0.002, "release_s": 0.1, "gain_db": 0.0, "dynamic_range_db": 30.0, "velocity_curve": 1.0, "loop_decay_s": None}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.datasets = Path(cls.tmp.name) / "datasets"
+        for tier, pack, freq in (("clean", "pa", 220.0), ("research-private", "pb", 440.0)):
+            d = cls.datasets / tier / pack
+            d.mkdir(parents=True)
+            t = np.arange(SR) / SR
+            sf.write(d / "tone.wav", (0.3 * np.sin(2 * np.pi * freq * t)).astype(np.float32), SR)
+        cls.midi = Path(cls.tmp.name) / "demo.mid"
+        write_midi(str(cls.midi), [(0, 1, 60, 100), (1, 1, 64, 100)], bpm=120)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def _manifest(self, tier, pack, ids=("one", "two"), stack=False, distributable=True):
+        zone = {"s": f"{tier}/{pack}/tone.wav", "lk": 60, "hk": 64, "lv": 1, "hv": 127, "root": 60.0}
+        patches = [{"id": i, "name": i.title(), "voice": dict(self.VOICE), "zones": [dict(zone)]} for i in ids]
+        if stack:
+            patches.append({"id": "both", "name": "Both", "voice": dict(self.VOICE), "zones": [],
+                            "stack": [{"patch": ids[0], "gain_db": 0.0}, {"patch": ids[1], "transpose": 12}]})
+        return {"format": FORMAT, "name": pack, "default_patch": ids[0], "distributable": distributable,
+                "credits": [{"pack": pack, "tier": tier, "license": "CC0-1.0", "attribution": "x"}], "patches": patches}
+
+    def _entries(self):
+        return [{"label": "Keys", "prefix": "keys", "channel": 0, "manifest": self._manifest("clean", "pa", stack=True)},
+                {"label": "Bass", "prefix": "bass", "channel": 1, "part": "two",
+                 "manifest": self._manifest("research-private", "pb", distributable=False)}]
+
+    def test_patches_are_prefixed_with_their_stacks_and_parts_follow(self):
+        m = combine(self._entries(), "Band", "test")
+        self.assertEqual([p["id"] for p in m["patches"]],
+                         ["keys.one", "keys.two", "keys.both", "bass.one", "bass.two"])
+        self.assertEqual(m["patches"][2]["stack"][1]["patch"], "keys.two")
+        self.assertEqual(m["patches"][0]["name"], "Keys: One")
+        self.assertEqual([(p["name"], p["channel"], p["patch"]) for p in m["parts"]],
+                         [("Keys", 0, "keys.one"), ("Bass", 1, "bass.two")])         # default patch, then the named one
+        Instrument(m)                                                                 # the combined manifest is a valid instrument
+
+    def test_one_instrument_can_have_several_parts(self):
+        e = self._entries()
+        e[0] = {**e[0], "parts": [{"name": "Keys", "channel": 0}, {"name": "Hook", "channel": 3, "part": "two", "gain_db": -4}]}
+        m = combine(e, "Band")
+        self.assertEqual([(p["name"], p["channel"], p["patch"], p["gain_db"]) for p in m["parts"]],
+                         [("Keys", 0, "keys.one", 0.0), ("Hook", 3, "keys.two", -4.0), ("Bass", 1, "bass.two", 0.0)])
+
+    def test_credits_merge_and_one_private_pack_makes_it_private(self):
+        m = combine(self._entries(), "Band")
+        self.assertEqual({c["pack"]: c["tier"] for c in m["credits"]}, {"pa": "clean", "pb": "research-private"})
+        self.assertFalse(m["distributable"])
+        self.assertTrue(combine(self._entries()[:1], "Clean only")["distributable"])
+
+    def test_bad_entries_are_refused(self):
+        e = self._entries()
+        with self.assertRaises(CombineError):
+            combine([e[0], {**e[1], "prefix": "keys"}], "x")                           # prefix used twice
+        with self.assertRaises(CombineError):
+            combine([{**e[0], "part": "missing"}], "x")
+        with self.assertRaises(CombineError):
+            combine([], "x")
+
+    def test_parts_are_balanced_to_their_target_loudness(self):
+        m = combine(self._entries(), "Band")
+        report = balance_parts(m, str(self.datasets), {"Keys": (str(self.midi), -24.0), "Bass": (str(self.midi), -30.0)})
+        eng = Engine(Instrument(m), str(self.datasets), sr=44100)
+        for part in m["parts"]:
+            audio, _ = eng.render(notes_from_midi(read_midi(str(self.midi))), patch=part["patch"], tail_s=1.0, peak_limit=1e9)
+            got = loudness.measure(audio * np.float32(10 ** (part["gain_db"] / 20)), 44100)["lufs"]
+            self.assertAlmostEqual(got, {"Keys": -24.0, "Bass": -30.0}[part["name"]], delta=0.15)
+        self.assertEqual(set(report), {"Keys", "Bass"})
+
+    def test_loading_needs_allow_private_for_a_private_only_directory(self):
+        d = Path(self.tmp.name) / "inst"
+        d.mkdir()
+        (d / "instrument.private.json").write_text(json.dumps(self._manifest("research-private", "pb")))
+        with self.assertRaises(CombineError):
+            load_manifest(str(d), allow_private=False)
+        self.assertEqual(load_manifest(str(d), allow_private=True)["name"], "pb")
+        (d / "instrument.json").write_text(json.dumps(self._manifest("clean", "pa")))
+        self.assertEqual(load_manifest(str(d), allow_private=True)["name"], "pa")     # the clean file wins
 
 
 class AutomapDetectedPitchTests(unittest.TestCase):

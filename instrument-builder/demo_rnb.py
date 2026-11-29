@@ -6,6 +6,7 @@
 Writes drums.mid (R&B Drums keys), 808.mid (an 808 line whose last note of each bar slides into the next root),
 keys.mid (rolled chords, Fm9 Dbmaj9 Abmaj7 Ebmaj9), bass.mid (the roots an octave up, for definition, in the second half)
 and lead.mid (a sparse high line in the second half).
+band.mid has them all on separate MIDI channels (drums on 10), for an all-in-one instrument's parts.
 """
 import argparse
 import os
@@ -22,6 +23,8 @@ CHORDS = [[53, 56, 60, 63, 67],                # Fm9
           [49, 53, 56, 60, 63],                # Dbmaj9
           [56, 60, 63, 67, 70],                # Abmaj7 (with the ninth)
           [51, 55, 58, 62, 65]]                # Ebmaj9
+
+CHANNELS = {'drums': 9, '808': 0, 'keys': 2, 'bass': 1, 'lead': 3}                  # band.mid: one MIDI channel per instrument (drums on channel 10), for an all-in-one's parts
 
 
 def drums():
@@ -100,11 +103,15 @@ def main():
     ap.add_argument("--out-dir", required=True)
     args = ap.parse_args()
     os.makedirs(args.out_dir, exist_ok=True)
+    band = []
     for name, fn in (("drums", drums), ("808", eight_oh_eight), ("keys", keys), ("bass", bass), ("lead", lead)):
         notes = fn()
         path = os.path.join(args.out_dir, f"{name}.mid")
         write_midi(path, notes, bpm=BPM)
+        band += [(*n, CHANNELS[name]) for n in notes]
         print(f"wrote {path} ({len(notes)} notes)")
+    write_midi(os.path.join(args.out_dir, "band.mid"), band, bpm=BPM)
+    print(f"wrote band.mid ({len(band)} notes on {len(CHANNELS)} channels)")
 
 
 if __name__ == "__main__":

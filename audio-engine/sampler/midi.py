@@ -184,12 +184,16 @@ def notes_from_midi(midi, pedal=True, channels=None):
 
 
 def write_midi(path, notes, bpm=100.0, ppq=480, pedal_events=()):
-    """Write a format-0 SMF. notes: (start_beat, dur_beats, key, vel); pedal_events: (beat, 0 or 127)."""
+    """Write a format-0 SMF. notes: (start_beat, dur_beats, key, vel[, channel 0-15]); pedal_events: (beat, 0 or 127)."""
     ev = []
-    for start, dur, key, vel in notes:
+    for note in notes:
+        start, dur, key, vel = note[:4]
+        ch = int(note[4]) if len(note) > 4 else 0
+        if not 0 <= ch <= 15:
+            raise ValueError(f"MIDI channel must be 0 to 15, got {ch}")
         t0 = int(round(start * ppq))
-        ev.append((t0, 1, bytes([0x90, key, int(vel)])))
-        ev.append((max(int(round((start + dur) * ppq)), t0 + 1), 0, bytes([0x80, key, 0])))
+        ev.append((t0, 1, bytes([0x90 | ch, key, int(vel)])))
+        ev.append((max(int(round((start + dur) * ppq)), t0 + 1), 0, bytes([0x80 | ch, key, 0])))
     for beat, value in pedal_events:
         ev.append((int(round(beat * ppq)), 0, bytes([0xB0, 64, int(value)])))
     ev.sort(key=lambda e: (e[0], e[1]))

@@ -118,6 +118,20 @@ class Instrument:
         self.default_patch = manifest.get("default_patch") or raw_patches[0]["id"]
         if self.default_patch not in self.patches:
             raise InstrumentError("default_patch is not one of the patches")
+        # parts make the instrument multi-timbral: MIDI channel -> patch, each with its own level (an all-in-one band)
+        self.parts = []
+        for i, part in enumerate(manifest.get("parts") or []):
+            where = f"part {i}"
+            if not isinstance(part, dict) or part.get("patch") not in self.patches:
+                raise InstrumentError(f"{where}: patch {part.get('patch') if isinstance(part, dict) else part!r} is not one of the patches")
+            ch = part.get("channel")
+            if isinstance(ch, bool) or not isinstance(ch, int) or not 0 <= ch <= 15:
+                raise InstrumentError(f"{where}: channel must be a whole number from 0 to 15")
+            gain = part.get("gain_db", 0.0)
+            if isinstance(gain, bool) or not isinstance(gain, (int, float)) or not -60.0 <= gain <= 24.0:
+                raise InstrumentError(f"{where}: gain_db must be a number from -60 to 24")
+            self.parts.append({"name": str(part.get("name") or part["patch"]), "channel": ch, "patch": part["patch"],
+                               "gain_db": float(gain)})
 
     @classmethod
     def load(cls, path):

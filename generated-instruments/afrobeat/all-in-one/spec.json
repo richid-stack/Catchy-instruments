@@ -1,0 +1,81 @@
+{
+ "name": "Afrobeat All-in-One",
+ "genre": "afrobeat",
+ "description": "The whole Afrobeat set in one instrument: modern drums and percussion, live drums, bass, guitar from loops, sampled guitar, keys and horns. Every patch is here, named by instrument (Drums: Afrobeats Kit, Bass: Soft Finger...), and the parts play a full band from one MIDI file: channel 10 drums, 1 bass, 2 guitar, 3 keys, 4 the hook line.",
+ "instruments": [
+  {
+   "dir": "drums",
+   "label": "Drums",
+   "parts": [
+    {
+     "name": "Drums",
+     "channel": 9,
+     "part": "kit",
+     "demo": "demo/drums.mid",
+     "target_lufs": -21.0
+    }
+   ]
+  },
+  {
+   "dir": "drums-live",
+   "label": "Live Drums",
+   "parts": []
+  },
+  {
+   "dir": "bass",
+   "label": "Bass",
+   "parts": [
+    {
+     "name": "Bass",
+     "channel": 0,
+     "part": "finger",
+     "demo": "demo/bass.mid",
+     "target_lufs": -23.0
+    }
+   ]
+  },
+  {
+   "dir": "guitar-loops",
+   "label": "Guitar",
+   "parts": [
+    {
+     "name": "Guitar",
+     "channel": 1,
+     "part": "elec",
+     "demo": "demo/guitar.mid",
+     "target_lufs": -25.0
+    }
+   ]
+  },
+  {
+   "dir": "guitar",
+   "label": "Guitar (sampled)",
+   "parts": []
+  },
+  {
+   "dir": "piano",
+   "label": "Keys",
+   "parts": [
+    {
+     "name": "Keys",
+     "channel": 2,
+     "part": "electric-grand",
+     "demo": "demo/keys.mid",
+     "target_lufs": -31.0
+    },
+    {
+     "name": "Hook",
+     "channel": 3,
+     "part": "pianet",
+     "demo": "demo/hook.mid",
+     "target_lufs": -29.0
+    }
+   ]
+  },
+  {
+   "dir": "horns",
+   "label": "Horns",
+   "parts": []
+  }
+ ]
+}

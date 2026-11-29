@@ -1,0 +1,66 @@
+{
+ "name": "R&B All-in-One",
+ "genre": "rnb",
+ "description": "The whole R&B set in one instrument: drums, 808, bass and keys. The parts play a full band from one MIDI file: channel 10 drums, 1 808, 2 bass, 3 Rhodes, 4 lead.",
+ "instruments": [
+  {
+   "dir": "drums",
+   "label": "Drums",
+   "parts": [
+    {
+     "name": "Drums",
+     "channel": 9,
+     "part": "kit",
+     "demo": "demo/drums.mid",
+     "target_lufs": -21.0
+    }
+   ]
+  },
+  {
+   "dir": "808",
+   "label": "808",
+   "parts": [
+    {
+     "name": "808",
+     "channel": 0,
+     "part": "flawless",
+     "demo": "demo/808.mid",
+     "target_lufs": -19.5
+    }
+   ]
+  },
+  {
+   "dir": "bass",
+   "label": "Bass",
+   "parts": [
+    {
+     "name": "Bass",
+     "channel": 1,
+     "part": "finger_slide",
+     "demo": "demo/bass.mid",
+     "target_lufs": -27.0
+    }
+   ]
+  },
+  {
+   "dir": "keys",
+   "label": "Keys",
+   "parts": [
+    {
+     "name": "Rhodes",
+     "channel": 2,
+     "part": "rhodes",
+     "demo": "demo/keys.mid",
+     "target_lufs": -26.0
+    },
+    {
+     "name": "Lead",
+     "channel": 3,
+     "part": "pianet_dream",
+     "demo": "demo/lead.mid",
+     "target_lufs": -29.0
+    }
+   ]
+  }
+ ]
+}

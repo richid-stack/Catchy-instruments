@@ -1,0 +1,649 @@
+{
+ "name": "Afrobeat Live Drums",
+ "genre": "afrobeat",
+ "type": "drums",
+ "description": "A live, acoustic drum kit and percussion section from real, velocity-layered recordings (Virtuosity Drums): kick, cross stick, snare, rimshot, muted snare, toms, closed, pedal and open hats, then the Afrobeat percussion section on its own keys: shaker, tambourine, cabasa, cowbell, agogo bells, congas, bongos, tumba, claves, triangle, guiro and vibraslap. Hits have up to three velocity layers, each with round robins, so soft and hard playing sound different, not just louder or quieter.",
+ "default_patch": "live",
+ "match_loudness": true,
+ "target_rms_db": -27.0,
+ "measure": {
+  "keys": [
+   36,
+   46,
+   2
+  ],
+  "vel": 100,
+  "dur": 0.3,
+  "window_s": 0.5
+ },
+ "max_trim_db": 18,
+ "patches": [
+  {
+   "id": "live",
+   "name": "Live Kit",
+   "note": "The full kit and percussion with a light glue compressor; dry and natural.",
+   "source": {
+    "tier": "clean",
+    "mode": "kit",
+    "pack": "virtuosity-drums",
+    "options": {
+     "slots": [
+      {
+       "key": 36,
+       "name": "Kick",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/mid/kick/",
+       "name_include": "(?i)kick_snoff",
+       "rr": 2,
+       "layers": 3,
+       "peak_db": -2.0
+      },
+      {
+       "key": 37,
+       "name": "Cross stick",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/mid/snare/",
+       "name_include": "(?i)snare_crossstick",
+       "rr": 2,
+       "layers": 2,
+       "peak_db": -5.0
+      },
+      {
+       "key": 38,
+       "name": "Snare",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/mid/snare/",
+       "name_include": "(?i)snare_center",
+       "rr": 3,
+       "layers": 3,
+       "peak_db": -3.0
+      },
+      {
+       "key": 39,
+       "name": "Rimshot",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/mid/snare/",
+       "name_include": "(?i)snare_rimshot",
+       "rr": 2,
+       "layers": 2,
+       "peak_db": -4.0
+      },
+      {
+       "key": 40,
+       "name": "Muted snare",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/mid/snare/",
+       "name_include": "(?i)snare_muted",
+       "rr": 2,
+       "layers": 2,
+       "peak_db": -6.0
+      },
+      {
+       "key": 41,
+       "name": "Low tom",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/mid/ltom/",
+       "name_include": "(?i)ltom_center",
+       "rr": 2,
+       "layers": 2,
+       "peak_db": -4.0
+      },
+      {
+       "key": 42,
+       "name": "Closed hat",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/mid/hh/",
+       "name_include": "(?i)hh_closed",
+       "rr": 3,
+       "layers": 2,
+       "peak_db": -8.0,
+       "grp": 1
+      },
+      {
+       "key": 44,
+       "name": "Pedal hat",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/mid/hh/",
+       "name_include": "(?i)hh_pedal",
+       "rr": 3,
+       "layers": 1,
+       "peak_db": -9.0,
+       "grp": 1
+      },
+      {
+       "key": 45,
+       "name": "High tom",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/mid/htom/",
+       "name_include": "(?i)htom_center",
+       "rr": 2,
+       "layers": 2,
+       "peak_db": -4.0
+      },
+      {
+       "key": 46,
+       "name": "Open hat",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/mid/hh/",
+       "name_include": "(?i)hh_half",
+       "rr": 2,
+       "layers": 2,
+       "peak_db": -8.0,
+       "grp": 2,
+       "off_by": 1
+      },
+      {
+       "key": 54,
+       "name": "Shaker down",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/shaker/",
+       "name_include": "(?i)Shake\\d*D",
+       "rr": 2,
+       "layers": 1,
+       "peak_db": -8.0
+      },
+      {
+       "key": 55,
+       "name": "Shaker up",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/shaker/",
+       "name_include": "(?i)Shake\\d*U",
+       "rr": 2,
+       "layers": 1,
+       "peak_db": -9.0
+      },
+      {
+       "key": 56,
+       "name": "Tambourine",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/tambourine/",
+       "name_include": "(?i)Tamb\\d*_Shake",
+       "rr": 3,
+       "layers": 1,
+       "peak_db": -9.0
+      },
+      {
+       "key": 57,
+       "name": "Cabasa",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/cabasa/",
+       "name_include": "(?i)Cabasa",
+       "rr": 3,
+       "layers": 1,
+       "peak_db": -9.0
+      },
+      {
+       "key": 58,
+       "name": "Cowbell",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/cowbell/",
+       "name_include": "(?i)Cowbell",
+       "rr": 2,
+       "layers": 3,
+       "peak_db": -6.0
+      },
+      {
+       "key": 59,
+       "name": "Agogo high",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/agogo/",
+       "name_include": "(?i)Agogo_High",
+       "rr": 2,
+       "layers": 3,
+       "peak_db": -6.0
+      },
+      {
+       "key": 60,
+       "name": "Agogo low",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/agogo/",
+       "name_include": "(?i)Agogo_Low",
+       "rr": 2,
+       "layers": 2,
+       "peak_db": -6.0
+      },
+      {
+       "key": 61,
+       "name": "Conga open",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/conga/",
+       "name_include": "(?i)Conga_\\d+_HitN",
+       "rr": 2,
+       "layers": 3,
+       "peak_db": -5.0
+      },
+      {
+       "key": 62,
+       "name": "Conga muted",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/conga/",
+       "name_include": "(?i)Conga_\\d+_HitHM",
+       "rr": 2,
+       "layers": 2,
+       "peak_db": -6.0
+      },
+      {
+       "key": 63,
+       "name": "Bongo high",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/bongoh/",
+       "name_include": "(?i)BongoH_Hit",
+       "rr": 2,
+       "layers": 3,
+       "peak_db": -5.0
+      },
+      {
+       "key": 64,
+       "name": "Bongo low",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/bongol/",
+       "name_include": "(?i)BongoL_Hit",
+       "rr": 2,
+       "layers": 3,
+       "peak_db": -5.0
+      },
+      {
+       "key": 65,
+       "name": "Tumba",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/tumba/",
+       "name_include": "(?i)Tumba",
+       "rr": 3,
+       "layers": 3,
+       "peak_db": -5.0
+      },
+      {
+       "key": 66,
+       "name": "Claves",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/claves/",
+       "name_include": "(?i)Claves\\d*_Hit",
+       "rr": 2,
+       "layers": 3,
+       "peak_db": -6.0
+      },
+      {
+       "key": 67,
+       "name": "Triangle muted",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/triangle/",
+       "name_include": "(?i)Triangle\\d*_HitM_",
+       "rr": 2,
+       "layers": 1,
+       "peak_db": -8.0
+      },
+      {
+       "key": 68,
+       "name": "Triangle open",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/triangle/",
+       "name_include": "(?i)Triangle\\d*_Hit_",
+       "rr": 2,
+       "layers": 2,
+       "peak_db": -8.0
+      },
+      {
+       "key": 69,
+       "name": "Guiro short",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/guiro/",
+       "name_include": "(?i)Guiro_Fast",
+       "rr": 2,
+       "layers": 1,
+       "peak_db": -8.0
+      },
+      {
+       "key": 70,
+       "name": "Guiro long",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/guiro/",
+       "name_include": "(?i)Guiro_Med",
+       "rr": 2,
+       "layers": 1,
+       "peak_db": -8.0
+      },
+      {
+       "key": 71,
+       "name": "Vibraslap",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/vibraslap/",
+       "name_include": "(?i)Vibraslap",
+       "rr": 2,
+       "layers": 2,
+       "peak_db": -8.0
+      }
+     ]
+    }
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.12,
+    "dynamic_range_db": 26,
+    "highpass_hz": 25
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 28
+      }
+     ]
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -22,
+     "ratio": 1.8,
+     "attack_ms": 28,
+     "release_ms": 140,
+     "knee_db": 8
+    }
+   ]
+  },
+  {
+   "id": "live_dry",
+   "name": "Live Kit (dry)",
+   "note": "The same hits with no effects, for your own processing.",
+   "source": {
+    "tier": "clean",
+    "mode": "kit",
+    "pack": "virtuosity-drums",
+    "options": {
+     "slots": [
+      {
+       "key": 36,
+       "name": "Kick",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/mid/kick/",
+       "name_include": "(?i)kick_snoff",
+       "rr": 2,
+       "layers": 3,
+       "peak_db": -2.0
+      },
+      {
+       "key": 37,
+       "name": "Cross stick",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/mid/snare/",
+       "name_include": "(?i)snare_crossstick",
+       "rr": 2,
+       "layers": 2,
+       "peak_db": -5.0
+      },
+      {
+       "key": 38,
+       "name": "Snare",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/mid/snare/",
+       "name_include": "(?i)snare_center",
+       "rr": 3,
+       "layers": 3,
+       "peak_db": -3.0
+      },
+      {
+       "key": 39,
+       "name": "Rimshot",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/mid/snare/",
+       "name_include": "(?i)snare_rimshot",
+       "rr": 2,
+       "layers": 2,
+       "peak_db": -4.0
+      },
+      {
+       "key": 40,
+       "name": "Muted snare",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/mid/snare/",
+       "name_include": "(?i)snare_muted",
+       "rr": 2,
+       "layers": 2,
+       "peak_db": -6.0
+      },
+      {
+       "key": 41,
+       "name": "Low tom",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/mid/ltom/",
+       "name_include": "(?i)ltom_center",
+       "rr": 2,
+       "layers": 2,
+       "peak_db": -4.0
+      },
+      {
+       "key": 42,
+       "name": "Closed hat",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/mid/hh/",
+       "name_include": "(?i)hh_closed",
+       "rr": 3,
+       "layers": 2,
+       "peak_db": -8.0,
+       "grp": 1
+      },
+      {
+       "key": 44,
+       "name": "Pedal hat",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/mid/hh/",
+       "name_include": "(?i)hh_pedal",
+       "rr": 3,
+       "layers": 1,
+       "peak_db": -9.0,
+       "grp": 1
+      },
+      {
+       "key": 45,
+       "name": "High tom",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/mid/htom/",
+       "name_include": "(?i)htom_center",
+       "rr": 2,
+       "layers": 2,
+       "peak_db": -4.0
+      },
+      {
+       "key": 46,
+       "name": "Open hat",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/mid/hh/",
+       "name_include": "(?i)hh_half",
+       "rr": 2,
+       "layers": 2,
+       "peak_db": -8.0,
+       "grp": 2,
+       "off_by": 1
+      },
+      {
+       "key": 54,
+       "name": "Shaker down",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/shaker/",
+       "name_include": "(?i)Shake\\d*D",
+       "rr": 2,
+       "layers": 1,
+       "peak_db": -8.0
+      },
+      {
+       "key": 55,
+       "name": "Shaker up",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/shaker/",
+       "name_include": "(?i)Shake\\d*U",
+       "rr": 2,
+       "layers": 1,
+       "peak_db": -9.0
+      },
+      {
+       "key": 56,
+       "name": "Tambourine",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/tambourine/",
+       "name_include": "(?i)Tamb\\d*_Shake",
+       "rr": 3,
+       "layers": 1,
+       "peak_db": -9.0
+      },
+      {
+       "key": 57,
+       "name": "Cabasa",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/cabasa/",
+       "name_include": "(?i)Cabasa",
+       "rr": 3,
+       "layers": 1,
+       "peak_db": -9.0
+      },
+      {
+       "key": 58,
+       "name": "Cowbell",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/cowbell/",
+       "name_include": "(?i)Cowbell",
+       "rr": 2,
+       "layers": 3,
+       "peak_db": -6.0
+      },
+      {
+       "key": 59,
+       "name": "Agogo high",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/agogo/",
+       "name_include": "(?i)Agogo_High",
+       "rr": 2,
+       "layers": 3,
+       "peak_db": -6.0
+      },
+      {
+       "key": 60,
+       "name": "Agogo low",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/agogo/",
+       "name_include": "(?i)Agogo_Low",
+       "rr": 2,
+       "layers": 2,
+       "peak_db": -6.0
+      },
+      {
+       "key": 61,
+       "name": "Conga open",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/conga/",
+       "name_include": "(?i)Conga_\\d+_HitN",
+       "rr": 2,
+       "layers": 3,
+       "peak_db": -5.0
+      },
+      {
+       "key": 62,
+       "name": "Conga muted",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/conga/",
+       "name_include": "(?i)Conga_\\d+_HitHM",
+       "rr": 2,
+       "layers": 2,
+       "peak_db": -6.0
+      },
+      {
+       "key": 63,
+       "name": "Bongo high",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/bongoh/",
+       "name_include": "(?i)BongoH_Hit",
+       "rr": 2,
+       "layers": 3,
+       "peak_db": -5.0
+      },
+      {
+       "key": 64,
+       "name": "Bongo low",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/bongol/",
+       "name_include": "(?i)BongoL_Hit",
+       "rr": 2,
+       "layers": 3,
+       "peak_db": -5.0
+      },
+      {
+       "key": 65,
+       "name": "Tumba",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/tumba/",
+       "name_include": "(?i)Tumba",
+       "rr": 3,
+       "layers": 3,
+       "peak_db": -5.0
+      },
+      {
+       "key": 66,
+       "name": "Claves",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/claves/",
+       "name_include": "(?i)Claves\\d*_Hit",
+       "rr": 2,
+       "layers": 3,
+       "peak_db": -6.0
+      },
+      {
+       "key": 67,
+       "name": "Triangle muted",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/triangle/",
+       "name_include": "(?i)Triangle\\d*_HitM_",
+       "rr": 2,
+       "layers": 1,
+       "peak_db": -8.0
+      },
+      {
+       "key": 68,
+       "name": "Triangle open",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/triangle/",
+       "name_include": "(?i)Triangle\\d*_Hit_",
+       "rr": 2,
+       "layers": 2,
+       "peak_db": -8.0
+      },
+      {
+       "key": 69,
+       "name": "Guiro short",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/guiro/",
+       "name_include": "(?i)Guiro_Fast",
+       "rr": 2,
+       "layers": 1,
+       "peak_db": -8.0
+      },
+      {
+       "key": 70,
+       "name": "Guiro long",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/guiro/",
+       "name_include": "(?i)Guiro_Med",
+       "rr": 2,
+       "layers": 1,
+       "peak_db": -8.0
+      },
+      {
+       "key": 71,
+       "name": "Vibraslap",
+       "pack": "virtuosity-drums",
+       "include": "(?i)Samples/perc/close/vibraslap/",
+       "name_include": "(?i)Vibraslap",
+       "rr": 2,
+       "layers": 2,
+       "peak_db": -8.0
+      }
+     ]
+    }
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.12,
+    "dynamic_range_db": 26,
+    "highpass_hz": 25
+   }
+  }
+ ]
+}

@@ -85,6 +85,13 @@ the sound as well as the loudness. `generated-instruments/afrobeat/drums` uses i
 bongos, tumba and claves from the clean Virtuosity Drums pack, with the percussion on its own keys (54 to 71).
 `demo_afrobeat.py drums` writes a 108 bpm groove for it.
 
+**All-in-one instruments.** `instrument-builder/combine.py` joins a genre's finished instruments into one
+(`generated-instruments/<genre>/all-in-one/`). Every patch is kept, with ids like `drums.kit` and names like "Bass: Soft Finger",
+so a player can still pick any sound. The instrument also has `parts`: a patch for each MIDI channel with its own level, so one
+multi-channel MIDI file (`demo/band.mid`, drums on channel 10) plays the whole band (`render.py --parts`, or
+`Engine.render_parts`). Part levels start from a balance measured on a short demo part per instrument and stay editable. Afrobeat,
+amapiano and R&B have one so far; an all-in-one is private (`instrument.private.json`) as soon as one of its packs is.
+
 An instrument is a set of patches. Each patch is one sample pack program mapped into zones (key range,
 velocity range, root pitch, loop). Zones start from the pack's own SFZ mapping. The analysis then
 sets root pitch from the detected pitch when it is within 50 cents of the declared one (this puts
