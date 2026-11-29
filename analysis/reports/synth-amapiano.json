@@ -1,0 +1,91 @@
+{
+ "pack": "synth-amapiano",
+ "tier": "clean",
+ "summary": {
+  "files": 120,
+  "errors": 0,
+  "minutes": 12.0,
+  "formats": [
+   "WAV"
+  ],
+  "subtypes": [
+   "PCM_16"
+  ],
+  "sample_rates": [
+   44100
+  ],
+  "channels": [
+   1
+  ],
+  "pitched_ratio": 1.0,
+  "pitch_range": [
+   "A0",
+   "C4"
+  ],
+  "distinct_pitches": 40,
+  "files_per_pitch_median": 3.0,
+  "name_velocity_layers": 3,
+  "envelope": {
+   "sustained": 120
+  },
+  "centroid_hz_median": 195.5,
+  "level_db_median": -5.3,
+  "lead_silence_s_median": 0.0,
+  "attack_s_median": 0.025,
+  "duration_s_median": 6.0,
+  "name_vs_pitch": {
+   "compared": 120,
+   "agree": 120,
+   "octave_shift_mode": 0,
+   "mismatch": 0
+  },
+  "flags": {
+   "cut_off_ending": 120
+  },
+  "sfz_files": 0
+ },
+ "groups": {
+  "sub": {
+   "files": 120,
+   "errors": 0,
+   "minutes": 12.0,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_16"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    1
+   ],
+   "pitched_ratio": 1.0,
+   "pitch_range": [
+    "A0",
+    "C4"
+   ],
+   "distinct_pitches": 40,
+   "files_per_pitch_median": 3.0,
+   "name_velocity_layers": 3,
+   "envelope": {
+    "sustained": 120
+   },
+   "centroid_hz_median": 195.5,
+   "level_db_median": -5.3,
+   "lead_silence_s_median": 0.0,
+   "attack_s_median": 0.025,
+   "duration_s_median": 6.0,
+   "name_vs_pitch": {
+    "compared": 120,
+    "agree": 120,
+    "octave_shift_mode": 0,
+    "mismatch": 0
+   },
+   "flags": {
+    "cut_off_ending": 120
+   }
+  }
+ }
+}

@@ -153,8 +153,12 @@ def build_instrument(spec, datasets_root, inventory_dir, allow_private=False):
             raise BuildError(f"patch {p.get('id')}: unknown source mode {mode!r}")
         if not zones:
             raise BuildError(f"patch {p.get('id')}: no playable zones from {src.get('pack') or rep.get('packs')}")
+        tiers = rep.get("pack_tiers") or {}      # a kit can take a slot from a pack in the other tier
+        if "research-private" in tiers.values() and not allow_private:
+            raise BuildError(f"patch {p.get('id')} uses research-private samples; pass --allow-private "
+                             "for a private build that stays out of git")
         for pid in rep.get("packs") or [src["pack"]]:
-            used[pid] = {"pack": pid, "tier": tier, **{k: v for k, v in packs.get(pid, {}).items() if k != "tier"}}
+            used[pid] = {"pack": pid, "tier": tiers.get(pid, tier), **{k: v for k, v in packs.get(pid, {}).items() if k != "tier"}}
         voice = {**VOICE_DEFAULTS, **(p.get("voice") or {})}
         built.append({"id": p["id"], "name": p.get("name", p["id"]), "note": p.get("note", ""),
                       "voice": voice, "zones": zones, **_fx_of(p)})
@@ -180,9 +184,14 @@ def build_instrument(spec, datasets_root, inventory_dir, allow_private=False):
         bal = {**(spec.get("balance") or {}), **(by_id[b["id"]].get("balance") or {})}
         if bal.get("keys") and not b.get("stack"):
             lo, hi = bal["keys"][0], bal["keys"][1]
-            report["patches"][b["id"]]["key_balance"] = balance_keys(
-                trial, b, datasets_root, range(int(lo), int(hi) + 1), max_db=bal.get("max_db", 9.0),
-                strength=bal.get("strength", 0.85), window_s=bal.get("window_s", 0.5))
+            result = None
+            for _ in range(max(int(bal.get("passes", 1)), 1)):     # more passes where the effects make the levels respond unevenly
+                again = balance_keys(trial, b, datasets_root, range(int(lo), int(hi) + 1), max_db=bal.get("max_db", 9.0),
+                                     strength=bal.get("strength", 0.85), window_s=bal.get("window_s", 0.5))
+                result = again if result is None else {
+                    "before_spread_db": result["before_spread_db"], "after_spread_db": again["after_spread_db"],
+                    "max_correction_db": max(result["max_correction_db"], again["max_correction_db"])}
+            report["patches"][b["id"]]["key_balance"] = result
         if spec.get("match_loudness", True):
             m = {**(spec.get("measure") or {}), **(by_id[b["id"]].get("measure") or {})}
             kw = {}

@@ -1,0 +1,153 @@
+{
+ "pack": "harvest-amapiano",
+ "tier": "research-private",
+ "summary": {
+  "files": 264,
+  "errors": 0,
+  "minutes": 2.86,
+  "formats": [
+   "WAV"
+  ],
+  "subtypes": [
+   "PCM_24"
+  ],
+  "sample_rates": [
+   48000
+  ],
+  "channels": [
+   2
+  ],
+  "pitched_ratio": 0.97,
+  "pitch_range": [
+   "A#0",
+   "E3"
+  ],
+  "distinct_pitches": 23,
+  "files_per_pitch_median": 7,
+  "name_velocity_layers": 3,
+  "name_round_robins": 6,
+  "envelope": {
+   "sustained": 24,
+   "decaying": 55,
+   "percussive": 182,
+   "long-decay": 3
+  },
+  "centroid_hz_median": 123.0,
+  "level_db_median": -22.1,
+  "lead_silence_s_median": 0.001,
+  "attack_s_median": 0.009,
+  "duration_s_median": 0.46,
+  "name_vs_pitch": {
+   "compared": 255,
+   "agree": 251,
+   "octave_shift_mode": 0,
+   "mismatch": 4
+  },
+  "flags": {
+   "dual_mono_files": 171,
+   "cut_off_ending": 195
+  },
+  "sfz_files": 0
+ },
+ "groups": {
+  "bass": {
+   "files": 108,
+   "errors": 0,
+   "minutes": 1.77,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    48000
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.95,
+   "pitch_range": [
+    "A#0",
+    "E3"
+   ],
+   "distinct_pitches": 20,
+   "gaps_over_4_semitones": [
+    [
+     "E2",
+     "B2",
+     7
+    ]
+   ],
+   "files_per_pitch_median": 3.0,
+   "name_velocity_layers": 3,
+   "name_round_robins": 6,
+   "envelope": {
+    "sustained": 24,
+    "decaying": 48,
+    "percussive": 33,
+    "long-decay": 3
+   },
+   "centroid_hz_median": 109.0,
+   "level_db_median": -22.1,
+   "lead_silence_s_median": 0.0,
+   "attack_s_median": 0.014,
+   "duration_s_median": 0.522,
+   "name_vs_pitch": {
+    "compared": 103,
+    "agree": 99,
+    "octave_shift_mode": 0,
+    "mismatch": 4
+   },
+   "flags": {
+    "dual_mono_files": 29,
+    "cut_off_ending": 97
+   }
+  },
+  "logdrum": {
+   "files": 156,
+   "errors": 0,
+   "minutes": 1.1,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    48000
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.97,
+   "pitch_range": [
+    "C1",
+    "A2"
+   ],
+   "distinct_pitches": 18,
+   "files_per_pitch_median": 8.5,
+   "name_velocity_layers": 3,
+   "name_round_robins": 6,
+   "envelope": {
+    "percussive": 149,
+    "decaying": 7
+   },
+   "centroid_hz_median": 132.0,
+   "level_db_median": -22.35,
+   "lead_silence_s_median": 0.002,
+   "attack_s_median": 0.008,
+   "duration_s_median": 0.391,
+   "name_vs_pitch": {
+    "compared": 152,
+    "agree": 152,
+    "octave_shift_mode": 0,
+    "mismatch": 0
+   },
+   "flags": {
+    "dual_mono_files": 142,
+    "cut_off_ending": 98
+   }
+  }
+ }
+}

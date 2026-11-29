@@ -6,7 +6,8 @@ one-shot zones. A slot with several hits becomes round robins; to keep the robin
 drum it takes the hits closest to the typical one (by brightness and decay), not the first few by name.
 Choke groups let a closed hat cut an open hat.
 
-Slot options: key, name, pack (default: the patch's pack), include/exclude (regex on the pack-relative
+Slot options: key, name, pack (default: the patch's pack), tier (default: the patch's tier; clean or research-private, for a slot whose pack
+sits in the other tier), include/exclude (regex on the pack-relative
 path; add (?i) for any case), name_include/name_exclude (the same, on the file name alone), dur / t20 / centroid (min, max ranges from the inventory), pitched
 (true/false), rr (how many hits, default 4), peak_db (level the slot's typical hit peaks at, default -3),
 gain_db (extra), grp / off_by (choke groups: a voice whose zone has off_by=g is cut when group g plays).
@@ -23,6 +24,7 @@ import soundfile as sf
 from .zones import load_records
 
 DEFAULT_SLOT = {"rr": 4, "peak_db": -3.0, "gain_db": 0.0}
+SLOT_TIERS = ("clean", "research-private")
 
 
 def _in_range(value, rng):
@@ -88,7 +90,7 @@ def build_kit_zones(datasets_root, tier, pack_id, inventory_dir, options=None):
     slots = opts.get("slots") or []
     if not slots:
         raise ValueError("a kit needs 'slots'")
-    cache, zones, report, packs = {}, [], {}, []
+    cache, zones, report, packs, pack_tiers = {}, [], {}, [], {}
     for slot in slots:
         s = {**DEFAULT_SLOT, **slot}
         if "key" not in s:
@@ -96,6 +98,11 @@ def build_kit_zones(datasets_root, tier, pack_id, inventory_dir, options=None):
         pid = s.get("pack", pack_id)
         if pid is None:
             raise ValueError(f"slot {s.get('name')!r} names no pack")
+        slot_tier = s.get("tier", tier)
+        if slot_tier not in SLOT_TIERS:
+            raise ValueError(f"slot {s.get('name')!r}: unknown tier {slot_tier!r}")
+        if pack_tiers.setdefault(pid, slot_tier) != slot_tier:
+            raise ValueError(f"pack {pid!r} is used from two tiers in one kit")
         if pid not in cache:
             cache[pid] = load_records(inventory_dir, pid)
         if pid not in packs:
@@ -106,9 +113,9 @@ def build_kit_zones(datasets_root, tier, pack_id, inventory_dir, options=None):
             report[label] = {"key": s["key"], "pack": pid, "matched": 0, "chosen": []}
             continue
         chosen = _typical(cands, int(s["rr"]))
-        gains = _gains(datasets_root, tier, pid, chosen, s)
+        gains = _gains(datasets_root, slot_tier, pid, chosen, s)
         for pos, (r, gain) in enumerate(zip(chosen, gains), start=1):
-            z = {"s": f"{tier}/{pid}/{r['path']}", "lk": int(s["key"]), "hk": int(s["key"]), "lv": 1, "hv": 127,
+            z = {"s": f"{slot_tier}/{pid}/{r['path']}", "lk": int(s["key"]), "hk": int(s["key"]), "lv": 1, "hv": 127,
                  "root": int(s["key"]), "g": round(gain, 2), "st": 0.0, "os": 1, "rl": 0.0}
             if (r.get("lead_s") or 0.0) > 0.004:
                 z["st"] = round(r["lead_s"] - 0.002, 4)
@@ -123,5 +130,5 @@ def build_kit_zones(datasets_root, tier, pack_id, inventory_dir, options=None):
                          "chosen": [r["path"].split("/")[-1] for r in chosen]}
     zones.sort(key=lambda z: (z["lk"], z.get("rr", [1])[0]))
     empty = [k for k, v in report.items() if not v["matched"]]
-    return zones, {"mode": "kit", "packs": packs, "zones": len(zones), "slots": report, "empty_slots": empty,
+    return zones, {"mode": "kit", "packs": packs, "pack_tiers": pack_tiers, "zones": len(zones), "slots": report, "empty_slots": empty,
                    "keys": [zones[0]["lk"], zones[-1]["hk"]] if zones else None}

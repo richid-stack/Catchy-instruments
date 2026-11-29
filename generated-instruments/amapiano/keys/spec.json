@@ -1,0 +1,306 @@
+{
+ "name": "Amapiano Keys",
+ "genre": "amapiano",
+ "type": "keys",
+ "description": "Amapiano keys: the bright, jazzy 'private school' piano, a warm Rhodes-style electric grand, a Wurlitzer stab and a bell-like Pianet. Each has its own tone, light compression and a short room, so chords sit tight over the log drum and bass.",
+ "default_patch": "private_school",
+ "match_loudness": true,
+ "target_rms_db": -22.0,
+ "measure": {
+  "keys": [
+   48,
+   84,
+   6
+  ],
+  "vel": 100,
+  "dur": 0.8,
+  "window_s": 0.6
+ },
+ "patches": [
+  {
+   "id": "private_school",
+   "name": "Private School Piano",
+   "note": "Bright, airy grand with a little top-end shine and a short room, the sound of amapiano chord stabs and runs.",
+   "source": {
+    "pack": "salamander-grand",
+    "sfz": "Salamander Grand Piano V3.sfz",
+    "options": {
+     "sw_last": "C0"
+    }
+   },
+   "voice": {
+    "attack_s": 0.002,
+    "release_s": 0.4,
+    "highpass_hz": 70
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 90
+      },
+      {
+       "type": "peak",
+       "freq": 320,
+       "gain_db": -2.0,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 4500,
+       "gain_db": 2.5,
+       "slope": 0.8
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 3,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.35
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -26,
+     "ratio": 2.2,
+     "attack_ms": 12,
+     "release_ms": 140,
+     "knee_db": 6
+    },
+    {
+     "type": "reverb",
+     "decay_s": 1.3,
+     "predelay_ms": 14,
+     "damping": 0.5,
+     "mix": 0.28,
+     "low_cut_hz": 220,
+     "high_cut_hz": 10000,
+     "width": 0.95
+    },
+    {
+     "type": "width",
+     "width": 1.15,
+     "bass_mono_hz": 200
+    }
+   ]
+  },
+  {
+   "id": "rhodes",
+   "name": "Jazzy Rhodes",
+   "note": "Warm electric grand with slow chorus and a soft echo: the smooth, soulful chord bed.",
+   "source": {
+    "pack": "greg-sullivan-epianos",
+    "sfz": "CP80/CP80.sfz",
+    "options": {
+     "sfz_volume": false
+    }
+   },
+   "voice": {
+    "attack_s": 0.002,
+    "release_s": 0.35,
+    "highpass_hz": 70,
+    "loop_decay_s": 5.0
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 100
+      },
+      {
+       "type": "peak",
+       "freq": 350,
+       "gain_db": -1.5,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 3500,
+       "gain_db": 1.5,
+       "slope": 0.8
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 4,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.4
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -26,
+     "ratio": 2.2,
+     "attack_ms": 14,
+     "release_ms": 150,
+     "knee_db": 6
+    },
+    {
+     "type": "chorus",
+     "rate_hz": 0.35,
+     "depth_ms": 3.0,
+     "delay_ms": 14,
+     "mix": 0.45,
+     "voices": 2
+    },
+    {
+     "type": "delay",
+     "time_ms": 500,
+     "feedback": 0.3,
+     "mix": 0.14,
+     "lowpass_hz": 3000,
+     "highpass_hz": 280
+    },
+    {
+     "type": "reverb",
+     "decay_s": 1.8,
+     "predelay_ms": 20,
+     "damping": 0.5,
+     "mix": 0.32,
+     "low_cut_hz": 220,
+     "high_cut_hz": 10000,
+     "width": 1.0
+    }
+   ]
+  },
+  {
+   "id": "wurly_stab",
+   "name": "Wurly Stab",
+   "note": "Short, bitey Wurlitzer for rhythmic stabs; a touch of drive and a tight room.",
+   "source": {
+    "pack": "greg-sullivan-epianos",
+    "sfz": "Wurlitzer EP200/Wurlitzer EP200.sfz",
+    "options": {
+     "sfz_volume": false
+    }
+   },
+   "voice": {
+    "attack_s": 0.002,
+    "release_s": 0.12,
+    "highpass_hz": 90,
+    "loop_decay_s": 3.0
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 110
+      },
+      {
+       "type": "peak",
+       "freq": 500,
+       "gain_db": -1.5,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 3800,
+       "gain_db": 1.5,
+       "slope": 0.8
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 6,
+     "ref_db": -14,
+     "bias": 0.1,
+     "mix": 0.5
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -24,
+     "ratio": 3.0,
+     "attack_ms": 6,
+     "release_ms": 90,
+     "knee_db": 4
+    },
+    {
+     "type": "reverb",
+     "decay_s": 0.8,
+     "predelay_ms": 8,
+     "damping": 0.55,
+     "mix": 0.18,
+     "low_cut_hz": 220,
+     "high_cut_hz": 10000,
+     "width": 0.95
+    }
+   ]
+  },
+  {
+   "id": "bell_keys",
+   "name": "Bell Keys",
+   "note": "Glassy Pianet with a dotted echo, for the high sparkle lines.",
+   "source": {
+    "pack": "greg-sullivan-epianos",
+    "sfz": "Pianet T/Pianet T.sfz",
+    "options": {
+     "sfz_volume": false
+    }
+   },
+   "voice": {
+    "attack_s": 0.002,
+    "release_s": 0.2,
+    "highpass_hz": 120
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 140
+      },
+      {
+       "type": "high_shelf",
+       "freq": 5000,
+       "gain_db": 2.0,
+       "slope": 0.8
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 3,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.3
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -26,
+     "ratio": 2.0,
+     "attack_ms": 10,
+     "release_ms": 120,
+     "knee_db": 6
+    },
+    {
+     "type": "delay",
+     "time_ms": 402,
+     "feedback": 0.35,
+     "mix": 0.22,
+     "lowpass_hz": 4500,
+     "highpass_hz": 350
+    },
+    {
+     "type": "reverb",
+     "decay_s": 1.5,
+     "predelay_ms": 18,
+     "damping": 0.45,
+     "mix": 0.3,
+     "low_cut_hz": 220,
+     "high_cut_hz": 10000,
+     "width": 1.0
+    }
+   ]
+  }
+ ]
+}

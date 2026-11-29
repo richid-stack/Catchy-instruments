@@ -62,6 +62,16 @@ does not retrigger, the pitch slides to it over `glide_s` seconds. That is how a
 what the Drill 808 patches do (`generated-instruments/drill/808`). `demo_drums.py --style drill` writes a drill groove
 and an 808 line with overlapping notes.
 
+**Amapiano.** `generated-instruments/amapiano/` holds a log drum, basses, keys and drums. The log drum and the "Played"
+basses are cut from Afrobyte stems with the harvester (family `logdrum`, then `bass`), so they are real recordings, tuned
+and balanced across the keyboard (`balance.passes` repeats the balancing where the effects make the levels respond
+unevenly). The harvested bass notes ring for different lengths, so the "Sub" patches use `sample-mapping/synth_sub.py`:
+a round sine with a little harmonic warmth, one recording per key from A0 to C4 in three velocity layers, written to `datasets/clean/synth-amapiano`
+(CC0, regenerate with the script) so it holds as long as the key is held. The keys reuse the clean piano and electric
+piano packs with amapiano effect chains. The drum kit mixes packs: a kit slot can set its own `pack` and `tier`, and the
+builder asks for `--allow-private` when any slot is private and credits each pack with its own tier.
+`instrument-builder/demo_amapiano.py` writes an eight-bar groove at 112 bpm, one MIDI file per instrument.
+
 An instrument is a set of patches. Each patch is one sample pack program mapped into zones (key range,
 velocity range, root pitch, loop). Zones start from the pack's own SFZ mapping. The analysis then
 sets root pitch from the detected pitch when it is within 50 cents of the declared one (this puts

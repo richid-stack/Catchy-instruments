@@ -1,0 +1,453 @@
+{
+ "name": "Amapiano Drums",
+ "genre": "amapiano",
+ "type": "drums",
+ "description": "Amapiano drum kit from real one-shots: soft kick, rim, snare, clap, snap, closed and open hats (the closed hat cuts the open one), shaker, tambourine, cowbell, clave, percussion and a full set of conga and bongo hits, each with round robins. Keys follow General MIDI where they can (36 kick, 37 rim, 38 snare, 39 clap, 42 closed hat, 46 open hat).",
+ "default_patch": "kit",
+ "match_loudness": true,
+ "target_rms_db": -27.0,
+ "measure": {
+  "keys": [
+   36,
+   46,
+   2
+  ],
+  "vel": 100,
+  "dur": 0.3,
+  "window_s": 0.5
+ },
+ "max_trim_db": 18,
+ "patches": [
+  {
+   "id": "kit",
+   "name": "Amapiano Kit",
+   "note": "The full kit with a light glue compressor and a very small room.",
+   "source": {
+    "tier": "research-private",
+    "mode": "kit",
+    "pack": "bamba",
+    "options": {
+     "slots": [
+      {
+       "key": 36,
+       "name": "Soft kick",
+       "pack": "bamba",
+       "rr": 5,
+       "peak_db": -2.0,
+       "include": "(?i)/One-Shots/",
+       "name_include": "(?i)_Kick\\.wav"
+      },
+      {
+       "key": 37,
+       "name": "Rim",
+       "pack": "delusion2",
+       "rr": 3,
+       "peak_db": -6.0,
+       "include": "(?i)/Percs/",
+       "name_include": "(?i)^Rim"
+      },
+      {
+       "key": 38,
+       "name": "Snare",
+       "pack": "delusion2",
+       "rr": 4,
+       "peak_db": -4.0,
+       "include": "(?i)/Snare & Claps/",
+       "name_include": "(?i)^Snare",
+       "dur": [
+        0.0,
+        0.25
+       ]
+      },
+      {
+       "key": 39,
+       "name": "Clap",
+       "pack": "delusion2",
+       "rr": 4,
+       "peak_db": -4.0,
+       "include": "(?i)/Snare & Claps/",
+       "name_include": "(?i)^Clap"
+      },
+      {
+       "key": 40,
+       "name": "Snap",
+       "pack": "pure-water-rnb-flips",
+       "rr": 1,
+       "peak_db": -6.0,
+       "include": "(?i)/Percussion/",
+       "name_include": "(?i)perc_snap"
+      },
+      {
+       "key": 42,
+       "name": "Closed hat",
+       "pack": "bamba",
+       "rr": 5,
+       "peak_db": -9.0,
+       "include": "(?i)/One-Shots/",
+       "name_include": "(?i)Hi_Hat_Closed",
+       "dur": [
+        0.0,
+        0.2
+       ],
+       "grp": 1
+      },
+      {
+       "key": 46,
+       "name": "Open hat",
+       "pack": "delusion2",
+       "rr": 3,
+       "peak_db": -9.0,
+       "include": "(?i)/HH & OH/",
+       "name_include": "(?i)^OH",
+       "t20": [
+        0.2,
+        0.4
+       ],
+       "grp": 2,
+       "off_by": 1
+      },
+      {
+       "key": 54,
+       "name": "Shaker",
+       "pack": "beat-butcha-pure-protein-drum-kit-vol-5",
+       "rr": 2,
+       "peak_db": -9.0,
+       "include": "(?i)/PERC/",
+       "name_include": "(?i)^Shake"
+      },
+      {
+       "key": 55,
+       "name": "Tambourine",
+       "pack": "beat-butcha-pure-protein-drum-kit-vol-5",
+       "rr": 4,
+       "peak_db": -9.0,
+       "include": "(?i)/PERC/",
+       "name_include": "(?i)^Tambourine"
+      },
+      {
+       "key": 56,
+       "name": "Cowbell",
+       "pack": "beat-butcha-pure-protein-drum-kit-vol-5",
+       "rr": 2,
+       "peak_db": -8.0,
+       "include": "(?i)/PERC/",
+       "name_include": "(?i)^Cowbell"
+      },
+      {
+       "key": 57,
+       "name": "Clave",
+       "pack": "stargate-sample-pack",
+       "rr": 1,
+       "peak_db": -6.0,
+       "include": "(?i)drums/percussion/",
+       "name_include": "(?i)x0xproc2-claves",
+       "tier": "clean"
+      },
+      {
+       "key": 58,
+       "name": "Perc",
+       "pack": "delusion2",
+       "rr": 4,
+       "peak_db": -6.0,
+       "include": "(?i)/Percs/",
+       "name_include": "(?i)^Perc[0-9]*\\.wav",
+       "dur": [
+        0.0,
+        0.25
+       ]
+      },
+      {
+       "key": 60,
+       "name": "Conga",
+       "pack": "stargate-sample-pack",
+       "rr": 4,
+       "peak_db": -6.0,
+       "include": "(?i)VCSL/Membranophones/Conga/",
+       "name_include": "(?i)^Conga_HitN_",
+       "tier": "clean"
+      },
+      {
+       "key": 61,
+       "name": "Quinto",
+       "pack": "stargate-sample-pack",
+       "rr": 4,
+       "peak_db": -6.0,
+       "include": "(?i)VCSL/Membranophones/Conga/",
+       "name_include": "(?i)^Quinto_Hit",
+       "tier": "clean"
+      },
+      {
+       "key": 62,
+       "name": "Bongo high",
+       "pack": "stargate-sample-pack",
+       "rr": 4,
+       "peak_db": -6.0,
+       "include": "(?i)VCSL/Membranophones/Bongos/",
+       "name_include": "(?i)^BongoH_Hit1_",
+       "tier": "clean"
+      },
+      {
+       "key": 63,
+       "name": "Bongo low",
+       "pack": "stargate-sample-pack",
+       "rr": 4,
+       "peak_db": -6.0,
+       "include": "(?i)VCSL/Membranophones/Bongos/",
+       "name_include": "(?i)^BongoL_Hit1_",
+       "tier": "clean"
+      },
+      {
+       "key": 64,
+       "name": "Bongo muted",
+       "pack": "stargate-sample-pack",
+       "rr": 4,
+       "peak_db": -7.0,
+       "include": "(?i)VCSL/Membranophones/Bongos/",
+       "name_include": "(?i)^BongoH_HitMuted1_",
+       "tier": "clean"
+      }
+     ]
+    }
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.05,
+    "dynamic_range_db": 24,
+    "highpass_hz": 25
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 25
+      },
+      {
+       "type": "high_shelf",
+       "freq": 8000,
+       "gain_db": 1.0,
+       "slope": 0.8
+      }
+     ]
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -20,
+     "ratio": 2.0,
+     "attack_ms": 25,
+     "release_ms": 120,
+     "knee_db": 6
+    },
+    {
+     "type": "reverb",
+     "decay_s": 0.6,
+     "predelay_ms": 6,
+     "damping": 0.6,
+     "mix": 0.08,
+     "low_cut_hz": 250,
+     "high_cut_hz": 9000,
+     "width": 0.8
+    }
+   ]
+  },
+  {
+   "id": "kit_dry",
+   "name": "Amapiano Kit (dry)",
+   "note": "The same hits with no effects, for processing in your own chain.",
+   "source": {
+    "tier": "research-private",
+    "mode": "kit",
+    "pack": "bamba",
+    "options": {
+     "slots": [
+      {
+       "key": 36,
+       "name": "Soft kick",
+       "pack": "bamba",
+       "rr": 5,
+       "peak_db": -2.0,
+       "include": "(?i)/One-Shots/",
+       "name_include": "(?i)_Kick\\.wav"
+      },
+      {
+       "key": 37,
+       "name": "Rim",
+       "pack": "delusion2",
+       "rr": 3,
+       "peak_db": -6.0,
+       "include": "(?i)/Percs/",
+       "name_include": "(?i)^Rim"
+      },
+      {
+       "key": 38,
+       "name": "Snare",
+       "pack": "delusion2",
+       "rr": 4,
+       "peak_db": -4.0,
+       "include": "(?i)/Snare & Claps/",
+       "name_include": "(?i)^Snare",
+       "dur": [
+        0.0,
+        0.25
+       ]
+      },
+      {
+       "key": 39,
+       "name": "Clap",
+       "pack": "delusion2",
+       "rr": 4,
+       "peak_db": -4.0,
+       "include": "(?i)/Snare & Claps/",
+       "name_include": "(?i)^Clap"
+      },
+      {
+       "key": 40,
+       "name": "Snap",
+       "pack": "pure-water-rnb-flips",
+       "rr": 1,
+       "peak_db": -6.0,
+       "include": "(?i)/Percussion/",
+       "name_include": "(?i)perc_snap"
+      },
+      {
+       "key": 42,
+       "name": "Closed hat",
+       "pack": "bamba",
+       "rr": 5,
+       "peak_db": -9.0,
+       "include": "(?i)/One-Shots/",
+       "name_include": "(?i)Hi_Hat_Closed",
+       "dur": [
+        0.0,
+        0.2
+       ],
+       "grp": 1
+      },
+      {
+       "key": 46,
+       "name": "Open hat",
+       "pack": "delusion2",
+       "rr": 3,
+       "peak_db": -9.0,
+       "include": "(?i)/HH & OH/",
+       "name_include": "(?i)^OH",
+       "t20": [
+        0.2,
+        0.4
+       ],
+       "grp": 2,
+       "off_by": 1
+      },
+      {
+       "key": 54,
+       "name": "Shaker",
+       "pack": "beat-butcha-pure-protein-drum-kit-vol-5",
+       "rr": 2,
+       "peak_db": -9.0,
+       "include": "(?i)/PERC/",
+       "name_include": "(?i)^Shake"
+      },
+      {
+       "key": 55,
+       "name": "Tambourine",
+       "pack": "beat-butcha-pure-protein-drum-kit-vol-5",
+       "rr": 4,
+       "peak_db": -9.0,
+       "include": "(?i)/PERC/",
+       "name_include": "(?i)^Tambourine"
+      },
+      {
+       "key": 56,
+       "name": "Cowbell",
+       "pack": "beat-butcha-pure-protein-drum-kit-vol-5",
+       "rr": 2,
+       "peak_db": -8.0,
+       "include": "(?i)/PERC/",
+       "name_include": "(?i)^Cowbell"
+      },
+      {
+       "key": 57,
+       "name": "Clave",
+       "pack": "stargate-sample-pack",
+       "rr": 1,
+       "peak_db": -6.0,
+       "include": "(?i)drums/percussion/",
+       "name_include": "(?i)x0xproc2-claves",
+       "tier": "clean"
+      },
+      {
+       "key": 58,
+       "name": "Perc",
+       "pack": "delusion2",
+       "rr": 4,
+       "peak_db": -6.0,
+       "include": "(?i)/Percs/",
+       "name_include": "(?i)^Perc[0-9]*\\.wav",
+       "dur": [
+        0.0,
+        0.25
+       ]
+      },
+      {
+       "key": 60,
+       "name": "Conga",
+       "pack": "stargate-sample-pack",
+       "rr": 4,
+       "peak_db": -6.0,
+       "include": "(?i)VCSL/Membranophones/Conga/",
+       "name_include": "(?i)^Conga_HitN_",
+       "tier": "clean"
+      },
+      {
+       "key": 61,
+       "name": "Quinto",
+       "pack": "stargate-sample-pack",
+       "rr": 4,
+       "peak_db": -6.0,
+       "include": "(?i)VCSL/Membranophones/Conga/",
+       "name_include": "(?i)^Quinto_Hit",
+       "tier": "clean"
+      },
+      {
+       "key": 62,
+       "name": "Bongo high",
+       "pack": "stargate-sample-pack",
+       "rr": 4,
+       "peak_db": -6.0,
+       "include": "(?i)VCSL/Membranophones/Bongos/",
+       "name_include": "(?i)^BongoH_Hit1_",
+       "tier": "clean"
+      },
+      {
+       "key": 63,
+       "name": "Bongo low",
+       "pack": "stargate-sample-pack",
+       "rr": 4,
+       "peak_db": -6.0,
+       "include": "(?i)VCSL/Membranophones/Bongos/",
+       "name_include": "(?i)^BongoL_Hit1_",
+       "tier": "clean"
+      },
+      {
+       "key": 64,
+       "name": "Bongo muted",
+       "pack": "stargate-sample-pack",
+       "rr": 4,
+       "peak_db": -7.0,
+       "include": "(?i)VCSL/Membranophones/Bongos/",
+       "name_include": "(?i)^BongoH_HitMuted1_",
+       "tier": "clean"
+      }
+     ]
+    }
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.05,
+    "dynamic_range_db": 24,
+    "highpass_hz": 25
+   }
+  }
+ ]
+}

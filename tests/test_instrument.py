@@ -619,6 +619,10 @@ class KitTests(unittest.TestCase):
         sf.write(pack / "HATS" / "hat_open.wav", hat(0.9, 0.4, 5), SR)
         cls.inv = base / "inventory"
         inventory.process_pack("clean", "drums", str(pack), str(cls.inv), str(base / "reports"), 1, True)
+        perc = cls.datasets / "research-private" / "perc"          # a second pack, in the other tier
+        perc.mkdir(parents=True)
+        sf.write(perc / "conga_hit.wav", thump(180, 0.4, 0.6, 14), SR)
+        inventory.process_pack("research-private", "perc", str(perc), str(cls.inv), str(base / "reports"), 1, True)
 
     @classmethod
     def tearDownClass(cls):
@@ -675,6 +679,38 @@ class KitTests(unittest.TestCase):
         with self.assertRaises(BuildError):
             build_instrument({"name": "x", "patches": [{"id": "k", "source": {"pack": "drums", "mode": "kit"}}]},
                              str(self.datasets), str(self.inv))
+
+
+    # a kit can take a slot from a pack that sits in the other tier (clean kicks, a private conga)
+    SLOTS = [{"key": 36, "name": "Kick", "include": "KICK/", "name_exclude": "snr", "rr": 2},
+             {"key": 60, "name": "Conga", "pack": "perc", "tier": "research-private", "rr": 1}]
+
+    def test_slot_tier_decides_where_the_sample_is_read_from(self):
+        zones, rep = build_kit_zones(str(self.datasets), "clean", "drums", str(self.inv), {"slots": self.SLOTS})
+        paths = {z["lk"]: z["s"] for z in zones}
+        self.assertTrue(paths[36].startswith("clean/drums/"))
+        self.assertEqual(paths[60], "research-private/perc/conga_hit.wav")
+        self.assertEqual(rep["pack_tiers"], {"drums": "clean", "perc": "research-private"})
+        Engine(Instrument({"format": FORMAT, "name": "t", "patches": [
+            {"id": "k", "voice": {"attack_s": 0.0, "release_s": 0.05, "gain_db": 0.0, "dynamic_range_db": 30.0, "velocity_curve": 1.0,
+                                  "lowpass_hz": None, "highpass_hz": None, "loop_decay_s": None}, "zones": zones}]}),
+               str(self.datasets), sr=SR).render([Note(0.0, 0.2, 60, 100)], tail_s=0.2)     # the file is found and plays
+
+    def test_unknown_slot_tier_and_one_pack_in_two_tiers_are_refused(self):
+        with self.assertRaises(ValueError):
+            build_kit_zones(str(self.datasets), "clean", "drums", str(self.inv),
+                            {"slots": [{"key": 60, "name": "C", "pack": "perc", "tier": "secret"}]})
+        with self.assertRaises(ValueError):
+            build_kit_zones(str(self.datasets), "clean", "drums", str(self.inv), {"slots": [
+                {"key": 36, "name": "A", "include": "KICK/"}, {"key": 37, "name": "B", "include": "HATS/", "tier": "research-private"}]})
+
+    def test_builder_needs_allow_private_for_a_private_slot_and_credits_its_tier(self):
+        spec = {"name": "t kit", "patches": [{"id": "kit", "source": {"pack": "drums", "mode": "kit", "options": {"slots": self.SLOTS}}}]}
+        with self.assertRaises(BuildError):
+            build_instrument(spec, str(self.datasets), str(self.inv))
+        manifest, _ = build_instrument(spec, str(self.datasets), str(self.inv), allow_private=True)
+        self.assertEqual({c["pack"]: c["tier"] for c in manifest["credits"]}, {"drums": "clean", "perc": "research-private"})
+        self.assertFalse(manifest["distributable"])
 
 
 class AutomapDetectedPitchTests(unittest.TestCase):

@@ -1,0 +1,229 @@
+{
+ "name": "Amapiano Log Drum",
+ "genre": "amapiano",
+ "type": "log-drum",
+ "description": "Log drums made from real played log drum stems (Afrobyte): every note was cut out of a stem, kept only if it is one clear pitch, tuned to equal temperament and mapped across the keyboard with velocity layers and round robins. The punch patch adds a little EQ, saturation, compression and a short room; the slide patch is monophonic and glides between overlapping notes, the way amapiano log drum lines bend; the dry patch is untouched for your own processing.",
+ "default_patch": "log",
+ "match_loudness": true,
+ "target_rms_db": -21.0,
+ "measure": {
+  "keys": [
+   28,
+   48,
+   4
+  ],
+  "vel": 100,
+  "dur": 0.4,
+  "window_s": 0.3
+ },
+ "max_trim_db": 18,
+ "patches": [
+  {
+   "id": "log",
+   "name": "Log Drum (punch)",
+   "note": "Played log drum notes with punch: low weight, wood click, tape warmth, a short room.",
+   "source": {
+    "pack": "harvest-amapiano",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "include": "^logdrum/",
+     "fill_velocity": true,
+     "level_scope": "key",
+     "key_span": 7
+    }
+   },
+   "balance": {
+    "keys": [
+     26,
+     50
+    ],
+    "max_db": 8,
+    "strength": 0.9,
+    "window_s": 0.25,
+    "passes": 3
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.25,
+    "highpass_hz": 26,
+    "dynamic_range_db": 20
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 28
+      },
+      {
+       "type": "peak",
+       "freq": 90,
+       "gain_db": 1.5,
+       "q": 1.0
+      },
+      {
+       "type": "peak",
+       "freq": 400,
+       "gain_db": -2.0,
+       "q": 1.0
+      },
+      {
+       "type": "high_shelf",
+       "freq": 3000,
+       "gain_db": 1.5,
+       "slope": 0.8
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 4,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.4
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -24,
+     "ratio": 2.5,
+     "attack_ms": 8,
+     "release_ms": 100,
+     "knee_db": 6
+    },
+    {
+     "type": "reverb",
+     "decay_s": 0.7,
+     "predelay_ms": 8,
+     "damping": 0.5,
+     "mix": 0.2,
+     "low_cut_hz": 200,
+     "high_cut_hz": 9000,
+     "width": 0.8
+    }
+   ]
+  },
+  {
+   "id": "log_slide",
+   "name": "Log Drum (slide)",
+   "note": "Monophonic: a note that starts while the last is held slides to the new pitch instead of retriggering.",
+   "source": {
+    "pack": "harvest-amapiano",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "include": "^logdrum/",
+     "fill_velocity": true,
+     "level_scope": "key",
+     "key_span": 7
+    }
+   },
+   "balance": {
+    "keys": [
+     26,
+     50
+    ],
+    "max_db": 8,
+    "strength": 0.9,
+    "window_s": 0.25,
+    "passes": 3
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.25,
+    "highpass_hz": 26,
+    "dynamic_range_db": 20,
+    "mono": true,
+    "mono_release_s": 0.04,
+    "glide_s": 0.07
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 28
+      },
+      {
+       "type": "peak",
+       "freq": 90,
+       "gain_db": 1.5,
+       "q": 1.0
+      },
+      {
+       "type": "peak",
+       "freq": 400,
+       "gain_db": -2.0,
+       "q": 1.0
+      },
+      {
+       "type": "high_shelf",
+       "freq": 3000,
+       "gain_db": 1.5,
+       "slope": 0.8
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 4,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.4
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -24,
+     "ratio": 2.5,
+     "attack_ms": 8,
+     "release_ms": 100,
+     "knee_db": 6
+    },
+    {
+     "type": "reverb",
+     "decay_s": 0.7,
+     "predelay_ms": 8,
+     "damping": 0.5,
+     "mix": 0.2,
+     "low_cut_hz": 200,
+     "high_cut_hz": 9000,
+     "width": 0.8
+    }
+   ]
+  },
+  {
+   "id": "log_dry",
+   "name": "Log Drum (dry)",
+   "note": "The notes as recorded, no effects, for your own processing.",
+   "source": {
+    "pack": "harvest-amapiano",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "include": "^logdrum/",
+     "fill_velocity": true,
+     "level_scope": "key",
+     "key_span": 7
+    }
+   },
+   "balance": {
+    "keys": [
+     26,
+     50
+    ],
+    "max_db": 8,
+    "strength": 0.9,
+    "window_s": 0.25,
+    "passes": 3
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.25,
+    "highpass_hz": 26,
+    "dynamic_range_db": 20
+   }
+  }
+ ]
+}

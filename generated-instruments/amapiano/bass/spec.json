@@ -1,0 +1,377 @@
+{
+ "name": "Amapiano Bass",
+ "genre": "amapiano",
+ "type": "bass",
+ "description": "Amapiano basses. The Sub patches are synthesized by this project: a round sine with a little warmth, one recording per key, holding for as long as the key is held. The Played patches are real sub and synth bass notes cut from your Afrobyte stems (one clear pitch each, tuned and mapped with velocity layers). All are monophonic; the slide patches glide between overlapping notes.",
+ "default_patch": "sub",
+ "match_loudness": true,
+ "target_rms_db": -18.0,
+ "measure": {
+  "keys": [
+   24,
+   40,
+   4
+  ],
+  "vel": 100,
+  "dur": 0.6,
+  "window_s": 0.5
+ },
+ "max_trim_db": 18,
+ "patches": [
+  {
+   "id": "sub",
+   "name": "Sub (synth)",
+   "note": "A synthesized sub: a round sine with a little harmonic warmth that holds for as long as you hold the key. Our own sound, one recording per key.",
+   "source": {
+    "pack": "synth-amapiano",
+    "tier": "clean",
+    "mode": "pitched",
+    "options": {
+     "include": "^sub/",
+     "fill_velocity": true,
+     "level_scope": "key",
+     "key_span": 3
+    }
+   },
+   "balance": {
+    "keys": [
+     24,
+     52
+    ],
+    "max_db": 9,
+    "strength": 0.9,
+    "window_s": 0.4,
+    "passes": 2
+   },
+   "voice": {
+    "attack_s": 0.003,
+    "release_s": 0.25,
+    "highpass_hz": 20,
+    "dynamic_range_db": 20,
+    "mono": true,
+    "mono_release_s": 0.04
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 22
+      }
+     ]
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -24,
+     "ratio": 2.0,
+     "attack_ms": 10,
+     "release_ms": 120,
+     "knee_db": 6
+    }
+   ]
+  },
+  {
+   "id": "sub_slide",
+   "name": "Sub (synth, slide)",
+   "note": "The same sub, sliding between overlapping notes.",
+   "source": {
+    "pack": "synth-amapiano",
+    "tier": "clean",
+    "mode": "pitched",
+    "options": {
+     "include": "^sub/",
+     "fill_velocity": true,
+     "level_scope": "key",
+     "key_span": 3
+    }
+   },
+   "balance": {
+    "keys": [
+     24,
+     52
+    ],
+    "max_db": 9,
+    "strength": 0.9,
+    "window_s": 0.4,
+    "passes": 2
+   },
+   "voice": {
+    "attack_s": 0.003,
+    "release_s": 0.25,
+    "highpass_hz": 20,
+    "dynamic_range_db": 20,
+    "mono": true,
+    "mono_release_s": 0.04,
+    "glide_s": 0.09
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 22
+      }
+     ]
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -24,
+     "ratio": 2.0,
+     "attack_ms": 10,
+     "release_ms": 120,
+     "knee_db": 6
+    }
+   ]
+  },
+  {
+   "id": "sub_dirty",
+   "name": "Sub (synth, driven)",
+   "note": "The sub with tape-style saturation so it carries on small speakers and phones.",
+   "source": {
+    "pack": "synth-amapiano",
+    "tier": "clean",
+    "mode": "pitched",
+    "options": {
+     "include": "^sub/",
+     "fill_velocity": true,
+     "level_scope": "key",
+     "key_span": 3
+    }
+   },
+   "balance": {
+    "keys": [
+     24,
+     52
+    ],
+    "max_db": 9,
+    "strength": 0.9,
+    "window_s": 0.4,
+    "passes": 2
+   },
+   "voice": {
+    "attack_s": 0.003,
+    "release_s": 0.25,
+    "highpass_hz": 20,
+    "dynamic_range_db": 20,
+    "mono": true,
+    "mono_release_s": 0.04
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 22
+      },
+      {
+       "type": "peak",
+       "freq": 300,
+       "gain_db": -1.5,
+       "q": 1.0
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 9,
+     "ref_db": -14,
+     "bias": 0.12,
+     "mix": 0.7
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -22,
+     "ratio": 2.5,
+     "attack_ms": 10,
+     "release_ms": 120,
+     "knee_db": 6
+    }
+   ]
+  },
+  {
+   "id": "played",
+   "name": "Played bass",
+   "note": "Played sub and synth bass notes with saturation so the bass carries on small speakers.",
+   "source": {
+    "pack": "harvest-amapiano",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "include": "^bass/",
+     "exclude": "_(E2|B2|C3|E3)_",
+     "fill_velocity": true,
+     "level_scope": "key",
+     "key_span": 6
+    }
+   },
+   "balance": {
+    "keys": [
+     22,
+     40
+    ],
+    "max_db": 9,
+    "strength": 0.9,
+    "window_s": 0.3,
+    "passes": 3
+   },
+   "voice": {
+    "attack_s": 0.003,
+    "release_s": 0.2,
+    "highpass_hz": 22,
+    "dynamic_range_db": 18,
+    "mono": true,
+    "mono_release_s": 0.04
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 24
+      },
+      {
+       "type": "low_shelf",
+       "freq": 90,
+       "gain_db": 1.5,
+       "slope": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 350,
+       "gain_db": -2.0,
+       "q": 1.0
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 6,
+     "ref_db": -14,
+     "bias": 0.1,
+     "mix": 0.5
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -22,
+     "ratio": 2.5,
+     "attack_ms": 10,
+     "release_ms": 120,
+     "knee_db": 6
+    }
+   ]
+  },
+  {
+   "id": "played_slide",
+   "name": "Played bass (slide)",
+   "note": "A note that starts while the last is held slides to the new pitch.",
+   "source": {
+    "pack": "harvest-amapiano",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "include": "^bass/",
+     "exclude": "_(E2|B2|C3|E3)_",
+     "fill_velocity": true,
+     "level_scope": "key",
+     "key_span": 6
+    }
+   },
+   "balance": {
+    "keys": [
+     22,
+     40
+    ],
+    "max_db": 9,
+    "strength": 0.9,
+    "window_s": 0.3,
+    "passes": 3
+   },
+   "voice": {
+    "attack_s": 0.003,
+    "release_s": 0.2,
+    "highpass_hz": 22,
+    "dynamic_range_db": 18,
+    "mono": true,
+    "mono_release_s": 0.04,
+    "glide_s": 0.08
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 24
+      },
+      {
+       "type": "low_shelf",
+       "freq": 90,
+       "gain_db": 1.5,
+       "slope": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 350,
+       "gain_db": -2.0,
+       "q": 1.0
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 6,
+     "ref_db": -14,
+     "bias": 0.1,
+     "mix": 0.5
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -22,
+     "ratio": 2.5,
+     "attack_ms": 10,
+     "release_ms": 120,
+     "knee_db": 6
+    }
+   ]
+  },
+  {
+   "id": "played_dry",
+   "name": "Played bass (dry)",
+   "note": "The notes as recorded, no effects.",
+   "source": {
+    "pack": "harvest-amapiano",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "include": "^bass/",
+     "exclude": "_(E2|B2|C3|E3)_",
+     "fill_velocity": true,
+     "level_scope": "key",
+     "key_span": 6
+    }
+   },
+   "balance": {
+    "keys": [
+     22,
+     40
+    ],
+    "max_db": 9,
+    "strength": 0.9,
+    "window_s": 0.3,
+    "passes": 3
+   },
+   "voice": {
+    "attack_s": 0.003,
+    "release_s": 0.2,
+    "highpass_hz": 22,
+    "dynamic_range_db": 18,
+    "mono": true,
+    "mono_release_s": 0.04
+   }
+  }
+ ]
+}
