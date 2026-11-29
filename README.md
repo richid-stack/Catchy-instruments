@@ -48,6 +48,15 @@ they were designed for. `fx.py` validates the list (a typo is an error, not a si
 tails ring, and `Engine.render(..., fx=False)` plays a patch dry. See the guitar patches in
 `generated-instruments/afrobeat/guitar-loops/spec.json` for chains tuned for a warm, soft, wide and dreamy tone.
 
+**Mastering.** `audio-engine/master.py` takes a finished WAV to a loudness target without clipping:
+`python3 -I audio-engine/master.py --in mix.wav --out mix-master.wav --preset warm --lufs -14 --ceiling -1`.
+The audio is brought to a fixed working level, a preset chain runs (`clean`, `warm`, `open` or `heavy`: EQ, glue
+compressor, saturation, mid/side width with the bass kept in the middle), and the gain to the target goes into a
+look-ahead true-peak limiter. `sampler/loudness.py` measures integrated loudness (ITU-R BS.1770 K-weighting with
+gating), sample peak and true peak, and the report says what was measured before and after and how hard the limiter
+worked; a target that is too loud for the material is flagged instead of being crushed in silence. The limiter, the
+compressor and the width control are also effect types, so a patch can use them in its own `fx` list.
+
 An instrument is a set of patches. Each patch is one sample pack program mapped into zones (key range,
 velocity range, root pitch, loop). Zones start from the pack's own SFZ mapping. The analysis then
 sets root pitch from the detected pitch when it is within 50 cents of the declared one (this puts

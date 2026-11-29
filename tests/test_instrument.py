@@ -23,6 +23,9 @@ from sample_mapping.looping import find_loop  # noqa: E402
 from sample_mapping.zones import build_zones  # noqa: E402
 from sampler import dsp  # noqa: E402
 from sampler import fx as fxmod  # noqa: E402
+from sampler import loudness  # noqa: E402
+from sampler.master import PRESETS  # noqa: E402
+from sampler.master import master as master_audio  # noqa: E402
 from sampler.engine import Engine  # noqa: E402
 from sampler.instrument import FORMAT, Instrument, InstrumentError, Patch  # noqa: E402
 from sampler.midi import MidiError, Note, notes_from_midi, read_midi, write_midi  # noqa: E402
@@ -1031,6 +1034,123 @@ class EngineFxTests(unittest.TestCase):
         out, st = self._engine(self.CHAIN).render(self.NOTES, tail_s=0.5, peak_limit=0.05)
         self.assertLessEqual(float(np.abs(out).max()), 0.0501)
         self.assertLess(st["scale"], 1.0)
+
+
+class LoudnessTests(unittest.TestCase):
+    def test_a_reference_tone_reads_its_level_at_any_sample_rate(self):
+        for sr in (44100, 48000):
+            t = np.arange(sr * 4) / sr
+            tone = (10 ** (-23 / 20) * np.sin(2 * np.pi * 1000 * t)).astype(np.float32)
+            both = np.stack([tone, tone], axis=1)
+            self.assertAlmostEqual(loudness.integrated_lufs(both, sr), -23.0, delta=0.1)
+            one = np.stack([tone, np.zeros_like(tone)], axis=1)
+            self.assertAlmostEqual(loudness.integrated_lufs(one, sr), -26.0, delta=0.1)   # one channel is half the power
+
+    def test_silence_and_quiet_tails_do_not_pull_the_number_down(self):
+        t = np.arange(SR * 4) / SR
+        tone = np.stack([(0.1 * np.sin(2 * np.pi * 1000 * t)).astype(np.float32)] * 2, axis=1)
+        padded = np.concatenate([tone, np.zeros((SR * 20, 2), dtype=np.float32)])
+        self.assertAlmostEqual(loudness.integrated_lufs(padded, SR), loudness.integrated_lufs(tone, SR), delta=0.3)
+        self.assertEqual(loudness.integrated_lufs(np.zeros((SR, 2), dtype=np.float32), SR), float("-inf"))
+
+    def test_true_peak_finds_what_lies_between_the_samples(self):
+        t = np.arange(SR) / SR
+        tone = 0.5 * np.sin(2 * np.pi * (SR / 4) * t + math.pi / 4)      # every sample lands 45 degrees from the crest
+        x = np.stack([tone, tone], axis=1).astype(np.float32)
+        m = loudness.measure(x, SR)
+        self.assertAlmostEqual(m["sample_peak_db"], 20 * math.log10(0.5 * math.sin(math.pi / 4)), delta=0.05)
+        self.assertAlmostEqual(m["true_peak_db"], 20 * math.log10(0.5), delta=0.2)
+
+
+class LimiterTests(unittest.TestCase):
+    def _noise(self):
+        x = (np.random.default_rng(0).standard_normal((SR * 4, 2)) * 0.2).astype(np.float32)
+        x[20000] = [2.5, 2.5]
+        x[90000] = [-3.0, 1.0]
+        return x
+
+    def test_nothing_goes_over_the_ceiling_not_even_between_the_samples(self):
+        out = fxmod.apply_fx(self._noise(), [{"type": "limiter", "ceiling_db": -1.0}], SR)
+        self.assertLessEqual(loudness.true_peak_db(out, SR), -1.0 + 0.05)
+        self.assertLessEqual(float(np.abs(out).max()), 10 ** (-1.0 / 20) + 1e-6)
+
+    def test_a_signal_under_the_ceiling_passes_untouched(self):
+        quiet = (np.random.default_rng(1).standard_normal((SR, 2)) * 0.02).astype(np.float32)
+        out = fxmod.apply_fx(quiet, [{"type": "limiter", "ceiling_db": -1.0}], SR)
+        self.assertTrue(np.allclose(out, quiet, atol=1e-7))
+
+    def test_the_gain_falls_before_the_peak_and_recovers_after_it(self):
+        x = np.full((SR * 2, 2), 0.1, dtype=np.float32)
+        x[SR] = 2.0
+        out = fxmod.apply_fx(x, [{"type": "limiter", "ceiling_db": -1.0, "lookahead_ms": 5, "release_ms": 80,
+                                  "true_peak": False}], SR)
+        gain = out[:, 0] / 0.1
+        self.assertLess(gain[SR - int(0.002 * SR)], 0.95)          # already coming down 2 ms ahead
+        self.assertGreater(gain[SR + int(0.5 * SR)], 0.99)         # and fully back half a second later
+        self.assertAlmostEqual(gain[SR - int(0.05 * SR)], 1.0, delta=1e-6)
+
+    def test_bass_mono_removes_low_side_signal_but_keeps_high_side_signal(self):
+        t = np.arange(SR * 2) / SR
+        side = lambda f: np.stack([np.sin(2 * np.pi * f * t), -np.sin(2 * np.pi * f * t)], axis=1).astype(np.float32) * 0.3  # noqa: E731
+        sidelevel = lambda a: rms_db(0.5 * (a[SR // 2:, 0] - a[SR // 2:, 1]))  # noqa: E731
+        chain = [{"type": "width", "width": 1.0, "bass_mono_hz": 140}]
+        self.assertLess(sidelevel(fxmod.apply_fx(side(50), chain, SR)), sidelevel(side(50)) - 15.0)
+        self.assertAlmostEqual(sidelevel(fxmod.apply_fx(side(1000), chain, SR)), sidelevel(side(1000)), delta=0.3)
+
+
+class MasterTests(unittest.TestCase):
+    @staticmethod
+    def _music(gain=1.0, dur=10.0):
+        """Decaying plucks, a different pitch every 0.5 s, a little different in each ear."""
+        out = np.zeros((int(dur * SR), 2), dtype=np.float32)
+        for i in range(int(dur / 0.5)):
+            note = harmonic(midi_hz(48 + (i * 5) % 24), 1.2, amp=0.5 + 0.4 * ((i * 7) % 5) / 4, decay=4.0)
+            s = int(i * 0.5 * SR)
+            n = min(len(note), out.shape[0] - s)
+            out[s:s + n, 0] += note[:n]
+            out[s:s + n, 1] += note[:n] * (0.8 if i % 2 else 1.0)
+        return out * gain
+
+    def test_lands_on_the_target_loudness_under_the_ceiling(self):
+        for preset in PRESETS:
+            for gain in (0.05, 1.0):                                   # a very quiet bounce and a hot one
+                out, rep = master_audio(self._music(gain), SR, preset=preset, target_lufs=-14.0, ceiling_db=-1.0)
+                self.assertAlmostEqual(loudness.integrated_lufs(out, SR), -14.0, delta=0.4, msg=(preset, gain, rep["warnings"]))
+                self.assertLessEqual(loudness.true_peak_db(out, SR), -1.0 + 0.1, (preset, gain))
+                self.assertEqual(out.shape, (int(10.0 * SR), 2))
+                self.assertEqual(out.dtype, np.float32)
+
+    def test_the_report_states_before_and_after(self):
+        _, rep = master_audio(self._music(0.2), SR, preset="clean", target_lufs=-16.0)
+        self.assertLess(rep["before"]["lufs"], -16.0)
+        self.assertAlmostEqual(rep["after"]["lufs"], -16.0, delta=0.4)
+        self.assertEqual(rep["preset"], "clean")
+        self.assertLess(rep["limiter_reduction_db"]["p99"], 6.0)
+
+    def test_a_target_too_loud_for_the_material_is_flagged(self):
+        _, rep = master_audio(self._music(), SR, preset="clean", target_lufs=-3.0)
+        self.assertTrue(rep["warnings"], rep)
+
+    def test_the_presets_sound_different_and_are_valid_chains(self):
+        noise = (np.random.default_rng(5).standard_normal((SR * 6, 2)) * 0.1).astype(np.float32)   # flat spectrum: shows each preset's tilt
+        for spec in PRESETS.values():
+            fxmod.validate_fx(spec["chain"])
+        top = {}
+        for p in ("warm", "clean", "open"):
+            out, _ = master_audio(noise, SR, preset=p, target_lufs=-16.0)
+            sp = np.abs(np.fft.rfft(out[:, 0] * np.hanning(out.shape[0]))) ** 2
+            f = np.fft.rfftfreq(out.shape[0], 1 / SR)
+            top[p] = 10 * math.log10(sp[(f > 8000) & (f < 16000)].sum() / sp[(f > 500) & (f < 2000)].sum())
+        self.assertGreater(top["open"], top["clean"] + 1.0)
+        self.assertLess(top["warm"], top["clean"] - 0.5)
+
+    def test_mono_input_and_bad_input(self):
+        out, _ = master_audio(self._music()[:, 0], SR, preset="clean")
+        self.assertEqual(out.shape[1], 2)
+        with self.assertRaises(ValueError):
+            master_audio(np.zeros((SR, 2), dtype=np.float32), SR)
+        with self.assertRaises(ValueError):
+            master_audio(self._music(), SR, preset="nonsense")
 
 
 @unittest.skipUnless((ROOT / "datasets" / "clean" / "salamander-grand").is_dir()

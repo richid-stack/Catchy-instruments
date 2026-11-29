@@ -1,5 +1,5 @@
 """Effects a patch can put on its output: EQ, tape-style saturation, chorus, ping-pong delay, reverb,
-stereo width and a glue compressor.
+stereo width, a glue compressor and a brickwall limiter.
 
 A patch lists its effects in order, for example
 
@@ -21,9 +21,10 @@ from __future__ import annotations
 import math
 
 import numpy as np
+from scipy.ndimage import minimum_filter1d, uniform_filter1d
 from scipy.signal import fftconvolve, resample_poly, sosfilt
 
-KINDS = ("eq", "saturation", "chorus", "delay", "reverb", "width", "compressor")
+KINDS = ("eq", "saturation", "chorus", "delay", "reverb", "width", "compressor", "limiter")
 BAND_TYPES = ("hp", "lp", "peak", "low_shelf", "high_shelf", "notch")
 
 # parameter -> (low, high); the type name is always allowed
@@ -37,9 +38,11 @@ _RANGES = {
     "reverb": {"decay_s": (0.1, 10.0), "predelay_ms": (0.0, 200.0), "damping": (0.0, 1.0), "mix": (0.0, 2.0),
                "low_cut_hz": (20.0, 1000.0), "high_cut_hz": (1000.0, 20000.0), "width": (0.0, 1.0),
                "early": (0.0, 2.0), "seed": (0, 2 ** 31 - 1)},
-    "width": {"width": (0.0, 2.5)},
+    "width": {"width": (0.0, 2.5), "bass_mono_hz": (20.0, 400.0)},
     "compressor": {"threshold_db": (-60.0, 0.0), "ratio": (1.0, 20.0), "attack_ms": (0.1, 200.0),
                    "release_ms": (5.0, 2000.0), "knee_db": (0.0, 24.0), "makeup_db": (-12.0, 24.0)},
+    "limiter": {"ceiling_db": (-12.0, 0.0), "lookahead_ms": (1.0, 20.0), "release_ms": (10.0, 1000.0),
+                "gain_db": (-24.0, 36.0), "true_peak": None},
 }
 _BAND_RANGES = {"freq": (10.0, 20000.0), "gain_db": (-24.0, 24.0), "q": (0.1, 20.0), "slope": (0.2, 2.0)}
 
@@ -80,8 +83,9 @@ def validate_fx(chain, where="fx"):
                 if "freq" not in b:
                     raise ValueError(f"{bw}: needs freq")
                 _check_numbers(b, bw, _BAND_RANGES)
-        if kind == "delay" and "pingpong" in fx and not isinstance(fx["pingpong"], bool):
-            raise ValueError(f"{w}: pingpong must be true or false")
+        for flag in ("pingpong", "true_peak"):
+            if flag in fx and not isinstance(fx[flag], bool):
+                raise ValueError(f"{w}: {flag} must be true or false")
     return chain
 
 
@@ -254,8 +258,12 @@ def _reverb(x, p, sr):
 
 # ---------------------------------------------------------------- width
 def _width(x, p, sr):
+    """Mid/side width: 1.0 leaves the image alone, 0 is mono, 2 doubles the sides. bass_mono_hz keeps everything
+    below that frequency in the middle, which tightens the low end and holds up on a mono speaker."""
     m = 0.5 * (x[:, 0] + x[:, 1])
     s = 0.5 * (x[:, 0] - x[:, 1]) * float(p.get("width", 1.0))
+    if p.get("bass_mono_hz"):
+        s = sosfilt(np.array([biquad("hp", p["bass_mono_hz"], sr), biquad("hp", p["bass_mono_hz"], sr)]), s)
     return np.stack([m + s, m - s], axis=1).astype(np.float32)
 
 
@@ -295,8 +303,38 @@ def _compressor(x, p, sr):
     return (x * (10.0 ** (gain_db / 20.0)).astype(np.float32)[:, None]).astype(np.float32)
 
 
+# ---------------------------------------------------------------- limiter
+def _limiter(x, p, sr):
+    """Brickwall peak limiter with look-ahead. The gain starts falling `lookahead_ms` before a peak, so nothing is
+    clipped, and recovers over `release_ms`. Stereo-linked, so the image does not shift. With true_peak (the
+    default) the inter-sample peaks that a converter would reconstruct are held under the ceiling as well."""
+    ceiling = 10.0 ** (float(p.get("ceiling_db", -1.0)) / 20.0)
+    x = x * np.float32(10.0 ** (float(p.get("gain_db", 0.0)) / 20.0))
+    n = x.shape[0]
+    la = max(int(float(p.get("lookahead_ms", 5.0)) * sr / 1000.0), 2)
+    peak = np.max(np.abs(x), axis=1)
+    if p.get("true_peak", True) and n:
+        up = np.abs(resample_poly(x, 4, 1, axis=0))[: 4 * n].reshape(n, 4, 2)
+        peak = np.maximum(peak, up.max(axis=(1, 2)))
+    need = np.minimum(1.0, ceiling / np.maximum(peak, 1e-9))
+    hold = minimum_filter1d(need, size=2 * la + 1, mode="nearest")           # the lowest gain wanted within the look-ahead either side
+    hop = max(la // 4, 1)
+    blocks = int(math.ceil(n / hop))
+    padded = np.ones(blocks * hop)
+    padded[:n] = hold
+    coarse = padded.reshape(blocks, hop).min(axis=1)
+    k = math.exp(-hop / (sr * float(p.get("release_ms", 80.0)) / 1000.0))
+    cur, rel = 1.0, np.empty(blocks)
+    for i in range(blocks):                                                  # gain goes down at once and comes back up over the release
+        cur = min(float(coarse[i]), 1.0 - (1.0 - cur) * k)
+        rel[i] = cur
+    gain = uniform_filter1d(np.repeat(rel, hop)[:n], size=la, mode="nearest")   # smooth the corners; never above what the peaks allow
+    gain = np.minimum(gain, need)                                                  # and a last guard at every single sample
+    return (x * gain.astype(np.float32)[:, None]).astype(np.float32)
+
+
 _APPLY = {"eq": _eq, "saturation": _saturation, "chorus": _chorus, "delay": _delay, "reverb": _reverb,
-          "width": _width, "compressor": _compressor}
+          "width": _width, "compressor": _compressor, "limiter": _limiter}
 
 
 def tail_seconds(chain):
