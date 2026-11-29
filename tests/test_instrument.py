@@ -1036,6 +1036,69 @@ class EngineFxTests(unittest.TestCase):
         self.assertLess(st["scale"], 1.0)
 
 
+class GlideTests(unittest.TestCase):
+    """808-style slides: overlapping notes on a mono patch with glide_s are one voice whose pitch moves."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        os.makedirs(os.path.join(cls.tmp.name, "clean", "x"))
+        t = np.arange(int(4.0 * SR)) / SR
+        sf.write(os.path.join(cls.tmp.name, "clean", "x", "sub.wav"), (0.5 * np.sin(2 * np.pi * 55.0 * t) * np.exp(-t / 3.0)).astype(np.float32),
+                 SR, subtype="FLOAT")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def _engine(self, **voice):
+        v = {"attack_s": 0.002, "release_s": 0.15, "gain_db": 0.0, "dynamic_range_db": 30.0, "velocity_curve": 1.0, "mono": True,
+             "mono_release_s": 0.03, **voice}
+        zone = {"s": "clean/x/sub.wav", "lk": 20, "hk": 70, "lv": 1, "hv": 127, "root": 33}      # 55 Hz is A1 (key 33)
+        return Engine(Instrument({"format": FORMAT, "patches": [{"id": "p", "voice": v, "zones": [zone]}]}), self.tmp.name, sr=SR)
+
+    @staticmethod
+    def _hz(audio, t, width=0.12):
+        a, n = int((t - width / 2) * SR), int(width * SR)
+        seg = audio[a:a + n, 0] * np.hanning(n)
+        sp = np.abs(np.fft.rfft(seg, 16 * len(seg)))
+        f = np.fft.rfftfreq(16 * len(seg), 1 / SR)
+        return float(f[np.argmax(sp)])
+
+    NOTES = [Note(0.0, 1.0, 33, 100), Note(0.8, 1.0, 40, 100)]       # A1, then E2 starting while the first is still held
+
+    def test_the_pitch_holds_then_slides_to_the_new_note(self):
+        out, st = self._engine(glide_s=0.2).render(self.NOTES, tail_s=0.3, peak_limit=1e9)
+        self.assertEqual(st["notes_played"], 2)
+        self.assertAlmostEqual(self._hz(out, 0.5), 55.0, delta=1.0)
+        self.assertAlmostEqual(self._hz(out, 1.5), 55.0 * 2 ** (7 / 12), delta=1.0)
+        mid = self._hz(out, 0.9)                                              # halfway through the slide
+        self.assertGreater(mid, 59.0)
+        self.assertLess(mid, 80.0)
+        self.assertGreater(self._hz(out, 0.95), mid)                          # and still rising
+
+    def test_a_slide_does_not_retrigger_the_note(self):
+        out, _ = self._engine(glide_s=0.1).render(self.NOTES, tail_s=0.3, peak_limit=1e9)
+        retrig, _ = self._engine().render(self.NOTES, tail_s=0.3, peak_limit=1e9)         # the same notes without glide_s
+        level = lambda a, t: rms_db(a[int(t * SR):int((t + 0.03) * SR)])  # noqa: E731
+        self.assertLess(abs(level(out, 0.85) - level(out, 0.75)), 1.5)        # no new attack where the second note starts
+        self.assertGreater(level(retrig, 0.85) - level(retrig, 0.75), 1.5)    # the retriggered version does have one
+
+    def test_separate_notes_still_retrigger_and_a_chain_can_go_down_again(self):
+        gap = [Note(0.0, 0.5, 33, 100), Note(0.7, 0.5, 40, 100)]
+        out, _ = self._engine(glide_s=0.1).render(gap, tail_s=0.3, peak_limit=1e9)
+        self.assertAlmostEqual(self._hz(out, 0.4), 55.0, delta=1.0)
+        self.assertAlmostEqual(self._hz(out, 0.95), 55.0 * 2 ** (7 / 12), delta=1.0)
+        chain = [Note(0.0, 0.8, 40, 100), Note(0.6, 0.6, 33, 100), Note(1.0, 0.6, 45, 100)]
+        out, _ = self._engine(glide_s=0.1).render(chain, tail_s=0.3, peak_limit=1e9)
+        for t, key in ((0.3, 40), (0.9, 33), (1.45, 45)):
+            self.assertAlmostEqual(self._hz(out, t), 55.0 * 2 ** ((key - 33) / 12), delta=1.5, msg=t)
+
+    def test_without_glide_s_a_mono_patch_still_cuts(self):
+        _, st = self._engine().render(self.NOTES, tail_s=0.3, peak_limit=1e9)
+        self.assertEqual(st["mono_cuts"], 1)
+
+
 class LoudnessTests(unittest.TestCase):
     def test_a_reference_tone_reads_its_level_at_any_sample_rate(self):
         for sr in (44100, 48000):

@@ -5,7 +5,8 @@
     python3 -I instrument-builder/demo_drums.py --style trap --out drums.mid --bass-out 808.mid
 
 --style trap writes a half-time 140 bpm pattern in C minor with fast hat rolls, and with --bass-out also an 808 line
-that follows the kicks.
+that follows the kicks. --style drill writes a 140 bpm drill pattern (syncopated kicks, snare on beat 3, triplet hat
+rolls, a tick snare ghost note) and with --bass-out an 808 line whose notes overlap, so a patch with glide slides.
 
 Uses only keys that the Trap Drums kits share (kick 36, rim 37, snare 38, clap 39, closed hat 42, open hat 46).
 """
@@ -19,6 +20,7 @@ from sampler.midi import write_midi  # noqa: E402
 
 BPM = 100.0
 TRAP_BPM = 140.0
+DRILL_BPM = 140.0
 
 
 def trap():
@@ -42,6 +44,37 @@ def trap():
                 for j, v in enumerate((54, 66, 80, 94)):
                     drums.append((b + i * 0.5 + 0.25 + j * 0.0625, 0.05, 42, v))
         drums.append((b + 1.5, 0.3, 46, 92))
+    return drums, bass
+
+
+def drill():
+    """UK-style drill: kicks on 1, the 'a' of 2 and the 'and' of 3, the snare on 3, hats in eighths with triplet rolls.
+    The 808 plays the kick rhythm with every note overlapping the next, so it slides. Returns (drums, bass)."""
+    drums, bass = [], []
+    lines = [[(0.0, 1.8, 24), (1.75, 0.9, 27), (2.5, 1.7, 24)],        # Cm
+             [(0.0, 1.8, 32), (1.75, 0.9, 31), (2.5, 1.7, 29)],        # Ab
+             [(0.0, 1.8, 22), (1.75, 0.9, 25), (2.5, 1.7, 22)],        # Bb
+             [(0.0, 1.8, 31), (1.75, 0.9, 27), (2.5, 1.2, 24)]]        # Gm, home again
+    for bar in range(4):
+        b = bar * 4.0
+        for beat, length, key in lines[bar]:
+            drums.append((b + beat, 0.2, 36, 122 if beat == 0 else 104))
+            bass.append((b + beat, length, key, 112 if beat == 0 else 98))
+        drums.append((b + 2.0, 0.2, 38, 120))
+        drums.append((b + 3.75, 0.1, 37, 70 + 6 * (bar % 2)))                  # a tight ghost snare before the bar line
+        for i in range(8):
+            if bar % 2 == 1 and i == 7:
+                continue                                                       # the last eighth is replaced by the roll below
+            drums.append((b + i * 0.5, 0.1, 42, 100 if i % 2 == 0 else 64))
+        for j in range(3):                                                     # a triplet burst in the middle of the bar
+            drums.append((b + 1.5 + j / 6.0, 0.05, 42, 70 + 8 * j))
+        if bar % 2 == 1:                                                       # six rising triplets into the next bar
+            for j in range(6):
+                drums.append((b + 3.0 + j / 6.0, 0.05, 42, 58 + 9 * j))
+        else:
+            drums.append((b + 3.5, 0.3, 46, 90))
+        for t, vel in ((0.75, 66), (2.75, 60)):
+            drums.append((b + t, 0.1, 56, vel))                                # little percussion ticks
     return drums, bass
 
 
@@ -70,17 +103,18 @@ def groove():
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--style", choices=("rnb", "trap"), default="rnb")
-    ap.add_argument("--bass-out", help="with --style trap: also write the 808 line here")
+    ap.add_argument("--style", choices=("rnb", "trap", "drill"), default="rnb")
+    ap.add_argument("--bass-out", help="with --style trap or drill: also write the 808 line here")
     args = ap.parse_args()
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-    if args.style == "trap":
-        notes, bass = trap()
-        write_midi(args.out, notes, bpm=TRAP_BPM)
-        print(f"wrote {args.out} ({len(notes)} notes, {TRAP_BPM:g} bpm)")
+    if args.style in ("trap", "drill"):
+        notes, bass = trap() if args.style == "trap" else drill()
+        bpm = TRAP_BPM if args.style == "trap" else DRILL_BPM
+        write_midi(args.out, notes, bpm=bpm)
+        print(f"wrote {args.out} ({len(notes)} notes, {bpm:g} bpm)")
         if args.bass_out:
             os.makedirs(os.path.dirname(os.path.abspath(args.bass_out)), exist_ok=True)
-            write_midi(args.bass_out, bass, bpm=TRAP_BPM)
+            write_midi(args.bass_out, bass, bpm=bpm)
             print(f"wrote {args.bass_out} ({len(bass)} notes)")
         return
     notes = groove()

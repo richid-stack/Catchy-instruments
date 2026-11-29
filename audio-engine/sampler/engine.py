@@ -38,7 +38,24 @@ class Engine:
         self.cache_bytes += data.nbytes
         return self.cache[rel]
 
-    def _voice(self, patch, zone, note, release_s=None):
+    @staticmethod
+    def _glide_ratios(chain, total, root, sr_src, sr, glide_s):
+        """Playback speed at every frame of a legato chain: the pitch holds, then slides (ease in, ease out) to each new note."""
+        t0 = chain[0].time
+        key = np.full(total, float(chain[0].key))
+        g = max(int(glide_s * sr), 1)
+        t = np.arange(g) / g
+        ease = t * t * (3.0 - 2.0 * t)
+        for nxt in chain[1:]:
+            s0 = min(int(round((nxt.time - t0) * sr)), total - 1)
+            end = min(s0 + g, total)
+            frm = key[s0]
+            key[s0:end] = frm + (nxt.key - frm) * ease[: end - s0]
+            key[end:] = nxt.key
+        return 2.0 ** ((key - root) / 12.0) * sr_src / sr
+
+    def _voice(self, patch, zone, note, release_s=None, chain=None, chain_dur=None):
+        """One voice. `chain` (legato patches): the overlapping notes that this one voice slides through."""
         v = patch.voice
         data, sr_src = self.load_sample(zone["s"])
         sr = self.sr
@@ -50,20 +67,31 @@ class Engine:
         if oneshot:   # plays to the end of the recording whatever the key does
             hold_n = max(int((data.shape[0] - 4 - start_src) / ratio), 1)
             rel_n = 1
+        glide = chain is not None and not oneshot
+        if glide:
+            held = chain_dur if chain_dur is not None else max(c.time + c.dur for c in chain) - chain[0].time
+            hold_n = max(int(held * sr), 1)
         total = hold_n + rel_n
+        if glide:
+            ratio_t = self._glide_ratios(chain, total, zone["root"], sr_src, sr, float(v.get("glide_s", 0.1)))
+            offset = np.cumsum(ratio_t) - ratio_t                   # how far into the recording each frame reads
+            ratio = float(ratio_t.mean())
         loop = zone.get("loop")
         looped = False
         if loop:
             ls, le, xf = (int(loop[0] * sr_src), int(loop[1] * sr_src), int(loop[2] * sr_src))
-            need = int(start_src + total * ratio) + 8
+            need = int(start_src + (offset[-1] + ratio_t[-1] if glide else total * ratio)) + 8
             if le - ls >= 8 and need > le:
                 data = bake_loop(data, ls, le, xf, need)
                 looped = True
-        avail = int((data.shape[0] - 4 - start_src) / ratio)
+        if glide:
+            avail = int(np.searchsorted(offset, data.shape[0] - 4 - start_src))
+        else:
+            avail = int((data.shape[0] - 4 - start_src) / ratio)
         n = min(total, avail)
         if n <= 8:
             return None
-        pos = start_src + np.arange(n, dtype=np.float64) * ratio
+        pos = start_src + (offset[:n] if glide else np.arange(n, dtype=np.float64) * ratio)
         buf = cubic_read(data, pos)
         if buf.shape[1] == 1:
             buf = np.repeat(buf, 2, axis=1)
@@ -107,6 +135,24 @@ class Engine:
             else:
                 out.append((n, None))
         return out, cuts
+
+    def _legato_plan(self, notes, cut_s):
+        """Monophonic legato: a note that starts while the last one is still held does not retrigger; it takes over
+        the sounding voice, which slides to the new pitch. Returns [(first Note, release_s, chain, chain_dur)], cuts."""
+        ordered = sorted(notes, key=lambda n: (n.time, n.key))
+        chains = []
+        for n in ordered:
+            held_until = max(c.time + c.dur for c in chains[-1]) if chains else 0.0
+            if chains and chains[-1][-1].time + 1e-6 < n.time < held_until - 1e-6:
+                chains[-1].append(n)
+            else:
+                chains.append([n])
+        pseudo = [Note(c[0].time, max(x.time + x.dur for x in c) - c[0].time, c[0].key, c[0].vel, getattr(c[0], "channel", 0))
+                  for c in chains]
+        cut, cuts = self._mono_cuts(pseudo, cut_s)
+        plan = [(c[0], rel, c if len(c) > 1 else None, pn.dur if rel is not None else None)
+                for c, (pn, rel) in zip(chains, cut)]
+        return plan, cuts
 
     @staticmethod
     def _apply_chokes(voices, choke_s, sr):
@@ -184,7 +230,8 @@ class Engine:
         types ("eq", "saturation", ...) plays only those.
 
         Patch voice options used here: mono (a new note cuts the last one over mono_release_s),
-        choke_s (fade of a voice cut by a choke group). One-shot zones ignore note length.
+        glide_s (with mono: a note that starts while the last is held slides the same voice to its pitch over
+        glide_s seconds instead of retriggering, as an 808 slide does), choke_s (fade of a voice cut by a choke group). One-shot zones ignore note length.
         """
         p = self.inst.patches[patch or self.inst.default_patch]
         if p.stack:
@@ -192,24 +239,27 @@ class Engine:
         p.reset_round_robin()
         sr = self.sr
         v = p.voice
-        if v.get("mono"):
-            plan, mono_cuts = self._mono_cuts(notes, float(v.get("mono_release_s", 0.04)))
+        if v.get("mono") and v.get("glide_s"):
+            plan, mono_cuts = self._legato_plan(notes, float(v.get("mono_release_s", 0.04)))
+        elif v.get("mono"):
+            cut, mono_cuts = self._mono_cuts(notes, float(v.get("mono_release_s", 0.04)))
+            plan = [(n, r, None, None) for n, r in cut]
         else:
-            plan, mono_cuts = [(n, None) for n in sorted(notes, key=lambda n: (n.time, n.key))], 0
+            plan, mono_cuts = [(n, None, None, None) for n in sorted(notes, key=lambda n: (n.time, n.key))], 0
         voices, played, skipped = [], 0, 0
-        for note, rel in plan:
+        for note, rel, chain, chain_dur in plan:
             zones = p.pick(note.key, note.vel)
             if not zones:
                 skipped += 1
                 continue
             start = int(round(note.time * sr))
             for zone in zones:
-                buf = self._voice(p, zone, note, release_s=rel)
+                buf = self._voice(p, zone, note, release_s=rel, chain=chain, chain_dur=chain_dur)
                 if buf is None:
                     continue
                 voices.append({"start": start, "buf": buf, "end": start + buf.shape[0],
                                "grp": zone.get("grp"), "off_by": zone.get("off_by")})
-            played += 1
+            played += len(chain) if chain else 1
         voices.sort(key=lambda o: o["start"])
         choked = self._apply_chokes(voices, float(v.get("choke_s", 0.02)), sr) if any(
             o["grp"] is not None for o in voices) else 0

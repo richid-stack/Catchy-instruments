@@ -57,6 +57,11 @@ gating), sample peak and true peak, and the report says what was measured before
 worked; a target that is too loud for the material is flagged instead of being crushed in silence. The limiter, the
 compressor and the width control are also effect types, so a patch can use them in its own `fx` list.
 
+**Slides.** With `"mono": true` and `"glide_s"` in a patch's voice, notes that overlap are one voice: the next note
+does not retrigger, the pitch slides to it over `glide_s` seconds. That is how a drill or trap 808 slides, and it is
+what the Drill 808 patches do (`generated-instruments/drill/808`). `demo_drums.py --style drill` writes a drill groove
+and an 808 line with overlapping notes.
+
 An instrument is a set of patches. Each patch is one sample pack program mapped into zones (key range,
 velocity range, root pitch, loop). Zones start from the pack's own SFZ mapping. The analysis then
 sets root pitch from the detected pitch when it is within 50 cents of the declared one (this puts

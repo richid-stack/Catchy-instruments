@@ -5,7 +5,7 @@
  "description": "808 basses from real 808 one-shots. Each patch plays its sample at its own pitch and re-pitches it across the keyboard (mono, so a new note cuts the last one); the multi-sample patches switch between the recorded pitches. Every sample was screened by rendering it across the keys: fundamental within 30 cents and level within 8 dB.",
  "default_patch": "purewater",
  "match_loudness": true,
- "target_rms_db": -22.0,
+ "target_rms_db": -16.0,
  "measure": {
   "keys": [
    28,

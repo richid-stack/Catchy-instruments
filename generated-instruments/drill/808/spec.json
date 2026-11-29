@@ -1,0 +1,547 @@
+{
+ "name": "Drill 808",
+ "genre": "drill",
+ "type": "808",
+ "description": "Sliding 808 basses from real 808 one-shots. Overlapping notes do not retrigger: the same voice glides to the next pitch, the way drill 808 lines slide. Each patch re-pitches its sample across the keyboard (mono) and has a little tape-style saturation so the bass carries on small speakers.",
+ "default_patch": "death_whisper",
+ "match_loudness": true,
+ "target_rms_db": -16.0,
+ "measure": {
+  "keys": [
+   28,
+   48,
+   4
+  ],
+  "vel": 100,
+  "dur": 1.0,
+  "window_s": 1.0
+ },
+ "max_trim_db": 18,
+ "patches": [
+  {
+   "id": "death_whisper",
+   "name": "Death Whisper",
+   "note": "Darker 808 with more upper harmonics. Slides between overlapping notes.",
+   "source": {
+    "pack": "jazzfeezy-jazzfeezy-x-sikky-beats-verified-bounce-nu-drill",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "include": "(?i)/JSB_VBND_C_808_death_whisper\\.wav$",
+     "key_span": 40,
+     "key_range": [
+      21,
+      60
+     ]
+    }
+   },
+   "balance": {
+    "keys": [
+     24,
+     52
+    ],
+    "max_db": 6,
+    "strength": 0.8,
+    "window_s": 0.6
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.18,
+    "mono": true,
+    "mono_release_s": 0.04,
+    "highpass_hz": 18,
+    "dynamic_range_db": 18,
+    "glide_s": 0.12
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 24
+      },
+      {
+       "type": "peak",
+       "freq": 55,
+       "gain_db": 1.5,
+       "q": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 300,
+       "gain_db": -2.0,
+       "q": 1.0
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 7,
+     "ref_db": -14,
+     "bias": 0.1,
+     "mix": 0.55
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -22,
+     "ratio": 2.5,
+     "attack_ms": 12,
+     "release_ms": 120,
+     "knee_db": 6
+    }
+   ]
+  },
+  {
+   "id": "franchise",
+   "name": "Franchise (deep)",
+   "note": "Very deep, long 808. Slides between overlapping notes.",
+   "source": {
+    "pack": "jazzfeezy-jazzfeezy-x-sikky-beats-verified-bounce-nu-drill",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "include": "(?i)/JSB_VBND_C_808_franchise\\.wav$",
+     "key_span": 40,
+     "key_range": [
+      21,
+      60
+     ]
+    }
+   },
+   "balance": {
+    "keys": [
+     24,
+     52
+    ],
+    "max_db": 6,
+    "strength": 0.8,
+    "window_s": 0.6
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.18,
+    "mono": true,
+    "mono_release_s": 0.04,
+    "highpass_hz": 18,
+    "dynamic_range_db": 18,
+    "glide_s": 0.12
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 24
+      },
+      {
+       "type": "peak",
+       "freq": 55,
+       "gain_db": 1.5,
+       "q": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 300,
+       "gain_db": -2.0,
+       "q": 1.0
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 7,
+     "ref_db": -14,
+     "bias": 0.1,
+     "mix": 0.55
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -22,
+     "ratio": 2.5,
+     "attack_ms": 12,
+     "release_ms": 120,
+     "knee_db": 6
+    }
+   ]
+  },
+  {
+   "id": "fat_amy",
+   "name": "Fat Amy",
+   "note": "Round, long 808. Slides between overlapping notes.",
+   "source": {
+    "pack": "jazzfeezy-jazzfeezy-x-sikky-beats-verified-bounce-nu-drill",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "include": "(?i)/JSB_VBND_C_808_fat_amy\\.wav$",
+     "key_span": 40,
+     "key_range": [
+      21,
+      60
+     ]
+    }
+   },
+   "balance": {
+    "keys": [
+     24,
+     52
+    ],
+    "max_db": 6,
+    "strength": 0.8,
+    "window_s": 0.6
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.18,
+    "mono": true,
+    "mono_release_s": 0.04,
+    "highpass_hz": 18,
+    "dynamic_range_db": 18,
+    "glide_s": 0.12
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 24
+      },
+      {
+       "type": "peak",
+       "freq": 55,
+       "gain_db": 1.5,
+       "q": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 300,
+       "gain_db": -2.0,
+       "q": 1.0
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 7,
+     "ref_db": -14,
+     "bias": 0.1,
+     "mix": 0.55
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -22,
+     "ratio": 2.5,
+     "attack_ms": 12,
+     "release_ms": 120,
+     "knee_db": 6
+    }
+   ]
+  },
+  {
+   "id": "cellphone",
+   "name": "Cellphone",
+   "note": "Clean sub 808. Slides between overlapping notes.",
+   "source": {
+    "pack": "jazzfeezy-jazzfeezy-x-sikky-beats-verified-bounce-nu-drill",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "include": "(?i)/JSB_VBND_C_808_cellphone\\.wav$",
+     "key_span": 40,
+     "key_range": [
+      21,
+      60
+     ]
+    }
+   },
+   "balance": {
+    "keys": [
+     24,
+     52
+    ],
+    "max_db": 6,
+    "strength": 0.8,
+    "window_s": 0.6
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.18,
+    "mono": true,
+    "mono_release_s": 0.04,
+    "highpass_hz": 18,
+    "dynamic_range_db": 18,
+    "glide_s": 0.12
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 24
+      },
+      {
+       "type": "peak",
+       "freq": 55,
+       "gain_db": 1.5,
+       "q": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 300,
+       "gain_db": -2.0,
+       "q": 1.0
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 7,
+     "ref_db": -14,
+     "bias": 0.1,
+     "mix": 0.55
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -22,
+     "ratio": 2.5,
+     "attack_ms": 12,
+     "release_ms": 120,
+     "knee_db": 6
+    }
+   ]
+  },
+  {
+   "id": "manchester",
+   "name": "Manchester",
+   "note": "Warm long 808. Slides between overlapping notes.",
+   "source": {
+    "pack": "jazzfeezy-jazzfeezy-x-sikky-beats-verified-bounce-nu-drill",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "include": "(?i)/JSB_VBND_C_808_manchester\\.wav$",
+     "key_span": 40,
+     "key_range": [
+      21,
+      60
+     ]
+    }
+   },
+   "balance": {
+    "keys": [
+     24,
+     52
+    ],
+    "max_db": 6,
+    "strength": 0.8,
+    "window_s": 0.6
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.18,
+    "mono": true,
+    "mono_release_s": 0.04,
+    "highpass_hz": 18,
+    "dynamic_range_db": 18,
+    "glide_s": 0.12
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 24
+      },
+      {
+       "type": "peak",
+       "freq": 55,
+       "gain_db": 1.5,
+       "q": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 300,
+       "gain_db": -2.0,
+       "q": 1.0
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 7,
+     "ref_db": -14,
+     "bias": 0.1,
+     "mix": 0.55
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -22,
+     "ratio": 2.5,
+     "attack_ms": 12,
+     "release_ms": 120,
+     "knee_db": 6
+    }
+   ]
+  },
+  {
+   "id": "see_ya",
+   "name": "See Ya",
+   "note": "Short-medium 808. Slides between overlapping notes.",
+   "source": {
+    "pack": "jazzfeezy-jazzfeezy-x-sikky-beats-verified-bounce-nu-drill",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "include": "(?i)/JSB_VBND_C_808_see_ya\\.wav$",
+     "key_span": 40,
+     "key_range": [
+      21,
+      60
+     ]
+    }
+   },
+   "balance": {
+    "keys": [
+     24,
+     52
+    ],
+    "max_db": 6,
+    "strength": 0.8,
+    "window_s": 0.6
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.18,
+    "mono": true,
+    "mono_release_s": 0.04,
+    "highpass_hz": 18,
+    "dynamic_range_db": 18,
+    "glide_s": 0.12
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 24
+      },
+      {
+       "type": "peak",
+       "freq": 55,
+       "gain_db": 1.5,
+       "q": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 300,
+       "gain_db": -2.0,
+       "q": 1.0
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 7,
+     "ref_db": -14,
+     "bias": 0.1,
+     "mix": 0.55
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -22,
+     "ratio": 2.5,
+     "attack_ms": 12,
+     "release_ms": 120,
+     "knee_db": 6
+    }
+   ]
+  },
+  {
+   "id": "purity",
+   "name": "Purity",
+   "note": "Smooth long 808. Slides between overlapping notes.",
+   "source": {
+    "pack": "jazzfeezy-jazzfeezy-x-sikky-beats-verified-bounce-nu-drill",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "include": "(?i)/JSB_VBND_C_808_purity\\.wav$",
+     "key_span": 40,
+     "key_range": [
+      21,
+      60
+     ]
+    }
+   },
+   "balance": {
+    "keys": [
+     24,
+     52
+    ],
+    "max_db": 6,
+    "strength": 0.8,
+    "window_s": 0.6
+   },
+   "voice": {
+    "attack_s": 0.0,
+    "release_s": 0.18,
+    "mono": true,
+    "mono_release_s": 0.04,
+    "highpass_hz": 18,
+    "dynamic_range_db": 18,
+    "glide_s": 0.12
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 24
+      },
+      {
+       "type": "peak",
+       "freq": 55,
+       "gain_db": 1.5,
+       "q": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 300,
+       "gain_db": -2.0,
+       "q": 1.0
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 7,
+     "ref_db": -14,
+     "bias": 0.1,
+     "mix": 0.55
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -22,
+     "ratio": 2.5,
+     "attack_ms": 12,
+     "release_ms": 120,
+     "knee_db": 6
+    }
+   ]
+  }
+ ]
+}
