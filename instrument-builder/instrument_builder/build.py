@@ -19,6 +19,7 @@ from sample_mapping.automap import build_pitched_zones  # noqa: E402
 from sample_mapping.kit import build_kit_zones  # noqa: E402
 from sample_mapping.zones import build_zones  # noqa: E402
 from sampler.engine import Engine  # noqa: E402
+from sampler.fx import validate_fx  # noqa: E402
 from sampler.instrument import Instrument  # noqa: E402
 from sampler.midi import Note  # noqa: E402
 
@@ -26,6 +27,8 @@ FORMAT = "catchy-instrument/1"
 VOICE_DEFAULTS = {"attack_s": 0.002, "release_s": 0.3, "gain_db": 0.0, "dynamic_range_db": 30.0,
                   "velocity_curve": 1.0, "lowpass_hz": None, "highpass_hz": None, "loop_decay_s": None}
 TIERS = ("clean", "research-private")
+# Balancing renders hundreds of notes, so it hears only the effects that change a key's level (tone), not the echoes and reverb.
+BALANCE_FX = ("eq", "saturation", "compressor")
 
 
 class BuildError(Exception):
@@ -69,7 +72,7 @@ def _key_levels_db(manifest, patch_id, datasets_root, keys, vel, window_s, repea
         for _ in range(repeats):
             slots.append((k, len(notes) * 2.2))
             notes.append(Note(time=len(notes) * 2.2, dur=1.0, key=k, vel=vel))
-    audio, _ = Engine(inst, datasets_root, sr=sr).render(notes, patch=patch_id, tail_s=0.3, peak_limit=1e9)
+    audio, _ = Engine(inst, datasets_root, sr=sr).render(notes, patch=patch_id, tail_s=0.3, peak_limit=1e9, fx=BALANCE_FX)
     mono = audio.mean(axis=1)
     power = {}
     for k, t in slots:
@@ -101,6 +104,16 @@ def balance_keys(manifest, patch, datasets_root, keys, max_db=9.0, strength=0.85
     after = _key_levels_db(manifest, patch["id"], datasets_root, ks, vel, window_s, repeats)
     spread = lambda d: round(max(d.values()) - min(d.values()), 1)  # noqa: E731
     return {"before_spread_db": spread(before), "after_spread_db": spread(after), "max_correction_db": round(applied, 1)}
+
+
+def _fx_of(p):
+    """The patch's effect chain as a manifest entry ({} when it has none, so dry instruments are unchanged)."""
+    if not p.get("fx"):
+        return {}
+    try:
+        return {"fx": validate_fx(p["fx"], f"patch {p.get('id')} fx")}
+    except ValueError as e:
+        raise BuildError(str(e))
 
 
 def build_instrument(spec, datasets_root, inventory_dir, allow_private=False):
@@ -144,7 +157,7 @@ def build_instrument(spec, datasets_root, inventory_dir, allow_private=False):
             used[pid] = {"pack": pid, "tier": tier, **{k: v for k, v in packs.get(pid, {}).items() if k != "tier"}}
         voice = {**VOICE_DEFAULTS, **(p.get("voice") or {})}
         built.append({"id": p["id"], "name": p.get("name", p["id"]), "note": p.get("note", ""),
-                      "voice": voice, "zones": zones})
+                      "voice": voice, "zones": zones, **_fx_of(p)})
         report["patches"][p["id"]] = rep
 
     for p in patches_in:
@@ -156,7 +169,7 @@ def build_instrument(spec, datasets_root, inventory_dir, allow_private=False):
                 raise BuildError(f"patch {p.get('id')}: stack layer {layer.get('patch')!r} is not a sampled patch of this spec")
         voice = {**VOICE_DEFAULTS, **(p.get("voice") or {})}
         built.append({"id": p["id"], "name": p.get("name", p["id"]), "note": p.get("note", ""), "voice": voice,
-                      "zones": [], "stack": p["stack"]})
+                      "zones": [], "stack": p["stack"], **_fx_of(p)})
         report["patches"][p["id"]] = {"stack": p["stack"]}
 
     trial = {"format": FORMAT, "name": spec["name"], "patches": built}
@@ -183,7 +196,10 @@ def build_instrument(spec, datasets_root, inventory_dir, allow_private=False):
             limit = float(spec.get("max_trim_db", 12.0))
             trim = max(-limit, min(limit, target - measured))
             report["patches"][b["id"]]["measured_rms_db_before_trim"] = round(measured, 2)
-        b["voice"]["gain_db"] = round(b["voice"]["gain_db"] + trim, 2)
+        if b.get("fx"):    # after the effects, so saturation and compression work at their designed level
+            b["output_db"] = round(b.get("output_db", 0.0) + trim, 2)
+        else:
+            b["voice"]["gain_db"] = round(b["voice"]["gain_db"] + trim, 2)
         report["patches"][b["id"]]["auto_gain_db"] = round(trim, 2)
 
     manifest = {

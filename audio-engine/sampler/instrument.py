@@ -5,6 +5,8 @@ import collections
 import json
 import os
 
+from .fx import validate_fx
+
 FORMAT = "catchy-instrument/1"
 MAX_MANIFEST_BYTES = 40_000_000
 
@@ -33,6 +35,16 @@ class Patch:
         self.voice = dict(raw["voice"])
         self.zones = raw["zones"]
         self.stack = raw.get("stack") or []     # layers: [{"patch": id, "transpose": semitones, "gain_db": dB}]
+        self.fx = raw.get("fx") or []           # effects on the patch's output, in order (see fx.py)
+        try:
+            validate_fx(self.fx, f"patch {self.id} fx")
+        except ValueError as exc:
+            raise InstrumentError(str(exc)) from exc
+        # level after the effects: with a chain, the loudness trim goes here so that saturation and compression
+        # keep working at the level they were designed for whatever the patch is matched to
+        self.output_db = raw.get("output_db", 0.0)
+        if isinstance(self.output_db, bool) or not isinstance(self.output_db, (int, float)) or not -60.0 <= self.output_db <= 40.0:
+            raise InstrumentError(f"patch {self.id}: output_db must be a number from -60 to 40")
         self.by_key = collections.defaultdict(list)
         self.extend_semitones = int(self.voice.get("extend_semitones", 12))
         for i, z in enumerate(self.zones):

@@ -40,6 +40,14 @@ round robins. The pitched automapper (`mode: "pitched"`, with `fill_velocity: tr
 like any recorded instrument. See `generated-instruments/afrobeat/guitar-loops/` for a worked example; the harvested
 notes themselves stay in `datasets/research-private` and out of git.
 
+**Effects.** A patch can carry an `fx` list that the engine runs on its output, in order: `eq` (high-pass, low-pass,
+peak, shelves, notch), `saturation` (tape-style soft clipping, with `bias` for even harmonics), `compressor` (stereo-linked,
+soft knee), `chorus`, ping-pong `delay`, `reverb` (a synthetic room, deterministic from a seed) and `width`. The loudness
+trim of a patch with effects goes into `output_db`, after the chain, so saturation and compression always work at the level
+they were designed for. `fx.py` validates the list (a typo is an error, not a silently dry sound) and says how long the
+tails ring, and `Engine.render(..., fx=False)` plays a patch dry. See the guitar patches in
+`generated-instruments/afrobeat/guitar-loops/spec.json` for chains tuned for a warm, soft, wide and dreamy tone.
+
 An instrument is a set of patches. Each patch is one sample pack program mapped into zones (key range,
 velocity range, root pitch, loop). Zones start from the pack's own SFZ mapping. The analysis then
 sets root pitch from the detected pitch when it is within 50 cents of the declared one (this puts

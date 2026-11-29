@@ -15,13 +15,14 @@ for sub in ("analysis", "sample-mapping", "instrument-builder", "audio-engine"):
 
 import inventory  # noqa: E402
 from audioinv.features import detect_pitch  # noqa: E402
-from instrument_builder.build import BuildError, build_instrument, measure_loudness_db  # noqa: E402
+from instrument_builder.build import BuildError, _fx_of, build_instrument, measure_loudness_db  # noqa: E402
 from sample_mapping import harvest  # noqa: E402
 from sample_mapping.automap import build_pitched_zones  # noqa: E402
 from sample_mapping.kit import build_kit_zones  # noqa: E402
 from sample_mapping.looping import find_loop  # noqa: E402
 from sample_mapping.zones import build_zones  # noqa: E402
 from sampler import dsp  # noqa: E402
+from sampler import fx as fxmod  # noqa: E402
 from sampler.engine import Engine  # noqa: E402
 from sampler.instrument import FORMAT, Instrument, InstrumentError, Patch  # noqa: E402
 from sampler.midi import MidiError, Note, notes_from_midi, read_midi, write_midi  # noqa: E402
@@ -857,6 +858,179 @@ class HarvestTests(unittest.TestCase):
         self.assertEqual(rep["files_written"], len(self.wavs))
         self.assertEqual(len(rep["notes"]), len(self.wavs))
         self.assertEqual(rep["family"], "t")
+
+
+class FxTests(unittest.TestCase):
+    """The effects, each measured on a test signal."""
+
+    @staticmethod
+    def _stereo(x):
+        return np.stack([x, x], axis=1).astype(np.float32)
+
+    @staticmethod
+    def _sine(freq, amp, dur=1.0):
+        return amp * np.sin(2 * np.pi * freq * np.arange(int(dur * SR)) / SR)
+
+    def test_validation_rejects_typos_and_out_of_range_values(self):
+        fxmod.validate_fx([{"type": "eq", "bands": [{"type": "hp", "freq": 80}]}, {"type": "reverb", "decay_s": 2.0}])
+        for bad in ([{"type": "flanger"}], [{"type": "reverb", "decays": 2.0}], [{"type": "reverb", "decay_s": 99}],
+                    [{"type": "delay", "feedback": 1.2}], [{"type": "eq"}], [{"type": "eq", "bands": [{"type": "hp"}]}],
+                    [{"type": "eq", "bands": [{"type": "wobble", "freq": 100}]}], [{"type": "delay", "pingpong": 1}],
+                    "reverb", [{"type": "chorus", "mix": True}]):
+            with self.assertRaises(ValueError, msg=str(bad)):
+                fxmod.validate_fx(bad)
+        with self.assertRaises(InstrumentError):
+            Patch({"id": "p", "voice": {}, "fx": [{"type": "flanger"}],
+                   "zones": [{"s": "clean/x/a.wav", "lk": 60, "hk": 60, "lv": 1, "hv": 127, "root": 60}]})
+
+    def test_eq_bands_do_what_they_say(self):
+        from scipy.signal import sosfreqz
+        gain = lambda bands, f: 20 * math.log10(abs(sosfreqz(fxmod.eq_sos(bands, SR), worN=[f], fs=SR)[1][0]))  # noqa: E731
+        self.assertAlmostEqual(gain([{"type": "low_shelf", "freq": 200, "gain_db": 6}], 30), 6.0, delta=0.5)
+        self.assertAlmostEqual(gain([{"type": "low_shelf", "freq": 200, "gain_db": 6}], 5000), 0.0, delta=0.3)
+        self.assertAlmostEqual(gain([{"type": "high_shelf", "freq": 3000, "gain_db": -4}], 15000), -4.0, delta=0.5)
+        self.assertAlmostEqual(gain([{"type": "peak", "freq": 1000, "gain_db": 5, "q": 1.0}], 1000), 5.0, delta=0.1)
+        self.assertLess(gain([{"type": "hp", "freq": 100}], 25), -20.0)
+        self.assertAlmostEqual(gain([{"type": "hp", "freq": 100}], 1000), 0.0, delta=0.3)
+        self.assertLess(gain([{"type": "lp", "freq": 5000}], 15000), -15.0)
+        self.assertLess(gain([{"type": "notch", "freq": 1000, "q": 5}], 1000), -40.0)
+
+    def test_saturation_is_transparent_when_quiet_and_adds_harmonics_when_loud(self):
+        quiet = self._stereo(self._sine(440, 0.003))
+        out = fxmod.apply_fx(quiet, [{"type": "saturation", "drive_db": 8, "ref_db": -12}], SR)
+        self.assertAlmostEqual(rms_db(out) - rms_db(quiet), 0.0, delta=0.1)
+        loud = self._stereo(self._sine(440, 0.4))
+        sym = fxmod.apply_fx(loud, [{"type": "saturation", "drive_db": 8, "ref_db": -12}], SR)[:, 0]
+        biased = fxmod.apply_fx(loud, [{"type": "saturation", "drive_db": 8, "ref_db": -12, "bias": 0.2}], SR)[:, 0]
+        h = lambda y, k: band_db(y, 440.0 * k, 0.0, 1.0) - band_db(y, 440.0, 0.0, 1.0)  # noqa: E731
+        self.assertGreater(h(sym, 3), -25.0)                    # odd harmonics from the soft clip
+        self.assertLess(h(sym, 2), -80.0)                       # a symmetric curve has no even ones
+        self.assertGreater(h(biased, 2), -40.0)                 # the bias adds them: the warm ones
+        self.assertLess(abs(float(biased.mean())), 1e-3)        # without a DC offset
+        self.assertLess(float(np.max(np.abs(sym))), 0.4)        # and it limits the peaks
+
+    def test_chorus_widens_a_mono_source_without_changing_its_level(self):
+        noise = self._stereo(np.random.default_rng(3).standard_normal(SR * 2) * 0.1)
+        out = fxmod.apply_fx(noise, [{"type": "chorus", "mix": 0.8, "depth_ms": 4.0}], SR)
+        self.assertLess(float(np.corrcoef(out[:, 0], out[:, 1])[0, 1]), 0.85)
+        self.assertAlmostEqual(rms_db(out) - rms_db(noise), 0.0, delta=1.0)
+
+    def test_pingpong_delay_alternates_ears_and_repeats_fall_by_the_feedback(self):
+        imp = np.zeros((SR * 3, 2), dtype=np.float32)
+        imp[1000] = 1.0
+        out = fxmod.apply_fx(imp, [{"type": "delay", "time_ms": 300, "feedback": 0.5, "mix": 1.0,
+                                    "lowpass_hz": 18000, "highpass_hz": 20}], SR)
+        d = int(0.3 * SR)
+        energy = lambda k, ch: float(np.sqrt(np.sum(out[1000 + k * d - 200:1000 + k * d + 200, ch] ** 2)))  # noqa: E731
+        peaks = [(energy(k, 0), energy(k, 1)) for k in range(1, 5)]
+        for k, (left, right) in enumerate(peaks, start=1):
+            loud, quiet = (left, right) if k % 2 else (right, left)       # left echoes first, then right, ...
+            self.assertGreater(loud, 0.05, peaks)
+            self.assertLess(quiet, loud * 0.02, peaks)
+        mains = [max(p) for p in peaks]
+        for a, b in zip(mains, mains[1:]):
+            self.assertAlmostEqual(b / a, 0.5, delta=0.05)
+
+    def test_reverb_decays_over_the_requested_time_and_is_wide_and_repeatable(self):
+        p = {"decay_s": 1.5, "predelay_ms": 20, "damping": 0.0, "width": 0.9, "low_cut_hz": 40, "high_cut_hz": 18000}
+        ir = fxmod.reverb_ir(p, SR)
+        self.assertTrue(np.array_equal(ir, fxmod.reverb_ir(p, SR)))
+        self.assertLess(float(np.abs(ir[: int(0.019 * SR)]).max()), 1e-6)           # silent through the predelay
+        self.assertAlmostEqual(float(np.sum(ir[:, 0] ** 2)), 1.0, delta=0.02)
+        self.assertLess(abs(float(np.corrcoef(ir[:, 0], ir[:, 1])[0, 1])), 0.3)
+        edc = np.cumsum(ir[::-1, 0].astype(np.float64) ** 2)[::-1]
+        edc_db = 10 * np.log10(edc / edc[0] + 1e-12)
+        t = lambda db: int(np.argmax(edc_db < db)) / SR  # noqa: E731
+        rt60 = (t(-25) - t(-5)) * 3.0                                                # slope between -5 and -25 dB
+        self.assertAlmostEqual(rt60, 1.5, delta=0.25)
+        # a darker room takes the highs away faster
+        dark = fxmod.reverb_ir({**p, "damping": 1.0}, SR)
+        hf = lambda x: float(np.sum(np.abs(np.fft.rfft(x[int(0.5 * SR):int(1.0 * SR), 0])[int(0.5 * SR * 4000 / SR * 2):]) ** 2))  # noqa: E731
+        self.assertLess(hf(dark), hf(ir) * 0.5)
+
+    def test_compressor_follows_its_static_curve(self):
+        sig = self._stereo(self._sine(220, 0.5, 2.0))
+        sig[SR:] *= 0.05
+        out = fxmod.apply_fx(sig, [{"type": "compressor", "threshold_db": -20, "ratio": 4, "attack_ms": 5,
+                                    "release_ms": 80, "knee_db": 0}], SR)
+        loud_in, loud_out = rms_db(sig[int(0.5 * SR):int(0.9 * SR)]), rms_db(out[int(0.5 * SR):int(0.9 * SR)])
+        self.assertAlmostEqual(loud_out, -20.0 + (loud_in + 20.0) / 4.0, delta=0.6)  # 4:1 above the threshold
+        quiet_in, quiet_out = rms_db(sig[int(1.5 * SR):]), rms_db(out[int(1.5 * SR):])
+        self.assertAlmostEqual(quiet_out, quiet_in, delta=0.3)                       # untouched below it
+
+    def test_width_scales_the_side_signal(self):
+        x = np.stack([self._sine(300, 0.3), self._sine(300, 0.1)], axis=1).astype(np.float32)
+        side = lambda a: rms_db(0.5 * (a[:, 0] - a[:, 1]))  # noqa: E731
+        self.assertAlmostEqual(side(fxmod.apply_fx(x, [{"type": "width", "width": 2.0}], SR)) - side(x), 6.02, delta=0.1)
+        mono = fxmod.apply_fx(x, [{"type": "width", "width": 0.0}], SR)
+        self.assertLess(float(np.abs(mono[:, 0] - mono[:, 1]).max()), 1e-6)
+
+
+class EngineFxTests(unittest.TestCase):
+    """A patch's effect chain inside the engine."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        os.makedirs(os.path.join(cls.tmp.name, "clean", "x"))
+        sf.write(os.path.join(cls.tmp.name, "clean", "x", "a.wav"), harmonic(220.0, 1.0, decay=3.0), SR, subtype="FLOAT")
+        cls.zone = {"s": "clean/x/a.wav", "lk": 40, "hk": 80, "lv": 1, "hv": 127, "root": 57}
+        cls.voice = {"attack_s": 0.002, "release_s": 0.2, "gain_db": 0.0, "dynamic_range_db": 30.0, "velocity_curve": 1.0}
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def _engine(self, fx=None, stack=False):
+        patches = [{"id": "p", "voice": dict(self.voice), "zones": [self.zone], **({"fx": fx} if fx else {})}]
+        if stack:
+            patches.append({"id": "s", "voice": dict(self.voice), "zones": [], "stack": [{"patch": "p"}],
+                            **({"fx": fx} if fx else {})})
+        return Engine(Instrument({"format": FORMAT, "patches": patches}), self.tmp.name, sr=SR)
+
+    NOTES = [Note(0.0, 0.5, 57, 100)]
+    CHAIN = [{"type": "eq", "bands": [{"type": "hp", "freq": 600}]},
+             {"type": "reverb", "decay_s": 1.5, "mix": 0.6}, {"type": "delay", "time_ms": 250, "feedback": 0.4, "mix": 0.3}]
+
+    def test_no_effects_leaves_the_render_unchanged(self):
+        plain, _ = self._engine().render(self.NOTES, tail_s=0.5, peak_limit=1e9)
+        dry, _ = self._engine(self.CHAIN).render(self.NOTES, tail_s=0.5, peak_limit=1e9, fx=False)
+        self.assertTrue(np.array_equal(plain, dry))
+
+    def test_the_tail_is_kept_and_rings_after_the_note(self):
+        dry, _ = self._engine().render(self.NOTES, tail_s=0.5, peak_limit=1e9)
+        wet, st = self._engine(self.CHAIN).render(self.NOTES, tail_s=0.5, peak_limit=1e9)
+        self.assertGreater(wet.shape[0], dry.shape[0] + int(fxmod.tail_seconds(self.CHAIN) * SR) - 10)
+        self.assertGreater(rms_db(wet[int(1.2 * SR):int(1.4 * SR)]), -75.0)        # the reverb and echoes are still there
+        self.assertLess(rms_db(dry[int(1.2 * SR):int(1.4 * SR)]) if dry.shape[0] > int(1.4 * SR) else -120.0, -75.0)
+        self.assertEqual(wet.dtype, np.float32)
+
+    def test_only_the_asked_effect_types_play(self):
+        eq_only, _ = self._engine(self.CHAIN).render(self.NOTES, tail_s=0.5, peak_limit=1e9, fx=("eq",))
+        dry, _ = self._engine().render(self.NOTES, tail_s=0.5, peak_limit=1e9)
+        self.assertLess(eq_only.shape[0] - dry.shape[0], int(0.1 * SR))             # the eq rings only briefly
+        self.assertGreater(eq_only.shape[0], dry.shape[0] - 10)
+        low = lambda a: band_db(a.mean(axis=1), 220.0, 0.05, 0.4)  # noqa: E731
+        self.assertLess(low(eq_only), low(dry) - 10.0)                                 # and the 600 Hz high-pass took the 220 Hz note down
+
+    def test_a_stack_patch_runs_its_own_chain_on_top_of_its_layers(self):
+        eng = self._engine(self.CHAIN, stack=True)
+        layer, _ = eng.render(self.NOTES, patch="p", tail_s=0.5, peak_limit=1e9, fx=False)
+        out, st = eng.render(self.NOTES, patch="s", tail_s=0.5, peak_limit=1e9)
+        self.assertEqual(st["layers"], 1)
+        self.assertGreater(out.shape[0], layer.shape[0] + int(1.0 * SR))
+        self.assertFalse(np.any(np.isnan(out)))
+
+    def test_builder_passes_a_valid_chain_through_and_refuses_a_bad_one(self):
+        self.assertEqual(_fx_of({"id": "p"}), {})                               # no chain: the manifest entry stays as it was
+        self.assertEqual(_fx_of({"id": "p", "fx": self.CHAIN}), {"fx": self.CHAIN})
+        with self.assertRaises(BuildError):
+            _fx_of({"id": "p", "fx": [{"type": "reverb", "decay_s": -1}]})
+
+    def test_peak_limit_still_applies_after_the_effects(self):
+        out, st = self._engine(self.CHAIN).render(self.NOTES, tail_s=0.5, peak_limit=0.05)
+        self.assertLessEqual(float(np.abs(out).max()), 0.0501)
+        self.assertLess(st["scale"], 1.0)
 
 
 @unittest.skipUnless((ROOT / "datasets" / "clean" / "salamander-grand").is_dir()

@@ -2,11 +2,321 @@
  "name": "Afrobeat Guitar (Loop Harvest)",
  "genre": "afrobeat",
  "type": "guitar",
- "description": "Guitars made from real played guitar loops: every note was cut out of a dry loop stem, kept only if it is one clear pitch, tuned to equal temperament and mapped across the keyboard with round robins and velocity layers.",
- "default_patch": "inq",
+ "description": "Guitars made from real played guitar loops: every note was cut out of a dry loop stem, kept only if it is one clear pitch, tuned to equal temperament and mapped across the keyboard with round robins and velocity layers. The patches add a warm, soft, wide and dreamy effects chain (EQ, tape saturation, chorus, ping-pong delay, reverb) on top.",
+ "default_patch": "elec",
  "match_loudness": true,
- "target_rms_db": -24.0,
+ "target_rms_db": -22.0,
  "patches": [
+  {
+   "id": "elec",
+   "name": "Warm Soul",
+   "note": "Soft, rounded, mellow plucks: the darkest electric notes, treble rolled off, tape warmth, a slow chorus, dotted-eighth ping-pong echoes and a dark plate-style reverb.",
+   "source": {
+    "pack": "harvest-guitar-loops",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "include": "^elec/",
+     "fill_velocity": true,
+     "level_scope": "key"
+    }
+   },
+   "balance": {
+    "keys": [
+     40,
+     74
+    ],
+    "max_db": 12,
+    "strength": 0.95,
+    "window_s": 0.15
+   },
+   "voice": {
+    "attack_s": 0.006,
+    "release_s": 0.4,
+    "highpass_hz": 70,
+    "dynamic_range_db": 24
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 80
+      },
+      {
+       "type": "low_shelf",
+       "freq": 190,
+       "gain_db": 2.5,
+       "slope": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 360,
+       "gain_db": -2.0,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 3200,
+       "gain_db": -4.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 6500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 5,
+     "ref_db": -14,
+     "bias": 0.12,
+     "mix": 0.6
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -28,
+     "ratio": 2.5,
+     "attack_ms": 18,
+     "release_ms": 140,
+     "knee_db": 8
+    },
+    {
+     "type": "chorus",
+     "rate_hz": 0.3,
+     "depth_ms": 3.5,
+     "delay_ms": 16,
+     "mix": 0.55,
+     "voices": 2
+    },
+    {
+     "type": "delay",
+     "time_ms": 428,
+     "feedback": 0.38,
+     "mix": 0.2,
+     "lowpass_hz": 2800,
+     "highpass_hz": 260
+    },
+    {
+     "type": "reverb",
+     "decay_s": 2.4,
+     "predelay_ms": 28,
+     "damping": 0.6,
+     "mix": 0.55,
+     "low_cut_hz": 220,
+     "high_cut_hz": 8500,
+     "width": 0.9
+    }
+   ]
+  },
+  {
+   "id": "dream",
+   "name": "Dream Glass",
+   "note": "Wide, glossy and dreamy for atmosphere: highlife plucks softened on top, a wide three-voice chorus, long ping-pong echoes and a big airy hall with a bright tail.",
+   "source": {
+    "pack": "harvest-guitar-loops",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "include": "^inq/",
+     "fill_velocity": true,
+     "level_scope": "key"
+    }
+   },
+   "balance": {
+    "keys": [
+     40,
+     84
+    ],
+    "max_db": 12,
+    "strength": 0.95,
+    "window_s": 0.15
+   },
+   "voice": {
+    "attack_s": 0.008,
+    "release_s": 0.5,
+    "highpass_hz": 70,
+    "dynamic_range_db": 24
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 90
+      },
+      {
+       "type": "low_shelf",
+       "freq": 200,
+       "gain_db": 2.0,
+       "slope": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 320,
+       "gain_db": -2.5,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 3000,
+       "gain_db": -3.5,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 6000,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 4,
+     "ref_db": -14,
+     "bias": 0.1,
+     "mix": 0.5
+    },
+    {
+     "type": "chorus",
+     "rate_hz": 0.22,
+     "depth_ms": 4.5,
+     "delay_ms": 18,
+     "mix": 0.7,
+     "voices": 3
+    },
+    {
+     "type": "delay",
+     "time_ms": 571,
+     "feedback": 0.45,
+     "mix": 0.28,
+     "lowpass_hz": 3200,
+     "highpass_hz": 300
+    },
+    {
+     "type": "reverb",
+     "decay_s": 3.4,
+     "predelay_ms": 38,
+     "damping": 0.3,
+     "mix": 0.75,
+     "low_cut_hz": 260,
+     "high_cut_hz": 11500,
+     "width": 1.0
+    },
+    {
+     "type": "width",
+     "width": 1.25
+    }
+   ]
+  },
+  {
+   "id": "acou",
+   "name": "Acoustic Soul",
+   "note": "Acoustic plucks with a warm body, a little presence, light chorus and a small wooden room.",
+   "source": {
+    "pack": "harvest-guitar-loops",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "include": "^acou/",
+     "fill_velocity": true,
+     "level_scope": "key",
+     "key_span": 5
+    }
+   },
+   "balance": {
+    "keys": [
+     46,
+     80
+    ],
+    "max_db": 12,
+    "strength": 0.95,
+    "window_s": 0.15
+   },
+   "voice": {
+    "attack_s": 0.005,
+    "release_s": 0.35,
+    "highpass_hz": 70,
+    "dynamic_range_db": 24
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 80
+      },
+      {
+       "type": "low_shelf",
+       "freq": 160,
+       "gain_db": 2.5,
+       "slope": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 300,
+       "gain_db": -2.0,
+       "q": 1.0
+      },
+      {
+       "type": "peak",
+       "freq": 2400,
+       "gain_db": 1.0,
+       "q": 0.8
+      },
+      {
+       "type": "high_shelf",
+       "freq": 4500,
+       "gain_db": -3.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 8000,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 3,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.4
+    },
+    {
+     "type": "chorus",
+     "rate_hz": 0.35,
+     "depth_ms": 2.5,
+     "delay_ms": 14,
+     "mix": 0.3,
+     "voices": 2
+    },
+    {
+     "type": "delay",
+     "time_ms": 214,
+     "feedback": 0.22,
+     "mix": 0.12,
+     "lowpass_hz": 3000,
+     "highpass_hz": 250
+    },
+    {
+     "type": "reverb",
+     "decay_s": 1.1,
+     "predelay_ms": 12,
+     "damping": 0.45,
+     "mix": 0.45,
+     "low_cut_hz": 180,
+     "high_cut_hz": 10000,
+     "width": 0.8
+    }
+   ]
+  },
   {
    "id": "inq",
    "name": "Afrolistic Pluck",
@@ -33,67 +343,6 @@
    "voice": {
     "attack_s": 0.002,
     "release_s": 0.12,
-    "highpass_hz": 70,
-    "dynamic_range_db": 24
-   }
-  },
-  {
-   "id": "elec",
-   "name": "Soul Electric",
-   "note": "Notes from the 91Vocals / Pure Water electric guitar loops (raw takes only, no tape or echo versions).",
-   "source": {
-    "pack": "harvest-guitar-loops",
-    "tier": "research-private",
-    "mode": "pitched",
-    "options": {
-     "include": "^elec/",
-     "fill_velocity": true,
-     "level_scope": "key"
-    }
-   },
-   "balance": {
-    "keys": [
-     40,
-     74
-    ],
-    "max_db": 12,
-    "strength": 0.95,
-    "window_s": 0.15
-   },
-   "voice": {
-    "attack_s": 0.002,
-    "release_s": 0.12,
-    "highpass_hz": 70,
-    "dynamic_range_db": 24
-   }
-  },
-  {
-   "id": "acou",
-   "name": "Acoustic Pluck",
-   "note": "Notes from the acoustic guitar loops. Fewer clean notes, so wider key spans.",
-   "source": {
-    "pack": "harvest-guitar-loops",
-    "tier": "research-private",
-    "mode": "pitched",
-    "options": {
-     "include": "^acou/",
-     "fill_velocity": true,
-     "level_scope": "key",
-     "key_span": 5
-    }
-   },
-   "balance": {
-    "keys": [
-     46,
-     80
-    ],
-    "max_db": 12,
-    "strength": 0.95,
-    "window_s": 0.15
-   },
-   "voice": {
-    "attack_s": 0.002,
-    "release_s": 0.15,
     "highpass_hz": 70,
     "dynamic_range_db": 24
    }

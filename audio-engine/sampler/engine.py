@@ -7,6 +7,7 @@ import numpy as np
 import soundfile as sf
 
 from .dsp import bake_loop, cubic_read, one_pole, release_curve
+from .fx import apply_fx, filter_fx, tail_seconds
 from .midi import Note
 
 
@@ -128,7 +129,22 @@ class Engine:
             live.append(v)
         return choked
 
-    def _render_stack(self, p, notes, tail_s, peak_limit):
+    def _effects(self, out, p, fx):
+        """Run the patch's effect chain, leaving room after the last note for the tails (reverb, echoes).
+
+        fx: None or True plays the whole chain, False none of it, or a collection of effect types to keep.
+        The patch's output_db (its loudness trim after the effects) always applies."""
+        kinds = None if fx is None or fx is True else (() if fx is False else tuple(fx))
+        chain = filter_fx(p.fx, kinds)
+        if chain:
+            extra = int(tail_seconds(chain) * self.sr) + 1
+            out = np.concatenate([out, np.zeros((extra, 2), dtype=np.float32)], axis=0)
+            out = apply_fx(out, chain, self.sr)
+        if p.output_db:
+            out = out * np.float32(10.0 ** (p.output_db / 20.0))
+        return out
+
+    def _render_stack(self, p, notes, tail_s, peak_limit, fx=None):
         """A stack patch plays the same notes through several other patches, each transposed and gained."""
         sr, v = self.sr, p.voice
         parts, played, skipped = [], 0, 0
@@ -136,7 +152,7 @@ class Engine:
             shift = int(layer.get("transpose", 0))
             moved = [Note(n.time, n.dur, n.key + shift, n.vel, getattr(n, "channel", 0))
                      for n in notes if 0 <= n.key + shift <= 127]
-            audio, st = self.render(moved, patch=layer["patch"], tail_s=tail_s, peak_limit=1e9)
+            audio, st = self.render(moved, patch=layer["patch"], tail_s=tail_s, peak_limit=1e9, fx=fx)
             parts.append(audio * np.float32(10.0 ** (float(layer.get("gain_db", 0.0)) / 20.0)))
             played += st["notes_played"]
             skipped += st["notes_without_sample"]
@@ -148,6 +164,7 @@ class Engine:
             out = one_pole(out, v["highpass_hz"], sr, "hp")
         if v.get("lowpass_hz"):
             out = one_pole(out, v["lowpass_hz"], sr, "lp")
+        out = self._effects(out, p, fx)
         peak = float(np.max(np.abs(out))) if out.size else 0.0
         scale = 1.0
         if peak > peak_limit:
@@ -157,18 +174,21 @@ class Engine:
                      "choked": 0, "peak": round(peak * scale, 4), "scale": round(scale, 4),
                      "seconds": round(out.shape[0] / sr, 2), "layers": len(parts)}
 
-    def render(self, notes, patch=None, tail_s=1.0, peak_limit=0.95):
+    def render(self, notes, patch=None, tail_s=1.0, peak_limit=0.95, fx=None):
         """Render notes (objects with time, dur, key, vel) to a (frames, 2) float32 array.
 
         Returns (audio, stats). If the mix would exceed peak_limit it is scaled down as a whole
         (never clipped); stats['scale'] records the factor.
+
+        fx: None (or True) plays the patch's effect chain, False plays it dry, or a collection of effect
+        types ("eq", "saturation", ...) plays only those.
 
         Patch voice options used here: mono (a new note cuts the last one over mono_release_s),
         choke_s (fade of a voice cut by a choke group). One-shot zones ignore note length.
         """
         p = self.inst.patches[patch or self.inst.default_patch]
         if p.stack:
-            return self._render_stack(p, notes, tail_s, peak_limit)
+            return self._render_stack(p, notes, tail_s, peak_limit, fx)
         p.reset_round_robin()
         sr = self.sr
         v = p.voice
@@ -202,6 +222,7 @@ class Engine:
             out = one_pole(out, v["highpass_hz"], sr, "hp")
         if v.get("lowpass_hz"):
             out = one_pole(out, v["lowpass_hz"], sr, "lp")
+        out = self._effects(out, p, fx)
         peak = float(np.max(np.abs(out))) if out.size else 0.0
         scale = 1.0
         if peak > peak_limit:
