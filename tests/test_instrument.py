@@ -659,6 +659,22 @@ class KitTests(unittest.TestCase):
         self.assertEqual(sorted(z["rr"] for z in zones), [[1, 3], [2, 3], [3, 3]])
         self.assertEqual(rep["slots"]["Kick"]["matched"], 4)
 
+    def test_velocity_layers_split_the_hits_by_loudness_and_each_layer_has_its_own_round_robins(self):
+        from sample_mapping.zones import load_records
+        zones, rep = self._kit([{"key": 36, "name": "Kick", "include": "KICK/", "name_exclude": "snr", "rr": 2, "layers": 2}])
+        levels = {r["path"].rsplit("/", 1)[-1]: r["level_db"] for r in load_records(str(self.inv), "drums").values()}
+        soft = [z for z in zones if z["lv"] == 1]
+        hard = [z for z in zones if z["hv"] == 127]
+        self.assertEqual((soft[0]["hv"], hard[0]["lv"]), (64, 65))                     # the two layers tile 1..127
+        self.assertEqual((len(soft), len(hard)), (2, 2))
+        self.assertEqual(sorted(z["rr"] for z in soft), [[1, 2], [2, 2]])
+        name = lambda z: z["s"].rsplit("/", 1)[-1]  # noqa: E731
+        self.assertLessEqual(max(levels[name(z)] for z in soft), min(levels[name(z)] for z in hard))
+        self.assertEqual(rep["slots"]["Kick"]["layers"], 2)
+        # asking for more layers than there are hits gives one layer per hit
+        _, rep = self._kit([{"key": 36, "name": "Kick", "include": "KICK/", "name_exclude": "snr", "rr": 1, "layers": 9}])
+        self.assertEqual(rep["slots"]["Kick"]["layers"], 4)
+
     def test_round_robins_are_matched_in_loudness_and_peak_lands_on_target(self):
         zones, _ = self._kit([{"key": 36, "name": "Kick", "include": "KICK/", "name_exclude": "snr", "rr": 3, "peak_db": -6}])
         eng = Engine(Instrument({"format": FORMAT, "name": "t", "patches": [

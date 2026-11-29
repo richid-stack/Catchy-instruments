@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Write short Afrobeat demo parts as MIDI files (108 BPM, A minor, eight bars: Am9 Am9 D9 Am9, twice).
 
-    python3 -I instrument-builder/demo_afrobeat.py [keys|bass|guitar|horns] OUT.mid
+    python3 -I instrument-builder/demo_afrobeat.py [keys|bass|guitar|horns|drums] OUT.mid
 
 keys (the default): syncopated chord stabs with ghost notes, a bass line in the left hand and a
 pentatonic lick in the second half. guitar: sixteenth-note muted chops on the off-beats with ghost notes
 and a high pentatonic lick in the second half. horns: short off-beat chord stabs for four bars, then
 held chords with a stab at the end of each bar. bass: a syncopated root/octave/fifth line with passing notes,
 some of them overlapping so monophonic patches show their note cutting. Velocities are humanized
-with a fixed seed so the files are reproducible.
+with a fixed seed so the files are reproducible. drums: a groove for the Afrobeat Drums keys (kick, cross stick, hats, a shaker
+that alternates down and up strokes, an agogo bell line, then congas, bongos, tumba, claves and cowbell joining), with a tom fill in
+the last bar.
 """
 import os
 import sys
@@ -99,6 +101,47 @@ def horns_part(rnd, bars):
     return notes
 
 
+def drums_part(rnd, bars):
+    """Kit and percussion on the Afrobeat Drums keys. Steps are sixteenths; the percussion enters in layers."""
+    notes = []
+
+    def hit(bar, step, key, vel, dur=0.12):
+        jitter = (next(rnd) - 0.5) * 0.012
+        v = max(1, min(127, int(vel + (next(rnd) - 0.5) * 10)))
+        notes.append((max(bar * 4 + step * STEP + jitter, 0.0), dur, key, v))
+
+    for bar in range(len(bars)):
+        for step, vel in ((0, 104), (6, 82), (10, 92)) + (((13, 56),) if bar % 2 else ()):
+            hit(bar, step, 36, vel, 0.2)
+        for step in (4, 12):
+            hit(bar, step, 37, 92, 0.2)
+        for step, vel in ((7, 48), (15, 52)) + (((9, 44),) if bar % 2 else ()):
+            hit(bar, step, 40, vel)
+        if bar % 4 == 3:
+            hit(bar, 11, 39, 84)
+        for step in range(0, 16, 2):
+            hit(bar, step, 42, 84 if step % 4 == 0 else 62)
+        hit(bar, 14, 46, 78, 0.3)
+        for step in range(16):
+            hit(bar, step, 54 if step % 2 == 0 else 55, (82 if step % 4 == 0 else 66) if step % 2 == 0 else 50)
+        for step, key, vel in ((0, 59, 84), (3, 60, 72), (6, 59, 80), (8, 60, 70), (10, 59, 80), (13, 60, 68)):
+            hit(bar, step, key, vel, 0.3)
+        if bar >= 2:
+            for step, key, vel in ((2, 61, 84), (7, 61, 76), (10, 62, 70), (15, 61, 80), (4, 62, 60)):
+                hit(bar, step, key, vel, 0.3)
+        if bar >= 4:
+            for step, key, vel in ((3, 63, 76), (11, 63, 72), (6, 64, 74), (14, 64, 70), (0, 65, 86), (8, 65, 78)):
+                hit(bar, step, key, vel, 0.3)
+            for step in (0, 3, 6, 10, 12):
+                hit(bar, step, 66, 66)
+            for step in (4, 12):
+                hit(bar, step, 58, 64)
+        if bar == len(bars) - 1:                 # tom and snare fill into the loop
+            for j, (key, vel) in enumerate(((45, 84), (45, 90), (41, 96), (41, 102))):
+                hit(bar, 12 + j, key, vel, 0.25)
+    return notes
+
+
 def main():
     if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
@@ -114,6 +157,11 @@ def main():
         notes = horns_part(rnd, BARS)
         write_midi(out, notes, bpm=BPM)
         print(f"wrote {out}: {len(notes)} horn notes, {len(BARS)} bars at {BPM:g} BPM")
+        return
+    if kind == "drums":
+        notes = drums_part(rnd, BARS)
+        write_midi(out, notes, bpm=BPM)
+        print(f"wrote {out}: {len(notes)} drum notes, {len(BARS)} bars at {BPM:g} BPM")
         return
     if kind == "guitar":
         notes = guitar_part(rnd, BARS)

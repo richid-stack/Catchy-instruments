@@ -79,6 +79,12 @@ own; without it a single zone cannot be corrected and the low and high notes com
 use the clean packs with darker, rounder effect chains than amapiano and Afrobeat. `instrument-builder/demo_rnb.py`
 writes an eight-bar groove at 68 bpm.
 
+**Drum kits with velocity layers.** A kit slot can set `layers`: the softest hits of the matching files go to the lowest
+velocity layer and the loudest to the highest, each layer with its own round robins and the same level, so velocity changes
+the sound as well as the loudness. `generated-instruments/afrobeat/drums` uses it on a kick, snares, toms, agogo bells, congas,
+bongos, tumba and claves from the clean Virtuosity Drums pack, with the percussion on its own keys (54 to 71).
+`demo_afrobeat.py drums` writes a 108 bpm groove for it.
+
 An instrument is a set of patches. Each patch is one sample pack program mapped into zones (key range,
 velocity range, root pitch, loop). Zones start from the pack's own SFZ mapping. The analysis then
 sets root pitch from the detected pitch when it is within 50 cents of the declared one (this puts

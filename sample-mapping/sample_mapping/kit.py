@@ -10,7 +10,8 @@ Slot options: key, name, pack (default: the patch's pack), tier (default: the pa
 sits in the other tier), include/exclude (regex on the pack-relative
 path; add (?i) for any case), name_include/name_exclude (the same, on the file name alone), dur / t20 / centroid (min, max ranges from the inventory), pitched
 (true/false), rr (how many hits, default 4), peak_db (level the slot's typical hit peaks at, default -3),
-gain_db (extra), grp / off_by (choke groups: a voice whose zone has off_by=g is cut when group g plays).
+gain_db (extra), layers (velocity layers, default 1: the softest hits go to the lowest layer and the loudest to the highest, each layer
+with its own round robins), grp / off_by (choke groups: a voice whose zone has off_by=g is cut when group g plays).
 """
 from __future__ import annotations
 
@@ -112,23 +113,35 @@ def build_kit_zones(datasets_root, tier, pack_id, inventory_dir, options=None):
         if not cands:
             report[label] = {"key": s["key"], "pack": pid, "matched": 0, "chosen": []}
             continue
-        chosen = _typical(cands, int(s["rr"]))
-        gains = _gains(datasets_root, slot_tier, pid, chosen, s)
-        for pos, (r, gain) in enumerate(zip(chosen, gains), start=1):
-            z = {"s": f"{slot_tier}/{pid}/{r['path']}", "lk": int(s["key"]), "hk": int(s["key"]), "lv": 1, "hv": 127,
-                 "root": int(s["key"]), "g": round(gain, 2), "st": 0.0, "os": 1, "rl": 0.0}
-            if (r.get("lead_s") or 0.0) > 0.004:
-                z["st"] = round(r["lead_s"] - 0.002, 4)
-            if len(chosen) > 1:
-                z["rr"] = [pos, len(chosen)]
-            if "grp" in s:
-                z["grp"] = int(s["grp"])
-            if "off_by" in s:
-                z["off_by"] = int(s["off_by"])
-            zones.append(z)
-        report[label] = {"key": s["key"], "pack": pid, "matched": len(cands),
-                         "chosen": [r["path"].split("/")[-1] for r in chosen]}
-    zones.sort(key=lambda z: (z["lk"], z.get("rr", [1])[0]))
+        n_layers = max(1, min(int(s.get("layers", 1)), len(cands)))
+        if n_layers > 1:      # softest hits to the lowest velocity layer, loudest to the highest, as many hits per layer
+            ordered = sorted(cands, key=lambda r: (r["level_db"] if r.get("level_db") is not None else (r.get("peak_db") or 0.0), r["path"]))
+            cuts = [round(i * len(ordered) / n_layers) for i in range(n_layers + 1)]
+            groups = [ordered[cuts[i]:cuts[i + 1]] for i in range(n_layers)]
+        else:
+            groups = [cands]
+        picked = []
+        for layer, group in enumerate(groups):
+            chosen = _typical(group, int(s["rr"]))
+            gains = _gains(datasets_root, slot_tier, pid, chosen, s)      # every layer lands on the slot's level: velocity sets loudness
+            lv = 1 if n_layers == 1 else int(round(layer * 127 / n_layers)) + 1
+            hv = 127 if layer == n_layers - 1 else int(round((layer + 1) * 127 / n_layers))
+            for pos, (r, gain) in enumerate(zip(chosen, gains), start=1):
+                z = {"s": f"{slot_tier}/{pid}/{r['path']}", "lk": int(s["key"]), "hk": int(s["key"]), "lv": lv, "hv": hv,
+                     "root": int(s["key"]), "g": round(gain, 2), "st": 0.0, "os": 1, "rl": 0.0}
+                if (r.get("lead_s") or 0.0) > 0.004:
+                    z["st"] = round(r["lead_s"] - 0.002, 4)
+                if len(chosen) > 1:
+                    z["rr"] = [pos, len(chosen)]
+                if "grp" in s:
+                    z["grp"] = int(s["grp"])
+                if "off_by" in s:
+                    z["off_by"] = int(s["off_by"])
+                zones.append(z)
+            picked.append([r["path"].split("/")[-1] for r in chosen])
+        report[label] = {"key": s["key"], "pack": pid, "matched": len(cands), "layers": n_layers,
+                         "chosen": [n for names in picked for n in names]}
+    zones.sort(key=lambda z: (z["lk"], z["lv"], z.get("rr", [1])[0]))
     empty = [k for k, v in report.items() if not v["matched"]]
     return zones, {"mode": "kit", "packs": packs, "pack_tiers": pack_tiers, "zones": len(zones), "slots": report, "empty_slots": empty,
                    "keys": [zones[0]["lk"], zones[-1]["hk"]] if zones else None}

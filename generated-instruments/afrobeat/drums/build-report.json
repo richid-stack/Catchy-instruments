@@ -1,0 +1,740 @@
+{
+ "patches": {
+  "kit": {
+   "mode": "kit",
+   "packs": [
+    "virtuosity-drums"
+   ],
+   "pack_tiers": {
+    "virtuosity-drums": "clean"
+   },
+   "zones": 125,
+   "slots": {
+    "Kick": {
+     "key": 36,
+     "pack": "virtuosity-drums",
+     "matched": 16,
+     "layers": 3,
+     "chosen": [
+      "mid_kick_snoff_vl1_rr1.flac",
+      "mid_kick_snoff_vl1_rr2.flac",
+      "mid_kick_snoff_vl2_rr2.flac",
+      "mid_kick_snoff_vl3_rr2.flac",
+      "mid_kick_snoff_vl4_rr3.flac",
+      "mid_kick_snoff_vl4_rr4.flac"
+     ]
+    },
+    "Cross stick": {
+     "key": 37,
+     "pack": "virtuosity-drums",
+     "matched": 16,
+     "layers": 2,
+     "chosen": [
+      "mid_snare_crossstick_vl2.flac",
+      "mid_snare_crossstick_vl4.flac",
+      "mid_snare_crossstick_vl11.flac",
+      "mid_snare_crossstick_vl13.flac"
+     ]
+    },
+    "Snare": {
+     "key": 38,
+     "pack": "virtuosity-drums",
+     "matched": 36,
+     "layers": 3,
+     "chosen": [
+      "mid_snare_center_vl2.flac",
+      "mid_snare_center_vl4.flac",
+      "mid_snare_center_vl7.flac",
+      "mid_snare_center_vl17.flac",
+      "mid_snare_center_vl19.flac",
+      "mid_snare_center_vl20.flac",
+      "mid_snare_center_vl30.flac",
+      "mid_snare_center_vl32.flac",
+      "mid_snare_center_vl34.flac"
+     ]
+    },
+    "Rimshot": {
+     "key": 39,
+     "pack": "virtuosity-drums",
+     "matched": 12,
+     "layers": 2,
+     "chosen": [
+      "mid_snare_rimshot_vl4.flac",
+      "mid_snare_rimshot_vl8.flac",
+      "mid_snare_rimshot_vl10.flac",
+      "mid_snare_rimshot_vl12.flac"
+     ]
+    },
+    "Muted snare": {
+     "key": 40,
+     "pack": "virtuosity-drums",
+     "matched": 16,
+     "layers": 2,
+     "chosen": [
+      "mid_snare_muted_vl4.flac",
+      "mid_snare_muted_vl5.flac",
+      "mid_snare_muted_vl13.flac",
+      "mid_snare_muted_vl15.flac"
+     ]
+    },
+    "Low tom": {
+     "key": 41,
+     "pack": "virtuosity-drums",
+     "matched": 16,
+     "layers": 2,
+     "chosen": [
+      "mid_ltom_center_vl4.flac",
+      "mid_ltom_center_vl5.flac",
+      "mid_ltom_center_vl12.flac",
+      "mid_ltom_center_vl13.flac"
+     ]
+    },
+    "Closed hat": {
+     "key": 42,
+     "pack": "virtuosity-drums",
+     "matched": 16,
+     "layers": 2,
+     "chosen": [
+      "mid_hh_closed_vl2_rr1.flac",
+      "mid_hh_closed_vl2_rr3.flac",
+      "mid_hh_closed_vl2_rr4.flac",
+      "mid_hh_closed_vl3_rr2.flac",
+      "mid_hh_closed_vl3_rr3.flac",
+      "mid_hh_closed_vl4_rr3.flac"
+     ]
+    },
+    "Pedal hat": {
+     "key": 44,
+     "pack": "virtuosity-drums",
+     "matched": 12,
+     "layers": 1,
+     "chosen": [
+      "mid_hh_pedal_vl1_rr2.flac",
+      "mid_hh_pedal_vl2_rr1.flac",
+      "mid_hh_pedal_vl2_rr4.flac"
+     ]
+    },
+    "High tom": {
+     "key": 45,
+     "pack": "virtuosity-drums",
+     "matched": 16,
+     "layers": 2,
+     "chosen": [
+      "mid_htom_center_vl2.flac",
+      "mid_htom_center_vl7.flac",
+      "mid_htom_center_vl11.flac",
+      "mid_htom_center_vl13.flac"
+     ]
+    },
+    "Open hat": {
+     "key": 46,
+     "pack": "virtuosity-drums",
+     "matched": 16,
+     "layers": 2,
+     "chosen": [
+      "mid_hh_half_vl1_rr1.flac",
+      "mid_hh_half_vl1_rr4.flac",
+      "mid_hh_half_vl4_rr1.flac",
+      "mid_hh_half_vl4_rr3.flac"
+     ]
+    },
+    "Shaker down": {
+     "key": 54,
+     "pack": "virtuosity-drums",
+     "matched": 7,
+     "layers": 1,
+     "chosen": [
+      "LShaker_Shake1D_rr2_Close.wav",
+      "LShaker_Shake1D_rr4_Close.wav"
+     ]
+    },
+    "Shaker up": {
+     "key": 55,
+     "pack": "virtuosity-drums",
+     "matched": 7,
+     "layers": 1,
+     "chosen": [
+      "LShaker_Shake1U_rr1_Close.wav",
+      "LShaker_Shake1U_rr6_Close.wav"
+     ]
+    },
+    "Tambourine": {
+     "key": 56,
+     "pack": "virtuosity-drums",
+     "matched": 10,
+     "layers": 1,
+     "chosen": [
+      "Tamb1_Shake_rr1_Close.wav",
+      "Tamb1_Shake_rr4_Close.wav",
+      "Tamb1_Shake_rr8_Close.wav"
+     ]
+    },
+    "Cabasa": {
+     "key": 57,
+     "pack": "virtuosity-drums",
+     "matched": 16,
+     "layers": 1,
+     "chosen": [
+      "Cabasa1_Rub_v1_rr5_Close.wav",
+      "Cabasa1_Rub_v1_rr6_Close.wav",
+      "Cabasa1_Rub_v1_rr8_Close.wav"
+     ]
+    },
+    "Cowbell": {
+     "key": 58,
+     "pack": "virtuosity-drums",
+     "matched": 21,
+     "layers": 3,
+     "chosen": [
+      "Cowbell1_Normal_v1_rr2_Close.wav",
+      "Cowbell1_Normal_v1_rr5_Close.wav",
+      "Cowbell1_Normal_v2_rr4_Close.wav",
+      "Cowbell1_Normal_v2_rr6_Close.wav",
+      "Cowbell1_Normal_v3_rr1_Close.wav",
+      "Cowbell1_Normal_v3_rr3_Close.wav"
+     ]
+    },
+    "Agogo high": {
+     "key": 59,
+     "pack": "virtuosity-drums",
+     "matched": 24,
+     "layers": 3,
+     "chosen": [
+      "Agogo_High_v1_rr7_Close.wav",
+      "Agogo_High_v1_rr8_Close.wav",
+      "Agogo_High_v2_rr5_Close.wav",
+      "Agogo_High_v2_rr6_Close.wav",
+      "Agogo_High_v3_rr6_Close.wav",
+      "Agogo_High_v3_rr7_Close.wav"
+     ]
+    },
+    "Agogo low": {
+     "key": 60,
+     "pack": "virtuosity-drums",
+     "matched": 16,
+     "layers": 2,
+     "chosen": [
+      "Agogo_Low_v1_rr5_Close.wav",
+      "Agogo_Low_v1_rr8_Close.wav",
+      "Agogo_Low_v2_rr4_Close.wav",
+      "Agogo_Low_v2_rr5_Close.wav"
+     ]
+    },
+    "Conga open": {
+     "key": 61,
+     "pack": "virtuosity-drums",
+     "matched": 24,
+     "layers": 3,
+     "chosen": [
+      "Conga_22_HitN_1_50_rr5_Close.wav",
+      "Conga_22_HitN_1_50_rr7_Close.wav",
+      "Conga_22_HitN_51_100_rr5_Close.wav",
+      "Conga_22_HitN_51_100_rr7_Close.wav",
+      "Conga_22_HitN_101_127_rr3_Close.wav",
+      "Conga_22_HitN_101_127_rr5_Close.wav"
+     ]
+    },
+    "Conga muted": {
+     "key": 62,
+     "pack": "virtuosity-drums",
+     "matched": 16,
+     "layers": 2,
+     "chosen": [
+      "Conga_17_HitHM1_1_70_rr6_Close.wav",
+      "Conga_17_HitHM1_1_70_rr7_Close.wav",
+      "Conga_17_HitHM1_71_127_rr3_Close.wav",
+      "Conga_17_HitHM1_71_127_rr8_Close.wav"
+     ]
+    },
+    "Bongo high": {
+     "key": 63,
+     "pack": "virtuosity-drums",
+     "matched": 24,
+     "layers": 3,
+     "chosen": [
+      "BongoH_Hit1_v1_rr3_Close.wav",
+      "BongoH_Hit1_v1_rr6_Close.wav",
+      "BongoH_Hit1_v2_rr3_Close.wav",
+      "BongoH_Hit1_v2_rr6_Close.wav",
+      "BongoH_Hit1_v3_rr7_Close.wav",
+      "BongoH_Hit1_v3_rr8_Close.wav"
+     ]
+    },
+    "Bongo low": {
+     "key": 64,
+     "pack": "virtuosity-drums",
+     "matched": 24,
+     "layers": 3,
+     "chosen": [
+      "BongoL_Hit1_v1_rr3_Close.wav",
+      "BongoL_Hit1_v1_rr4_Close.wav",
+      "BongoL_Hit1_v2_rr5_Close.wav",
+      "BongoL_Hit1_v2_rr8_Close.wav",
+      "BongoL_Hit1_v3_rr6_Close.wav",
+      "BongoL_Hit1_v3_rr8_Close.wav"
+     ]
+    },
+    "Tumba": {
+     "key": 65,
+     "pack": "virtuosity-drums",
+     "matched": 32,
+     "layers": 3,
+     "chosen": [
+      "Tumba_24_HitN_1_40_rr2_Close.wav",
+      "Tumba_24_HitN_1_40_rr8_Close.wav",
+      "Tumba_24_HitN_41_70_rr4_Close.wav",
+      "Tumba_24_HitN_41_70_rr1_Close.wav",
+      "Tumba_24_HitN_41_70_rr2_Close.wav",
+      "Tumba_24_HitN_41_70_rr3_Close.wav",
+      "Tumba_24_HitN_101_127_rr3_Close.wav",
+      "Tumba_24_HitN_101_127_rr6_Close.wav",
+      "Tumba_24_HitN_71_100_rr6_Close.wav"
+     ]
+    },
+    "Claves": {
+     "key": 66,
+     "pack": "virtuosity-drums",
+     "matched": 24,
+     "layers": 3,
+     "chosen": [
+      "Claves1_Hit_v1_rr6_Close.wav",
+      "Claves1_Hit_v1_rr8_Close.wav",
+      "Claves1_Hit_v2_rr2_Close.wav",
+      "Claves1_Hit_v2_rr7_Close.wav",
+      "Claves1_Hit_v3_rr6_Close.wav",
+      "Claves1_Hit_v3_rr8_Close.wav"
+     ]
+    },
+    "Triangle muted": {
+     "key": 67,
+     "pack": "virtuosity-drums",
+     "matched": 8,
+     "layers": 1,
+     "chosen": [
+      "Triangle1_HitM_v1_rr5_Close.wav",
+      "Triangle1_HitM_v1_rr7_Close.wav"
+     ]
+    },
+    "Triangle open": {
+     "key": 68,
+     "pack": "virtuosity-drums",
+     "matched": 16,
+     "layers": 2,
+     "chosen": [
+      "Triangle1_Hit_v1_rr5_Close.wav",
+      "Triangle1_Hit_v1_rr6_Close.wav",
+      "Triangle1_Hit_v2_rr4_Close.wav",
+      "Triangle1_Hit_v2_rr6_Close.wav"
+     ]
+    },
+    "Guiro short": {
+     "key": 69,
+     "pack": "virtuosity-drums",
+     "matched": 8,
+     "layers": 1,
+     "chosen": [
+      "Guiro_Fast_rr3_Close.wav",
+      "Guiro_Fast_rr6_Close.wav"
+     ]
+    },
+    "Guiro long": {
+     "key": 70,
+     "pack": "virtuosity-drums",
+     "matched": 8,
+     "layers": 1,
+     "chosen": [
+      "Guiro_Med_rr1_Close.wav",
+      "Guiro_Med_rr6_Close.wav"
+     ]
+    },
+    "Vibraslap": {
+     "key": 71,
+     "pack": "virtuosity-drums",
+     "matched": 16,
+     "layers": 2,
+     "chosen": [
+      "Vibraslap1_1_Hit_1_70_rr4_Close.wav",
+      "Vibraslap1_1_Hit_1_70_rr6_Close.wav",
+      "Vibraslap1_1_Hit_71_127_rr2_Close.wav",
+      "Vibraslap1_1_Hit_71_127_rr6_Close.wav"
+     ]
+    }
+   },
+   "empty_slots": [],
+   "keys": [
+    36,
+    71
+   ],
+   "measured_rms_db_before_trim": -29.9,
+   "auto_gain_db": 2.9
+  },
+  "kit_dry": {
+   "mode": "kit",
+   "packs": [
+    "virtuosity-drums"
+   ],
+   "pack_tiers": {
+    "virtuosity-drums": "clean"
+   },
+   "zones": 125,
+   "slots": {
+    "Kick": {
+     "key": 36,
+     "pack": "virtuosity-drums",
+     "matched": 16,
+     "layers": 3,
+     "chosen": [
+      "mid_kick_snoff_vl1_rr1.flac",
+      "mid_kick_snoff_vl1_rr2.flac",
+      "mid_kick_snoff_vl2_rr2.flac",
+      "mid_kick_snoff_vl3_rr2.flac",
+      "mid_kick_snoff_vl4_rr3.flac",
+      "mid_kick_snoff_vl4_rr4.flac"
+     ]
+    },
+    "Cross stick": {
+     "key": 37,
+     "pack": "virtuosity-drums",
+     "matched": 16,
+     "layers": 2,
+     "chosen": [
+      "mid_snare_crossstick_vl2.flac",
+      "mid_snare_crossstick_vl4.flac",
+      "mid_snare_crossstick_vl11.flac",
+      "mid_snare_crossstick_vl13.flac"
+     ]
+    },
+    "Snare": {
+     "key": 38,
+     "pack": "virtuosity-drums",
+     "matched": 36,
+     "layers": 3,
+     "chosen": [
+      "mid_snare_center_vl2.flac",
+      "mid_snare_center_vl4.flac",
+      "mid_snare_center_vl7.flac",
+      "mid_snare_center_vl17.flac",
+      "mid_snare_center_vl19.flac",
+      "mid_snare_center_vl20.flac",
+      "mid_snare_center_vl30.flac",
+      "mid_snare_center_vl32.flac",
+      "mid_snare_center_vl34.flac"
+     ]
+    },
+    "Rimshot": {
+     "key": 39,
+     "pack": "virtuosity-drums",
+     "matched": 12,
+     "layers": 2,
+     "chosen": [
+      "mid_snare_rimshot_vl4.flac",
+      "mid_snare_rimshot_vl8.flac",
+      "mid_snare_rimshot_vl10.flac",
+      "mid_snare_rimshot_vl12.flac"
+     ]
+    },
+    "Muted snare": {
+     "key": 40,
+     "pack": "virtuosity-drums",
+     "matched": 16,
+     "layers": 2,
+     "chosen": [
+      "mid_snare_muted_vl4.flac",
+      "mid_snare_muted_vl5.flac",
+      "mid_snare_muted_vl13.flac",
+      "mid_snare_muted_vl15.flac"
+     ]
+    },
+    "Low tom": {
+     "key": 41,
+     "pack": "virtuosity-drums",
+     "matched": 16,
+     "layers": 2,
+     "chosen": [
+      "mid_ltom_center_vl4.flac",
+      "mid_ltom_center_vl5.flac",
+      "mid_ltom_center_vl12.flac",
+      "mid_ltom_center_vl13.flac"
+     ]
+    },
+    "Closed hat": {
+     "key": 42,
+     "pack": "virtuosity-drums",
+     "matched": 16,
+     "layers": 2,
+     "chosen": [
+      "mid_hh_closed_vl2_rr1.flac",
+      "mid_hh_closed_vl2_rr3.flac",
+      "mid_hh_closed_vl2_rr4.flac",
+      "mid_hh_closed_vl3_rr2.flac",
+      "mid_hh_closed_vl3_rr3.flac",
+      "mid_hh_closed_vl4_rr3.flac"
+     ]
+    },
+    "Pedal hat": {
+     "key": 44,
+     "pack": "virtuosity-drums",
+     "matched": 12,
+     "layers": 1,
+     "chosen": [
+      "mid_hh_pedal_vl1_rr2.flac",
+      "mid_hh_pedal_vl2_rr1.flac",
+      "mid_hh_pedal_vl2_rr4.flac"
+     ]
+    },
+    "High tom": {
+     "key": 45,
+     "pack": "virtuosity-drums",
+     "matched": 16,
+     "layers": 2,
+     "chosen": [
+      "mid_htom_center_vl2.flac",
+      "mid_htom_center_vl7.flac",
+      "mid_htom_center_vl11.flac",
+      "mid_htom_center_vl13.flac"
+     ]
+    },
+    "Open hat": {
+     "key": 46,
+     "pack": "virtuosity-drums",
+     "matched": 16,
+     "layers": 2,
+     "chosen": [
+      "mid_hh_half_vl1_rr1.flac",
+      "mid_hh_half_vl1_rr4.flac",
+      "mid_hh_half_vl4_rr1.flac",
+      "mid_hh_half_vl4_rr3.flac"
+     ]
+    },
+    "Shaker down": {
+     "key": 54,
+     "pack": "virtuosity-drums",
+     "matched": 7,
+     "layers": 1,
+     "chosen": [
+      "LShaker_Shake1D_rr2_Close.wav",
+      "LShaker_Shake1D_rr4_Close.wav"
+     ]
+    },
+    "Shaker up": {
+     "key": 55,
+     "pack": "virtuosity-drums",
+     "matched": 7,
+     "layers": 1,
+     "chosen": [
+      "LShaker_Shake1U_rr1_Close.wav",
+      "LShaker_Shake1U_rr6_Close.wav"
+     ]
+    },
+    "Tambourine": {
+     "key": 56,
+     "pack": "virtuosity-drums",
+     "matched": 10,
+     "layers": 1,
+     "chosen": [
+      "Tamb1_Shake_rr1_Close.wav",
+      "Tamb1_Shake_rr4_Close.wav",
+      "Tamb1_Shake_rr8_Close.wav"
+     ]
+    },
+    "Cabasa": {
+     "key": 57,
+     "pack": "virtuosity-drums",
+     "matched": 16,
+     "layers": 1,
+     "chosen": [
+      "Cabasa1_Rub_v1_rr5_Close.wav",
+      "Cabasa1_Rub_v1_rr6_Close.wav",
+      "Cabasa1_Rub_v1_rr8_Close.wav"
+     ]
+    },
+    "Cowbell": {
+     "key": 58,
+     "pack": "virtuosity-drums",
+     "matched": 21,
+     "layers": 3,
+     "chosen": [
+      "Cowbell1_Normal_v1_rr2_Close.wav",
+      "Cowbell1_Normal_v1_rr5_Close.wav",
+      "Cowbell1_Normal_v2_rr4_Close.wav",
+      "Cowbell1_Normal_v2_rr6_Close.wav",
+      "Cowbell1_Normal_v3_rr1_Close.wav",
+      "Cowbell1_Normal_v3_rr3_Close.wav"
+     ]
+    },
+    "Agogo high": {
+     "key": 59,
+     "pack": "virtuosity-drums",
+     "matched": 24,
+     "layers": 3,
+     "chosen": [
+      "Agogo_High_v1_rr7_Close.wav",
+      "Agogo_High_v1_rr8_Close.wav",
+      "Agogo_High_v2_rr5_Close.wav",
+      "Agogo_High_v2_rr6_Close.wav",
+      "Agogo_High_v3_rr6_Close.wav",
+      "Agogo_High_v3_rr7_Close.wav"
+     ]
+    },
+    "Agogo low": {
+     "key": 60,
+     "pack": "virtuosity-drums",
+     "matched": 16,
+     "layers": 2,
+     "chosen": [
+      "Agogo_Low_v1_rr5_Close.wav",
+      "Agogo_Low_v1_rr8_Close.wav",
+      "Agogo_Low_v2_rr4_Close.wav",
+      "Agogo_Low_v2_rr5_Close.wav"
+     ]
+    },
+    "Conga open": {
+     "key": 61,
+     "pack": "virtuosity-drums",
+     "matched": 24,
+     "layers": 3,
+     "chosen": [
+      "Conga_22_HitN_1_50_rr5_Close.wav",
+      "Conga_22_HitN_1_50_rr7_Close.wav",
+      "Conga_22_HitN_51_100_rr5_Close.wav",
+      "Conga_22_HitN_51_100_rr7_Close.wav",
+      "Conga_22_HitN_101_127_rr3_Close.wav",
+      "Conga_22_HitN_101_127_rr5_Close.wav"
+     ]
+    },
+    "Conga muted": {
+     "key": 62,
+     "pack": "virtuosity-drums",
+     "matched": 16,
+     "layers": 2,
+     "chosen": [
+      "Conga_17_HitHM1_1_70_rr6_Close.wav",
+      "Conga_17_HitHM1_1_70_rr7_Close.wav",
+      "Conga_17_HitHM1_71_127_rr3_Close.wav",
+      "Conga_17_HitHM1_71_127_rr8_Close.wav"
+     ]
+    },
+    "Bongo high": {
+     "key": 63,
+     "pack": "virtuosity-drums",
+     "matched": 24,
+     "layers": 3,
+     "chosen": [
+      "BongoH_Hit1_v1_rr3_Close.wav",
+      "BongoH_Hit1_v1_rr6_Close.wav",
+      "BongoH_Hit1_v2_rr3_Close.wav",
+      "BongoH_Hit1_v2_rr6_Close.wav",
+      "BongoH_Hit1_v3_rr7_Close.wav",
+      "BongoH_Hit1_v3_rr8_Close.wav"
+     ]
+    },
+    "Bongo low": {
+     "key": 64,
+     "pack": "virtuosity-drums",
+     "matched": 24,
+     "layers": 3,
+     "chosen": [
+      "BongoL_Hit1_v1_rr3_Close.wav",
+      "BongoL_Hit1_v1_rr4_Close.wav",
+      "BongoL_Hit1_v2_rr5_Close.wav",
+      "BongoL_Hit1_v2_rr8_Close.wav",
+      "BongoL_Hit1_v3_rr6_Close.wav",
+      "BongoL_Hit1_v3_rr8_Close.wav"
+     ]
+    },
+    "Tumba": {
+     "key": 65,
+     "pack": "virtuosity-drums",
+     "matched": 32,
+     "layers": 3,
+     "chosen": [
+      "Tumba_24_HitN_1_40_rr2_Close.wav",
+      "Tumba_24_HitN_1_40_rr8_Close.wav",
+      "Tumba_24_HitN_41_70_rr4_Close.wav",
+      "Tumba_24_HitN_41_70_rr1_Close.wav",
+      "Tumba_24_HitN_41_70_rr2_Close.wav",
+      "Tumba_24_HitN_41_70_rr3_Close.wav",
+      "Tumba_24_HitN_101_127_rr3_Close.wav",
+      "Tumba_24_HitN_101_127_rr6_Close.wav",
+      "Tumba_24_HitN_71_100_rr6_Close.wav"
+     ]
+    },
+    "Claves": {
+     "key": 66,
+     "pack": "virtuosity-drums",
+     "matched": 24,
+     "layers": 3,
+     "chosen": [
+      "Claves1_Hit_v1_rr6_Close.wav",
+      "Claves1_Hit_v1_rr8_Close.wav",
+      "Claves1_Hit_v2_rr2_Close.wav",
+      "Claves1_Hit_v2_rr7_Close.wav",
+      "Claves1_Hit_v3_rr6_Close.wav",
+      "Claves1_Hit_v3_rr8_Close.wav"
+     ]
+    },
+    "Triangle muted": {
+     "key": 67,
+     "pack": "virtuosity-drums",
+     "matched": 8,
+     "layers": 1,
+     "chosen": [
+      "Triangle1_HitM_v1_rr5_Close.wav",
+      "Triangle1_HitM_v1_rr7_Close.wav"
+     ]
+    },
+    "Triangle open": {
+     "key": 68,
+     "pack": "virtuosity-drums",
+     "matched": 16,
+     "layers": 2,
+     "chosen": [
+      "Triangle1_Hit_v1_rr5_Close.wav",
+      "Triangle1_Hit_v1_rr6_Close.wav",
+      "Triangle1_Hit_v2_rr4_Close.wav",
+      "Triangle1_Hit_v2_rr6_Close.wav"
+     ]
+    },
+    "Guiro short": {
+     "key": 69,
+     "pack": "virtuosity-drums",
+     "matched": 8,
+     "layers": 1,
+     "chosen": [
+      "Guiro_Fast_rr3_Close.wav",
+      "Guiro_Fast_rr6_Close.wav"
+     ]
+    },
+    "Guiro long": {
+     "key": 70,
+     "pack": "virtuosity-drums",
+     "matched": 8,
+     "layers": 1,
+     "chosen": [
+      "Guiro_Med_rr1_Close.wav",
+      "Guiro_Med_rr6_Close.wav"
+     ]
+    },
+    "Vibraslap": {
+     "key": 71,
+     "pack": "virtuosity-drums",
+     "matched": 16,
+     "layers": 2,
+     "chosen": [
+      "Vibraslap1_1_Hit_1_70_rr4_Close.wav",
+      "Vibraslap1_1_Hit_1_70_rr6_Close.wav",
+      "Vibraslap1_1_Hit_71_127_rr2_Close.wav",
+      "Vibraslap1_1_Hit_71_127_rr6_Close.wav"
+     ]
+    }
+   },
+   "empty_slots": [],
+   "keys": [
+    36,
+    71
+   ],
+   "measured_rms_db_before_trim": -28.43,
+   "auto_gain_db": 1.43
+  }
+ }
+}
