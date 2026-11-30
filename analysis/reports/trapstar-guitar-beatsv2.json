@@ -1,0 +1,513 @@
+{
+ "pack": "trapstar-guitar-beatsv2",
+ "tier": "research-private",
+ "summary": {
+  "files": 82,
+  "errors": 0,
+  "minutes": 31.8,
+  "formats": [
+   "MP3",
+   "WAV"
+  ],
+  "subtypes": [
+   "MPEG_LAYER_III",
+   "PCM_24"
+  ],
+  "sample_rates": [
+   44100
+  ],
+  "channels": [
+   2
+  ],
+  "pitched_ratio": 0.22,
+  "pitch_range": [
+   "B0",
+   "C6"
+  ],
+  "distinct_pitches": 10,
+  "gaps_over_4_semitones": [
+   [
+    "B1",
+    "E4",
+    29
+   ],
+   [
+    "A#4",
+    "C6",
+    14
+   ]
+  ],
+  "files_per_pitch_median": 1.5,
+  "name_velocity_layers": 1,
+  "articulations": {
+   "open": 5,
+   "rim": 1,
+   "bend": 1,
+   "muted": 1,
+   "rimshot": 1
+  },
+  "envelope": {
+   "long-decay": 19,
+   "sustained": 4,
+   "percussive": 39,
+   "decaying": 12
+  },
+  "centroid_hz_median": 1767.0,
+  "level_db_median": -30.75,
+  "lead_silence_s_median": 0.032,
+  "attack_s_median": 1.051,
+  "duration_s_median": 17.561,
+  "flags": {
+   "dual_mono_files": 8,
+   "cut_off_ending": 6,
+   "clipped_files": 4,
+   "silent_files": 8
+  },
+  "sfz_files": 0
+ },
+ "groups": {
+  "Trapstar Guitar Beats V2": {
+   "files": 1,
+   "errors": 0,
+   "minutes": 2.38,
+   "formats": [
+    "MP3"
+   ],
+   "subtypes": [
+    "MPEG_LAYER_III"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "name_velocity_layers": 1,
+   "envelope": {
+    "long-decay": 1
+   },
+   "centroid_hz_median": 1224,
+   "level_db_median": -15.0,
+   "lead_silence_s_median": 0.423,
+   "attack_s_median": 0.547,
+   "duration_s_median": 143.068,
+   "flags": {}
+  },
+  "Trapstar Guitar Beats V2/TGB2_Bm_164BPM": {
+   "files": 1,
+   "errors": 0,
+   "minutes": 0.78,
+   "formats": [
+    "MP3"
+   ],
+   "subtypes": [
+    "MPEG_LAYER_III"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "envelope": {
+    "sustained": 1
+   },
+   "centroid_hz_median": 1246,
+   "level_db_median": -15.0,
+   "lead_silence_s_median": 0.033,
+   "attack_s_median": 0.547,
+   "duration_s_median": 46.907,
+   "flags": {
+    "cut_off_ending": 1
+   }
+  },
+  "Trapstar Guitar Beats V2/TGB2_Bm_164BPM/WAV": {
+   "files": 18,
+   "errors": 0,
+   "minutes": 5.27,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.11,
+   "pitch_range": [
+    "B0",
+    "A1"
+   ],
+   "distinct_pitches": 2,
+   "gaps_over_4_semitones": [
+    [
+     "B0",
+     "A1",
+     10
+    ]
+   ],
+   "files_per_pitch_median": 1.0,
+   "articulations": {
+    "open": 1
+   },
+   "envelope": {
+    "long-decay": 2,
+    "percussive": 9,
+    "decaying": 3
+   },
+   "centroid_hz_median": 2028.5,
+   "level_db_median": -33.0,
+   "lead_silence_s_median": 0.015,
+   "attack_s_median": 0.162,
+   "duration_s_median": 17.561,
+   "flags": {
+    "dual_mono_files": 2,
+    "silent_files": 4
+   }
+  },
+  "Trapstar Guitar Beats V2/TGB2_C#m_123BPM": {
+   "files": 1,
+   "errors": 0,
+   "minutes": 0.78,
+   "formats": [
+    "MP3"
+   ],
+   "subtypes": [
+    "MPEG_LAYER_III"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "envelope": {
+    "percussive": 1
+   },
+   "centroid_hz_median": 1731,
+   "level_db_median": -4.8,
+   "lead_silence_s_median": 0.034,
+   "attack_s_median": 0.016,
+   "duration_s_median": 46.907,
+   "flags": {
+    "cut_off_ending": 1
+   }
+  },
+  "Trapstar Guitar Beats V2/TGB2_C#m_123BPM/WAV": {
+   "files": 15,
+   "errors": 0,
+   "minutes": 4.39,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.33,
+   "pitch_range": [
+    "F#1",
+    "C6"
+   ],
+   "distinct_pitches": 5,
+   "gaps_over_4_semitones": [
+    [
+     "F#1",
+     "B1",
+     5
+    ],
+    [
+     "B1",
+     "E4",
+     29
+    ],
+    [
+     "E4",
+     "A#4",
+     6
+    ],
+    [
+     "A#4",
+     "C6",
+     14
+    ]
+   ],
+   "files_per_pitch_median": 1,
+   "articulations": {
+    "open": 1,
+    "rim": 1
+   },
+   "envelope": {
+    "long-decay": 2,
+    "percussive": 8,
+    "decaying": 4
+   },
+   "centroid_hz_median": 2146.5,
+   "level_db_median": -31.3,
+   "lead_silence_s_median": 0.092,
+   "attack_s_median": 1.821,
+   "duration_s_median": 17.561,
+   "flags": {
+    "dual_mono_files": 2,
+    "silent_files": 1
+   }
+  },
+  "Trapstar Guitar Beats V2/TGB2_D#m_182BPM": {
+   "files": 1,
+   "errors": 0,
+   "minutes": 0.53,
+   "formats": [
+    "MP3"
+   ],
+   "subtypes": [
+    "MPEG_LAYER_III"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "envelope": {
+    "sustained": 1
+   },
+   "centroid_hz_median": 3101,
+   "level_db_median": -6.6,
+   "lead_silence_s_median": 0.03,
+   "attack_s_median": 1.66,
+   "duration_s_median": 31.717,
+   "flags": {
+    "cut_off_ending": 1,
+    "clipped_files": 1
+   }
+  },
+  "Trapstar Guitar Beats V2/TGB2_D#m_182BPM/WAV": {
+   "files": 14,
+   "errors": 0,
+   "minutes": 3.08,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.43,
+   "pitch_range": [
+    "B0",
+    "A#4"
+   ],
+   "distinct_pitches": 4,
+   "gaps_over_4_semitones": [
+    [
+     "B0",
+     "B1",
+     12
+    ],
+    [
+     "B1",
+     "F#4",
+     31
+    ]
+   ],
+   "files_per_pitch_median": 1.5,
+   "articulations": {
+    "open": 1
+   },
+   "envelope": {
+    "long-decay": 5,
+    "percussive": 6,
+    "decaying": 2
+   },
+   "centroid_hz_median": 2029,
+   "level_db_median": -35.0,
+   "lead_silence_s_median": 0.168,
+   "attack_s_median": 2.656,
+   "duration_s_median": 13.187,
+   "flags": {
+    "dual_mono_files": 1,
+    "clipped_files": 1,
+    "silent_files": 1
+   }
+  },
+  "Trapstar Guitar Beats V2/TGB2_Dm_110BPM": {
+   "files": 1,
+   "errors": 0,
+   "minutes": 0.58,
+   "formats": [
+    "MP3"
+   ],
+   "subtypes": [
+    "MPEG_LAYER_III"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "envelope": {
+    "sustained": 1
+   },
+   "centroid_hz_median": 661,
+   "level_db_median": -9.2,
+   "lead_silence_s_median": 0.029,
+   "attack_s_median": 1.641,
+   "duration_s_median": 34.985,
+   "flags": {
+    "cut_off_ending": 1,
+    "clipped_files": 1
+   }
+  },
+  "Trapstar Guitar Beats V2/TGB2_Dm_110BPM/WAV": {
+   "files": 14,
+   "errors": 0,
+   "minutes": 5.09,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.21,
+   "pitch_range": [
+    "D1",
+    "F4"
+   ],
+   "distinct_pitches": 2,
+   "gaps_over_4_semitones": [
+    [
+     "D1",
+     "F4",
+     39
+    ]
+   ],
+   "files_per_pitch_median": 1.5,
+   "articulations": {
+    "open": 1
+   },
+   "envelope": {
+    "long-decay": 5,
+    "percussive": 5,
+    "decaying": 2,
+    "sustained": 1
+   },
+   "centroid_hz_median": 1740,
+   "level_db_median": -30.9,
+   "lead_silence_s_median": 0.017,
+   "attack_s_median": 0.813,
+   "duration_s_median": 21.818,
+   "flags": {
+    "dual_mono_files": 1,
+    "cut_off_ending": 1,
+    "silent_files": 1
+   }
+  },
+  "Trapstar Guitar Beats V2/TGB2_Eb_132BPM": {
+   "files": 1,
+   "errors": 0,
+   "minutes": 0.73,
+   "formats": [
+    "MP3"
+   ],
+   "subtypes": [
+    "MPEG_LAYER_III"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "envelope": {
+    "percussive": 1
+   },
+   "centroid_hz_median": 2348,
+   "level_db_median": -23.2,
+   "lead_silence_s_median": 0.034,
+   "attack_s_median": 2.756,
+   "duration_s_median": 43.718,
+   "flags": {
+    "cut_off_ending": 1
+   }
+  },
+  "Trapstar Guitar Beats V2/TGB2_Eb_132BPM/WAV": {
+   "files": 15,
+   "errors": 0,
+   "minutes": 8.18,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.13,
+   "pitch_range": [
+    "F4",
+    "A#4"
+   ],
+   "distinct_pitches": 2,
+   "gaps_over_4_semitones": [
+    [
+     "F4",
+     "A#4",
+     5
+    ]
+   ],
+   "files_per_pitch_median": 1.0,
+   "articulations": {
+    "bend": 1,
+    "muted": 1,
+    "open": 1,
+    "rimshot": 1
+   },
+   "envelope": {
+    "long-decay": 4,
+    "percussive": 9,
+    "decaying": 1
+   },
+   "centroid_hz_median": 2318.0,
+   "level_db_median": -29.15,
+   "lead_silence_s_median": 0.331,
+   "attack_s_median": 1.486,
+   "duration_s_median": 32.727,
+   "flags": {
+    "dual_mono_files": 2,
+    "clipped_files": 1,
+    "silent_files": 1
+   }
+  }
+ }
+}

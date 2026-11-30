@@ -1,0 +1,497 @@
+{
+ "pack": "benita-burna-boy-guitars1",
+ "tier": "research-private",
+ "summary": {
+  "files": 55,
+  "errors": 0,
+  "minutes": 16.85,
+  "formats": [
+   "WAV"
+  ],
+  "subtypes": [
+   "PCM_24"
+  ],
+  "sample_rates": [
+   44100
+  ],
+  "channels": [
+   2
+  ],
+  "pitched_ratio": 0.22,
+  "pitch_range": [
+   "C#1",
+   "A5"
+  ],
+  "distinct_pitches": 9,
+  "gaps_over_4_semitones": [
+   [
+    "C#1",
+    "F#2",
+    17
+   ],
+   [
+    "G#2",
+    "G3",
+    11
+   ],
+   [
+    "G3",
+    "C#4",
+    6
+   ],
+   [
+    "D#4",
+    "A5",
+    18
+   ]
+  ],
+  "files_per_pitch_median": 1,
+  "articulations": {
+   "muted": 10
+  },
+  "envelope": {
+   "long-decay": 2,
+   "decaying": 13,
+   "sustained": 9,
+   "percussive": 8
+  },
+  "centroid_hz_median": 771.5,
+  "level_db_median": -34.45,
+  "lead_silence_s_median": 0.007,
+  "attack_s_median": 1.121,
+  "duration_s_median": 18.462,
+  "flags": {
+   "cut_off_ending": 29,
+   "silent_files": 23
+  },
+  "sfz_files": 0
+ },
+ "groups": {
+  "BENITA Burna Boy Guitars Vol.1/_demo": {
+   "files": 10,
+   "errors": 0,
+   "minutes": 3.06,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.4,
+   "pitch_range": [
+    "G#2",
+    "D4"
+   ],
+   "distinct_pitches": 3,
+   "gaps_over_4_semitones": [
+    [
+     "G#2",
+     "C#4",
+     17
+    ]
+   ],
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "long-decay": 1,
+    "decaying": 3,
+    "sustained": 3,
+    "percussive": 3
+   },
+   "centroid_hz_median": 808.0,
+   "level_db_median": -20.95,
+   "lead_silence_s_median": 0.004,
+   "attack_s_median": 1.501,
+   "duration_s_median": 18.374,
+   "flags": {
+    "cut_off_ending": 10
+   }
+  },
+  "BENITA Burna Boy Guitars Vol.1/amanda_F_107_@daneemoe": {
+   "files": 5,
+   "errors": 0,
+   "minutes": 1.5,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.4,
+   "pitch_range": [
+    "G2",
+    "G3"
+   ],
+   "distinct_pitches": 2,
+   "gaps_over_4_semitones": [
+    [
+     "G2",
+     "G3",
+     12
+    ]
+   ],
+   "files_per_pitch_median": 1.0,
+   "articulations": {
+    "muted": 1
+   },
+   "envelope": {
+    "percussive": 1,
+    "decaying": 1,
+    "long-decay": 1
+   },
+   "centroid_hz_median": 872,
+   "level_db_median": -40.0,
+   "lead_silence_s_median": 0.032,
+   "attack_s_median": 0.088,
+   "duration_s_median": 17.944,
+   "flags": {
+    "cut_off_ending": 3,
+    "silent_files": 2
+   }
+  },
+  "BENITA Burna Boy Guitars Vol.1/belinda_Bb_100_@daneemoe": {
+   "files": 4,
+   "errors": 0,
+   "minutes": 1.28,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "articulations": {
+    "muted": 1
+   },
+   "envelope": {
+    "decaying": 2
+   },
+   "centroid_hz_median": 538.5,
+   "level_db_median": -37.8,
+   "lead_silence_s_median": 0.006,
+   "attack_s_median": 0.479,
+   "duration_s_median": 19.2,
+   "flags": {
+    "silent_files": 2
+   }
+  },
+  "BENITA Burna Boy Guitars Vol.1/callista_F#_119_@daneemoe": {
+   "files": 4,
+   "errors": 0,
+   "minutes": 1.08,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.25,
+   "pitch_range": [
+    "D#4",
+    "D#4"
+   ],
+   "distinct_pitches": 1,
+   "files_per_pitch_median": 1,
+   "articulations": {
+    "muted": 1
+   },
+   "envelope": {
+    "sustained": 2
+   },
+   "centroid_hz_median": 705.5,
+   "level_db_median": -47.95,
+   "lead_silence_s_median": 0.511,
+   "attack_s_median": 2.893,
+   "duration_s_median": 16.134,
+   "flags": {
+    "cut_off_ending": 2,
+    "silent_files": 2
+   }
+  },
+  "BENITA Burna Boy Guitars Vol.1/chidi_B_89_@daneemoe": {
+   "files": 4,
+   "errors": 0,
+   "minutes": 1.44,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.25,
+   "pitch_range": [
+    "C#4",
+    "C#4"
+   ],
+   "distinct_pitches": 1,
+   "files_per_pitch_median": 1,
+   "articulations": {
+    "muted": 1
+   },
+   "envelope": {
+    "percussive": 1,
+    "decaying": 1
+   },
+   "centroid_hz_median": 556.0,
+   "level_db_median": -37.85,
+   "lead_silence_s_median": 0.486,
+   "attack_s_median": 1.164,
+   "duration_s_median": 21.573,
+   "flags": {
+    "cut_off_ending": 2,
+    "silent_files": 2
+   }
+  },
+  "BENITA Burna Boy Guitars Vol.1/ifunaya_G#_99_@daneemoe": {
+   "files": 5,
+   "errors": 0,
+   "minutes": 1.62,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.2,
+   "pitch_range": [
+    "C#1",
+    "C#1"
+   ],
+   "distinct_pitches": 1,
+   "files_per_pitch_median": 1,
+   "articulations": {
+    "muted": 1
+   },
+   "envelope": {
+    "decaying": 1,
+    "percussive": 1
+   },
+   "centroid_hz_median": 787.5,
+   "level_db_median": -35.3,
+   "lead_silence_s_median": 0.002,
+   "attack_s_median": 1.523,
+   "duration_s_median": 19.394,
+   "flags": {
+    "cut_off_ending": 2,
+    "silent_files": 3
+   }
+  },
+  "BENITA Burna Boy Guitars Vol.1/jenifa_F_105_@daneemoe": {
+   "files": 4,
+   "errors": 0,
+   "minutes": 1.22,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "articulations": {
+    "muted": 1
+   },
+   "envelope": {
+    "percussive": 1
+   },
+   "centroid_hz_median": 1468,
+   "level_db_median": -37.0,
+   "lead_silence_s_median": 0.007,
+   "attack_s_median": 1.463,
+   "duration_s_median": 18.286,
+   "flags": {
+    "cut_off_ending": 1,
+    "silent_files": 3
+   }
+  },
+  "BENITA Burna Boy Guitars Vol.1/nengi_B_104_@daneemoe": {
+   "files": 5,
+   "errors": 0,
+   "minutes": 1.54,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "articulations": {
+    "muted": 2
+   },
+   "envelope": {
+    "decaying": 2
+   },
+   "centroid_hz_median": 872.5,
+   "level_db_median": -38.35,
+   "lead_silence_s_median": 0.271,
+   "attack_s_median": 1.405,
+   "duration_s_median": 18.462,
+   "flags": {
+    "cut_off_ending": 2,
+    "silent_files": 3
+   }
+  },
+  "BENITA Burna Boy Guitars Vol.1/ngozi_F_110_@daneemoe": {
+   "files": 5,
+   "errors": 0,
+   "minutes": 1.45,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.2,
+   "pitch_range": [
+    "D4",
+    "D4"
+   ],
+   "distinct_pitches": 1,
+   "files_per_pitch_median": 1,
+   "articulations": {
+    "muted": 1
+   },
+   "envelope": {
+    "sustained": 2
+   },
+   "centroid_hz_median": 761.5,
+   "level_db_median": -43.2,
+   "lead_silence_s_median": 0.105,
+   "attack_s_median": 2.139,
+   "duration_s_median": 17.455,
+   "flags": {
+    "cut_off_ending": 2,
+    "silent_files": 3
+   }
+  },
+  "BENITA Burna Boy Guitars Vol.1/onyinye_Ab_104_@daneemoe": {
+   "files": 5,
+   "errors": 0,
+   "minutes": 1.54,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "articulations": {
+    "muted": 1
+   },
+   "envelope": {
+    "decaying": 3
+   },
+   "centroid_hz_median": 990,
+   "level_db_median": -40.2,
+   "lead_silence_s_median": 1.429,
+   "attack_s_median": 0.213,
+   "duration_s_median": 18.462,
+   "flags": {
+    "cut_off_ending": 2,
+    "silent_files": 2
+   }
+  },
+  "BENITA Burna Boy Guitars Vol.1/remi_A_113_@daneemoe": {
+   "files": 4,
+   "errors": 0,
+   "minutes": 1.13,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.5,
+   "pitch_range": [
+    "F#2",
+    "A5"
+   ],
+   "distinct_pitches": 2,
+   "gaps_over_4_semitones": [
+    [
+     "F#2",
+     "A5",
+     39
+    ]
+   ],
+   "files_per_pitch_median": 1.0,
+   "envelope": {
+    "sustained": 2,
+    "percussive": 1
+   },
+   "centroid_hz_median": 499,
+   "level_db_median": -39.8,
+   "lead_silence_s_median": 0.05,
+   "attack_s_median": 1.37,
+   "duration_s_median": 16.991,
+   "flags": {
+    "cut_off_ending": 3,
+    "silent_files": 1
+   }
+  }
+ }
+}

@@ -1487,7 +1487,11 @@ class AfrobeatBassTests(unittest.TestCase):
                 self.assertGreater(best, 0.8, (pid, key, best))
 
     def test_every_patch_is_monophonic(self):
-        for pid in self.inst.patches:
+        for pid, patch in self.inst.patches.items():
+            if getattr(patch, "stack", None):          # a stack sums mono layers; each layer is checked as a patch of its own
+                audio, st = self.eng.render([Note(0.0, 1.0, 36, 100)], patch=pid, tail_s=0.1)
+                self.assertGreater(float(np.abs(audio).max()), 0.0, pid)
+                continue
             _, st = self.eng.render([Note(0.0, 1.0, 36, 100), Note(0.4, 0.5, 43, 100)], patch=pid, tail_s=0.1)
             self.assertEqual(st["mono_cuts"], 1, pid)
 
@@ -1509,7 +1513,7 @@ class AfrobeatBassTests(unittest.TestCase):
 
     def test_credits_and_licences(self):
         packs = {c["pack"] for c in self.inst.manifest["credits"]}
-        self.assertEqual(packs, {"pastabass", "black-and-blue-basses", "sneakybass"})
+        self.assertEqual(packs, {"pastabass", "black-and-blue-basses", "sneakybass", "synth-amapiano"})
         self.assertTrue(self.inst.manifest["distributable"])
 
 

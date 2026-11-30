@@ -2,9 +2,9 @@
  "pack": "harvest-guitar-loops",
  "tier": "research-private",
  "summary": {
-  "files": 723,
+  "files": 1606,
   "errors": 0,
-  "minutes": 4.77,
+  "minutes": 10.14,
   "formats": [
    "WAV"
   ],
@@ -12,39 +12,41 @@
    "PCM_24"
   ],
   "sample_rates": [
-   44100
+   44100,
+   48000
   ],
   "channels": [
+   1,
    2
   ],
-  "pitched_ratio": 0.93,
+  "pitched_ratio": 0.94,
   "pitch_range": [
-   "B1",
+   "G#1",
    "C#6"
   ],
-  "distinct_pitches": 46,
-  "files_per_pitch_median": 16.5,
+  "distinct_pitches": 49,
+  "files_per_pitch_median": 31,
   "name_velocity_layers": 3,
   "name_round_robins": 6,
   "envelope": {
-   "sustained": 267,
-   "percussive": 318,
-   "decaying": 138
+   "sustained": 549,
+   "percussive": 817,
+   "decaying": 240
   },
-  "centroid_hz_median": 842,
-  "level_db_median": -22.3,
+  "centroid_hz_median": 757.0,
+  "level_db_median": -22.5,
   "lead_silence_s_median": 0.0,
   "attack_s_median": 0.01,
-  "duration_s_median": 0.198,
+  "duration_s_median": 0.251,
   "name_vs_pitch": {
-   "compared": 672,
-   "agree": 667,
+   "compared": 1513,
+   "agree": 1505,
    "octave_shift_mode": 0,
-   "mismatch": 3
+   "mismatch": 4
   },
   "flags": {
-   "dual_mono_files": 109,
-   "cut_off_ending": 713
+   "dual_mono_files": 189,
+   "cut_off_ending": 1553
   },
   "sfz_files": 0
  },
@@ -100,6 +102,99 @@
    "flags": {
     "dual_mono_files": 1,
     "cut_off_ending": 45
+   }
+  },
+  "afro": {
+   "files": 586,
+   "errors": 0,
+   "minutes": 3.41,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100,
+    48000
+   ],
+   "channels": [
+    1,
+    2
+   ],
+   "pitched_ratio": 0.95,
+   "pitch_range": [
+    "G#1",
+    "G5"
+   ],
+   "distinct_pitches": 45,
+   "files_per_pitch_median": 16,
+   "name_velocity_layers": 3,
+   "name_round_robins": 6,
+   "envelope": {
+    "sustained": 226,
+    "percussive": 293,
+    "decaying": 67
+   },
+   "centroid_hz_median": 695.5,
+   "level_db_median": -22.5,
+   "lead_silence_s_median": 0.0,
+   "attack_s_median": 0.019,
+   "duration_s_median": 0.262,
+   "name_vs_pitch": {
+    "compared": 554,
+    "agree": 551,
+    "octave_shift_mode": 0,
+    "mismatch": 1
+   },
+   "flags": {
+    "dual_mono_files": 11,
+    "cut_off_ending": 560
+   }
+  },
+  "burna": {
+   "files": 115,
+   "errors": 0,
+   "minutes": 0.84,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.97,
+   "pitch_range": [
+    "E2",
+    "C#5"
+   ],
+   "distinct_pitches": 28,
+   "files_per_pitch_median": 2.5,
+   "name_velocity_layers": 3,
+   "name_round_robins": 6,
+   "envelope": {
+    "decaying": 28,
+    "percussive": 50,
+    "sustained": 37
+   },
+   "centroid_hz_median": 669,
+   "level_db_median": -22.8,
+   "lead_silence_s_median": 0.0,
+   "attack_s_median": 0.019,
+   "duration_s_median": 0.283,
+   "name_vs_pitch": {
+    "compared": 111,
+    "agree": 111,
+    "octave_shift_mode": 0,
+    "mismatch": 0
+   },
+   "flags": {
+    "cut_off_ending": 112
    }
   },
   "elec": {
@@ -191,6 +286,53 @@
    "flags": {
     "dual_mono_files": 108,
     "cut_off_ending": 414
+   }
+  },
+  "mutes": {
+   "files": 182,
+   "errors": 0,
+   "minutes": 1.11,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100,
+    48000
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.97,
+   "pitch_range": [
+    "A#2",
+    "F5"
+   ],
+   "distinct_pitches": 22,
+   "files_per_pitch_median": 6.0,
+   "name_velocity_layers": 3,
+   "name_round_robins": 6,
+   "envelope": {
+    "percussive": 156,
+    "sustained": 19,
+    "decaying": 7
+   },
+   "centroid_hz_median": 632.5,
+   "level_db_median": -22.5,
+   "lead_silence_s_median": 0.001,
+   "attack_s_median": 0.009,
+   "duration_s_median": 0.287,
+   "name_vs_pitch": {
+    "compared": 176,
+    "agree": 176,
+    "octave_shift_mode": 0,
+    "mismatch": 0
+   },
+   "flags": {
+    "dual_mono_files": 69,
+    "cut_off_ending": 168
    }
   }
  }

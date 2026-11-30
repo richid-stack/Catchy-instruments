@@ -1,0 +1,339 @@
+{
+ "pack": "smoking-out-the-window",
+ "tier": "research-private",
+ "summary": {
+  "files": 64,
+  "errors": 0,
+  "minutes": 21.57,
+  "formats": [
+   "MP3",
+   "WAV"
+  ],
+  "subtypes": [
+   "MPEG_LAYER_III",
+   "PCM_24"
+  ],
+  "sample_rates": [
+   44100
+  ],
+  "channels": [
+   2
+  ],
+  "pitched_ratio": 0.11,
+  "pitch_range": [
+   "G#1",
+   "A6"
+  ],
+  "distinct_pitches": 5,
+  "gaps_over_4_semitones": [
+   [
+    "A1",
+    "D4",
+    29
+   ],
+   [
+    "D4",
+    "G4",
+    5
+   ],
+   [
+    "G4",
+    "A6",
+    26
+   ]
+  ],
+  "files_per_pitch_median": 1,
+  "articulations": {
+   "open": 3
+  },
+  "envelope": {
+   "percussive": 36,
+   "decaying": 13,
+   "sustained": 9
+  },
+  "centroid_hz_median": 2835.0,
+  "level_db_median": -32.6,
+  "lead_silence_s_median": 0.009,
+  "attack_s_median": 1.311,
+  "duration_s_median": 14.118,
+  "flags": {
+   "dual_mono_files": 13,
+   "cut_off_ending": 25,
+   "silent_files": 6
+  },
+  "sfz_files": 0
+ },
+ "groups": {
+  "Smoking Out The Window": {
+   "files": 1,
+   "errors": 0,
+   "minutes": 3.35,
+   "formats": [
+    "MP3"
+   ],
+   "subtypes": [
+    "MPEG_LAYER_III"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "envelope": {
+    "percussive": 1
+   },
+   "centroid_hz_median": 2243,
+   "level_db_median": -26.4,
+   "lead_silence_s_median": 0.042,
+   "attack_s_median": 2.958,
+   "duration_s_median": 201.052,
+   "flags": {}
+  },
+  "Smoking Out The Window/Demos": {
+   "files": 5,
+   "errors": 0,
+   "minutes": 3.35,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.2,
+   "pitch_range": [
+    "A1",
+    "A1"
+   ],
+   "distinct_pitches": 1,
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "percussive": 2,
+    "decaying": 1,
+    "sustained": 2
+   },
+   "centroid_hz_median": 1633,
+   "level_db_median": -25.7,
+   "lead_silence_s_median": 0.01,
+   "attack_s_median": 1.501,
+   "duration_s_median": 42.353,
+   "flags": {
+    "cut_off_ending": 5
+   }
+  },
+  "Smoking Out The Window/SampleHub_01_140BPM_Bm": {
+   "files": 13,
+   "errors": 0,
+   "minutes": 2.97,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.15,
+   "pitch_range": [
+    "A1",
+    "D4"
+   ],
+   "distinct_pitches": 2,
+   "gaps_over_4_semitones": [
+    [
+     "A1",
+     "D4",
+     29
+    ]
+   ],
+   "files_per_pitch_median": 1.0,
+   "articulations": {
+    "open": 1
+   },
+   "envelope": {
+    "decaying": 4,
+    "percussive": 8
+   },
+   "centroid_hz_median": 2295.5,
+   "level_db_median": -32.45,
+   "lead_silence_s_median": 0.011,
+   "attack_s_median": 0.767,
+   "duration_s_median": 13.714,
+   "flags": {
+    "dual_mono_files": 3,
+    "cut_off_ending": 5,
+    "silent_files": 1
+   }
+  },
+  "Smoking Out The Window/SampleHub_02_112BPM_Bm": {
+   "files": 12,
+   "errors": 0,
+   "minutes": 3.43,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "articulations": {
+    "open": 2
+   },
+   "envelope": {
+    "decaying": 2,
+    "percussive": 7,
+    "sustained": 1
+   },
+   "centroid_hz_median": 3943.0,
+   "level_db_median": -32.95,
+   "lead_silence_s_median": 0.009,
+   "attack_s_median": 1.481,
+   "duration_s_median": 17.143,
+   "flags": {
+    "cut_off_ending": 3,
+    "silent_files": 2
+   }
+  },
+  "Smoking Out The Window/SampleHub_03_102BPM_Am": {
+   "files": 10,
+   "errors": 0,
+   "minutes": 3.14,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.2,
+   "pitch_range": [
+    "A1",
+    "G4"
+   ],
+   "distinct_pitches": 2,
+   "gaps_over_4_semitones": [
+    [
+     "A1",
+     "G4",
+     34
+    ]
+   ],
+   "files_per_pitch_median": 1.0,
+   "envelope": {
+    "percussive": 6,
+    "decaying": 2,
+    "sustained": 1
+   },
+   "centroid_hz_median": 2845,
+   "level_db_median": -31.1,
+   "lead_silence_s_median": 0.009,
+   "attack_s_median": 1.191,
+   "duration_s_median": 18.824,
+   "flags": {
+    "dual_mono_files": 2,
+    "cut_off_ending": 3,
+    "silent_files": 1
+   }
+  },
+  "Smoking Out The Window/SampleHub_04_136BPM_C#m": {
+   "files": 12,
+   "errors": 0,
+   "minutes": 2.82,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.08,
+   "pitch_range": [
+    "A6",
+    "A6"
+   ],
+   "distinct_pitches": 1,
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "decaying": 3,
+    "sustained": 2,
+    "percussive": 6
+   },
+   "centroid_hz_median": 2885,
+   "level_db_median": -33.4,
+   "lead_silence_s_median": 0.016,
+   "attack_s_median": 0.766,
+   "duration_s_median": 14.118,
+   "flags": {
+    "dual_mono_files": 4,
+    "cut_off_ending": 5,
+    "silent_files": 1
+   }
+  },
+  "Smoking Out The Window/SampleHub_05_140BPM_Fm": {
+   "files": 11,
+   "errors": 0,
+   "minutes": 2.51,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.09,
+   "pitch_range": [
+    "G#1",
+    "G#1"
+   ],
+   "distinct_pitches": 1,
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "sustained": 3,
+    "percussive": 6,
+    "decaying": 1
+   },
+   "centroid_hz_median": 4852.5,
+   "level_db_median": -32.9,
+   "lead_silence_s_median": 0.004,
+   "attack_s_median": 1.107,
+   "duration_s_median": 13.714,
+   "flags": {
+    "dual_mono_files": 4,
+    "cut_off_ending": 4,
+    "silent_files": 1
+   }
+  }
+ }
+}

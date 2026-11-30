@@ -1,7 +1,7 @@
 {
  "name": "Afrobeat All-in-One",
  "genre": "afrobeat",
- "description": "The whole Afrobeat set in one instrument: modern drums and percussion, live drums, bass, guitar from loops, sampled guitar, keys and horns. Every patch is here, named by instrument (Drums: Afrobeats Kit, Bass: Soft Finger...), and the parts play a full band from one MIDI file: channel 10 drums, 1 bass, 2 guitar, 3 keys, 4 the hook line.",
+ "description": "The whole Afrobeat set in one instrument: modern drums and percussion, live drums, bass (with a sub layer), guitar from real Afrobeats stems (muted riff, licks, melody), sampled guitar, keys and horns. Every patch is here, named by instrument (Drums: Afrobeats Kit, Bass: Soft Finger...), and the parts play a full band from one MIDI file: channel 10 drums, 1 bass, 2 guitar, 3 keys, 4 the hook line, 5 licks, 6 melody.",
  "instruments": [
   {
    "dir": "drums",
@@ -28,9 +28,9 @@
     {
      "name": "Bass",
      "channel": 0,
-     "part": "finger",
+     "part": "finger_sub",
      "demo": "demo/bass.mid",
-     "target_lufs": -23.0
+     "target_lufs": -22.0
     }
    ]
   },
@@ -41,9 +41,23 @@
     {
      "name": "Guitar",
      "channel": 1,
-     "part": "elec",
+     "part": "afro_mutes",
      "demo": "demo/guitar.mid",
-     "target_lufs": -25.0
+     "target_lufs": -26.0
+    },
+    {
+     "name": "Lick",
+     "channel": 4,
+     "part": "afro_licks",
+     "demo": "demo/lick.mid",
+     "target_lufs": -27.0
+    },
+    {
+     "name": "Melody",
+     "channel": 5,
+     "part": "burna_melody",
+     "demo": "demo/melody.mid",
+     "target_lufs": -27.0
     }
    ]
   },
@@ -68,7 +82,7 @@
      "channel": 3,
      "part": "pianet",
      "demo": "demo/hook.mid",
-     "target_lufs": -29.0
+     "target_lufs": -30.0
     }
    ]
   },

@@ -1,0 +1,473 @@
+{
+ "pack": "salewa",
+ "tier": "research-private",
+ "summary": {
+  "files": 58,
+  "errors": 0,
+  "minutes": 10.94,
+  "formats": [
+   "WAV"
+  ],
+  "subtypes": [
+   "FLOAT"
+  ],
+  "sample_rates": [
+   44100
+  ],
+  "channels": [
+   1,
+   2
+  ],
+  "pitched_ratio": 0.26,
+  "pitch_range": [
+   "B1",
+   "E4"
+  ],
+  "distinct_pitches": 10,
+  "gaps_over_4_semitones": [
+   [
+    "G#2",
+    "D#3",
+    7
+   ],
+   [
+    "G3",
+    "C4",
+    5
+   ]
+  ],
+  "files_per_pitch_median": 1.0,
+  "articulations": {
+   "muted": 5,
+   "slap": 3,
+   "vibrato": 1
+  },
+  "envelope": {
+   "decaying": 19,
+   "percussive": 9,
+   "long-decay": 11
+  },
+  "centroid_hz_median": 733,
+  "level_db_median": -32.7,
+  "lead_silence_s_median": 0.012,
+  "attack_s_median": 0.708,
+  "duration_s_median": 10.897,
+  "flags": {
+   "silent_files": 19
+  },
+  "sfz_files": 0
+ },
+ "groups": {
+  "SALEWA/Afro chills_ F#_ 101": {
+   "files": 6,
+   "errors": 0,
+   "minutes": 1.09,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    1,
+    2
+   ],
+   "pitched_ratio": 0.17,
+   "pitch_range": [
+    "C#2",
+    "C#2"
+   ],
+   "distinct_pitches": 1,
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "decaying": 2,
+    "percussive": 1,
+    "long-decay": 1
+   },
+   "centroid_hz_median": 768.5,
+   "level_db_median": -34.35,
+   "lead_silence_s_median": 0.006,
+   "attack_s_median": 1.784,
+   "duration_s_median": 10.897,
+   "flags": {
+    "silent_files": 2
+   }
+  },
+  "SALEWA/East bounce_ Abm_ 101": {
+   "files": 6,
+   "errors": 0,
+   "minutes": 1.5,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    1,
+    2
+   ],
+   "pitched_ratio": 0.17,
+   "pitch_range": [
+    "E4",
+    "E4"
+   ],
+   "distinct_pitches": 1,
+   "files_per_pitch_median": 1,
+   "articulations": {
+    "muted": 1
+   },
+   "envelope": {
+    "percussive": 1,
+    "long-decay": 2
+   },
+   "centroid_hz_median": 697,
+   "level_db_median": -26.0,
+   "lead_silence_s_median": 0.0,
+   "attack_s_median": 3.26,
+   "duration_s_median": 14.95,
+   "flags": {
+    "silent_files": 3
+   }
+  },
+  "SALEWA/Faaji_ F_ 101": {
+   "files": 5,
+   "errors": 0,
+   "minutes": 0.91,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    1,
+    2
+   ],
+   "pitched_ratio": 0.4,
+   "pitch_range": [
+    "G3",
+    "G3"
+   ],
+   "distinct_pitches": 1,
+   "files_per_pitch_median": 2,
+   "articulations": {
+    "muted": 1,
+    "vibrato": 1
+   },
+   "envelope": {
+    "decaying": 2,
+    "long-decay": 1
+   },
+   "centroid_hz_median": 516,
+   "level_db_median": -26.0,
+   "lead_silence_s_median": 0.004,
+   "attack_s_median": 2.406,
+   "duration_s_median": 10.897,
+   "flags": {
+    "silent_files": 2
+   }
+  },
+  "SALEWA/Filaa_ Fm_ 101": {
+   "files": 6,
+   "errors": 0,
+   "minutes": 1.09,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    1,
+    2
+   ],
+   "pitched_ratio": 0.33,
+   "pitch_range": [
+    "F3",
+    "C4"
+   ],
+   "distinct_pitches": 2,
+   "gaps_over_4_semitones": [
+    [
+     "F3",
+     "C4",
+     7
+    ]
+   ],
+   "files_per_pitch_median": 1.0,
+   "articulations": {
+    "muted": 1
+   },
+   "envelope": {
+    "long-decay": 2,
+    "percussive": 2,
+    "decaying": 1
+   },
+   "centroid_hz_median": 694,
+   "level_db_median": -35.7,
+   "lead_silence_s_median": 3.004,
+   "attack_s_median": 0.516,
+   "duration_s_median": 10.897,
+   "flags": {
+    "silent_files": 1
+   }
+  },
+  "SALEWA/No wahala_ C#_ 101": {
+   "files": 5,
+   "errors": 0,
+   "minutes": 0.91,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    1,
+    2
+   ],
+   "pitched_ratio": 0.4,
+   "pitch_range": [
+    "B1",
+    "E2"
+   ],
+   "distinct_pitches": 2,
+   "gaps_over_4_semitones": [
+    [
+     "B1",
+     "E2",
+     5
+    ]
+   ],
+   "files_per_pitch_median": 1.0,
+   "articulations": {
+    "muted": 1
+   },
+   "envelope": {
+    "long-decay": 3,
+    "percussive": 1
+   },
+   "centroid_hz_median": 1798.5,
+   "level_db_median": -34.6,
+   "lead_silence_s_median": 1.786,
+   "attack_s_median": 1.591,
+   "duration_s_median": 10.916,
+   "flags": {
+    "silent_files": 1
+   }
+  },
+  "SALEWA/Oh my love_ D#_ 101": {
+   "files": 6,
+   "errors": 0,
+   "minutes": 1.09,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    1,
+    2
+   ],
+   "pitched_ratio": 0.33,
+   "pitch_range": [
+    "D#2",
+    "C4"
+   ],
+   "distinct_pitches": 2,
+   "gaps_over_4_semitones": [
+    [
+     "D#2",
+     "C4",
+     21
+    ]
+   ],
+   "files_per_pitch_median": 1.0,
+   "envelope": {
+    "decaying": 1,
+    "percussive": 1,
+    "long-decay": 1
+   },
+   "centroid_hz_median": 738,
+   "level_db_median": -28.1,
+   "lead_silence_s_median": 0.0,
+   "attack_s_median": 1.84,
+   "duration_s_median": 10.897,
+   "flags": {
+    "silent_files": 3
+   }
+  },
+  "SALEWA/Palmwine fest_ Bb_ 101": {
+   "files": 7,
+   "errors": 0,
+   "minutes": 1.27,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    1,
+    2
+   ],
+   "pitched_ratio": 0.29,
+   "pitch_range": [
+    "C4",
+    "C4"
+   ],
+   "distinct_pitches": 1,
+   "files_per_pitch_median": 2,
+   "articulations": {
+    "muted": 1,
+    "slap": 1
+   },
+   "envelope": {
+    "decaying": 3,
+    "long-decay": 1,
+    "percussive": 1
+   },
+   "centroid_hz_median": 682,
+   "level_db_median": -33.6,
+   "lead_silence_s_median": 0.853,
+   "attack_s_median": 1.237,
+   "duration_s_median": 10.897,
+   "flags": {
+    "silent_files": 2
+   }
+  },
+  "SALEWA/Sempe_ Eb_ 101": {
+   "files": 6,
+   "errors": 0,
+   "minutes": 1.09,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    1,
+    2
+   ],
+   "pitched_ratio": 0.17,
+   "pitch_range": [
+    "G#2",
+    "G#2"
+   ],
+   "distinct_pitches": 1,
+   "files_per_pitch_median": 1,
+   "articulations": {
+    "slap": 1
+   },
+   "envelope": {
+    "decaying": 3,
+    "percussive": 1
+   },
+   "centroid_hz_median": 834.5,
+   "level_db_median": -25.25,
+   "lead_silence_s_median": 0.009,
+   "attack_s_median": 0.409,
+   "duration_s_median": 10.897,
+   "flags": {
+    "silent_files": 2
+   }
+  },
+  "SALEWA/Simi_ Dbm_ 101": {
+   "files": 5,
+   "errors": 0,
+   "minutes": 0.91,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    1,
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "envelope": {
+    "decaying": 3
+   },
+   "centroid_hz_median": 667,
+   "level_db_median": -24.0,
+   "lead_silence_s_median": 0.009,
+   "attack_s_median": 0.551,
+   "duration_s_median": 10.897,
+   "flags": {
+    "silent_files": 2
+   }
+  },
+  "SALEWA/Sweet feelings_ Ebm_ 101": {
+   "files": 6,
+   "errors": 0,
+   "minutes": 1.09,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    1,
+    2
+   ],
+   "pitched_ratio": 0.33,
+   "pitch_range": [
+    "D#3",
+    "D#3"
+   ],
+   "distinct_pitches": 1,
+   "files_per_pitch_median": 2,
+   "articulations": {
+    "slap": 1
+   },
+   "envelope": {
+    "decaying": 4,
+    "percussive": 1
+   },
+   "centroid_hz_median": 919,
+   "level_db_median": -36.6,
+   "lead_silence_s_median": 2.096,
+   "attack_s_median": 0.254,
+   "duration_s_median": 10.897,
+   "flags": {
+    "silent_files": 1
+   }
+  }
+ }
+}

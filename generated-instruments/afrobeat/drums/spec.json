@@ -74,7 +74,7 @@
        "name": "Closed hat",
        "pack": "bamba",
        "rr": 5,
-       "peak_db": -9.0,
+       "peak_db": -6.0,
        "include": "(?i)/One-Shots/",
        "name_include": "(?i)Hi_Hat_Closed",
        "dur": [
@@ -115,7 +115,7 @@
        "name_include": "(?i)Shake\\d*D",
        "rr": 2,
        "layers": 1,
-       "peak_db": -8.0,
+       "peak_db": -16.0,
        "tier": "clean"
       },
       {
@@ -126,7 +126,7 @@
        "name_include": "(?i)Shake\\d*U",
        "rr": 2,
        "layers": 1,
-       "peak_db": -9.0,
+       "peak_db": -17.0,
        "tier": "clean"
       },
       {
@@ -137,7 +137,7 @@
        "name_include": "(?i)Cabasa",
        "rr": 3,
        "layers": 1,
-       "peak_db": -9.0,
+       "peak_db": -12.0,
        "tier": "clean"
       },
       {
@@ -395,7 +395,7 @@
        "name": "Closed hat",
        "pack": "bamba",
        "rr": 5,
-       "peak_db": -9.0,
+       "peak_db": -6.0,
        "include": "(?i)/One-Shots/",
        "name_include": "(?i)Hi_Hat_Closed",
        "dur": [
@@ -436,7 +436,7 @@
        "name_include": "(?i)Shake\\d*D",
        "rr": 2,
        "layers": 1,
-       "peak_db": -8.0,
+       "peak_db": -16.0,
        "tier": "clean"
       },
       {
@@ -447,7 +447,7 @@
        "name_include": "(?i)Shake\\d*U",
        "rr": 2,
        "layers": 1,
-       "peak_db": -9.0,
+       "peak_db": -17.0,
        "tier": "clean"
       },
       {
@@ -458,7 +458,7 @@
        "name_include": "(?i)Cabasa",
        "rr": 3,
        "layers": 1,
-       "peak_db": -9.0,
+       "peak_db": -12.0,
        "tier": "clean"
       },
       {

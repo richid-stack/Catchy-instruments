@@ -1,0 +1,176 @@
+{
+ "pack": "dreamstate8",
+ "tier": "research-private",
+ "summary": {
+  "files": 63,
+  "errors": 0,
+  "minutes": 0.51,
+  "formats": [
+   "WAV"
+  ],
+  "subtypes": [
+   "PCM_24"
+  ],
+  "sample_rates": [
+   48000
+  ],
+  "channels": [
+   2
+  ],
+  "pitched_ratio": 0.02,
+  "pitch_range": [
+   "D#5",
+   "D#5"
+  ],
+  "distinct_pitches": 1,
+  "files_per_pitch_median": 1,
+  "envelope": {
+   "percussive": 54,
+   "sustained": 2,
+   "decaying": 7
+  },
+  "centroid_hz_median": 5726,
+  "level_db_median": -21.6,
+  "lead_silence_s_median": 0.0,
+  "attack_s_median": 0.0,
+  "duration_s_median": 0.29,
+  "flags": {
+   "dual_mono_files": 58,
+   "cut_off_ending": 47
+  },
+  "sfz_files": 0
+ },
+ "groups": {
+  "Haven Audio Dreamstate-8/Dreamstate Drums/HATS": {
+   "files": 11,
+   "errors": 0,
+   "minutes": 0.03,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    48000
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "envelope": {
+    "percussive": 9,
+    "sustained": 1,
+    "decaying": 1
+   },
+   "centroid_hz_median": 10213,
+   "level_db_median": -28.3,
+   "lead_silence_s_median": 0.0,
+   "attack_s_median": 0.0,
+   "duration_s_median": 0.121,
+   "flags": {
+    "dual_mono_files": 11,
+    "cut_off_ending": 11
+   }
+  },
+  "Haven Audio Dreamstate-8/Dreamstate Drums/KICKS": {
+   "files": 12,
+   "errors": 0,
+   "minutes": 0.04,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    48000
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "envelope": {
+    "percussive": 12
+   },
+   "centroid_hz_median": 732.5,
+   "level_db_median": -16.95,
+   "lead_silence_s_median": 0.0,
+   "attack_s_median": 0.01,
+   "duration_s_median": 0.187,
+   "flags": {
+    "dual_mono_files": 11,
+    "cut_off_ending": 12
+   }
+  },
+  "Haven Audio Dreamstate-8/Dreamstate Drums/PERCUSSION": {
+   "files": 20,
+   "errors": 0,
+   "minutes": 0.27,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    48000
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.05,
+   "pitch_range": [
+    "D#5",
+    "D#5"
+   ],
+   "distinct_pitches": 1,
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "percussive": 16,
+    "sustained": 1,
+    "decaying": 3
+   },
+   "centroid_hz_median": 4664.5,
+   "level_db_median": -24.65,
+   "lead_silence_s_median": 0.0,
+   "attack_s_median": 0.004,
+   "duration_s_median": 0.428,
+   "flags": {
+    "dual_mono_files": 18,
+    "cut_off_ending": 14
+   }
+  },
+  "Haven Audio Dreamstate-8/Dreamstate Drums/SNARES": {
+   "files": 20,
+   "errors": 0,
+   "minutes": 0.16,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    48000
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "envelope": {
+    "percussive": 17,
+    "decaying": 3
+   },
+   "centroid_hz_median": 6201.0,
+   "level_db_median": -20.65,
+   "lead_silence_s_median": 0.0,
+   "attack_s_median": 0.0,
+   "duration_s_median": 0.409,
+   "flags": {
+    "dual_mono_files": 18,
+    "cut_off_ending": 10
+   }
+  }
+ }
+}

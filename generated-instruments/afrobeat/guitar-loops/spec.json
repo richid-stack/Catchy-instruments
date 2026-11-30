@@ -3,7 +3,7 @@
  "genre": "afrobeat",
  "type": "guitar",
  "description": "Guitars made from real played guitar loops: every note was cut out of a dry loop stem, kept only if it is one clear pitch, tuned to equal temperament and mapped across the keyboard with round robins and velocity layers. The patches add a warm, soft, wide and dreamy effects chain (EQ, tape saturation, chorus, ping-pong delay, reverb) on top.",
- "default_patch": "elec",
+ "default_patch": "afro_licks",
  "match_loudness": true,
  "target_rms_db": -22.0,
  "patches": [
@@ -346,6 +346,331 @@
     "highpass_hz": 70,
     "dynamic_range_db": 24
    }
+  },
+  {
+   "id": "afro_licks",
+   "name": "Afrobeats Licks & Leads",
+   "note": "Real Afrobeats guitar licks and lead lines from six packs, cut into single notes: bright, singing, plucked, with a light chorus, a short room and a dotted echo.",
+   "source": {
+    "pack": "harvest-guitar-loops",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "include": "^afro/",
+     "fill_velocity": true,
+     "level_scope": "key",
+     "key_span": 4
+    }
+   },
+   "balance": {
+    "keys": [
+     40,
+     76
+    ],
+    "max_db": 12,
+    "strength": 0.95,
+    "window_s": 0.15,
+    "passes": 3
+   },
+   "voice": {
+    "attack_s": 0.004,
+    "release_s": 0.35,
+    "highpass_hz": 80,
+    "dynamic_range_db": 26
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 90
+      },
+      {
+       "type": "low_shelf",
+       "freq": 200,
+       "gain_db": 1.5,
+       "slope": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 380,
+       "gain_db": -1.5,
+       "q": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 3200,
+       "gain_db": 1.5,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 6500,
+       "gain_db": -2.5,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 9500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 3,
+     "ref_db": -14,
+     "bias": 0.1,
+     "mix": 0.4
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -26,
+     "ratio": 2.2,
+     "attack_ms": 14,
+     "release_ms": 130,
+     "knee_db": 6
+    },
+    {
+     "type": "chorus",
+     "rate_hz": 0.4,
+     "depth_ms": 2.5,
+     "delay_ms": 14,
+     "mix": 0.3,
+     "voices": 2
+    },
+    {
+     "type": "delay",
+     "time_ms": 417,
+     "feedback": 0.3,
+     "mix": 0.14,
+     "lowpass_hz": 3200,
+     "highpass_hz": 300
+    },
+    {
+     "type": "reverb",
+     "decay_s": 1.4,
+     "predelay_ms": 18,
+     "damping": 0.55,
+     "mix": 0.2,
+     "low_cut_hz": 250,
+     "high_cut_hz": 9000,
+     "width": 0.9
+    }
+   ]
+  },
+  {
+   "id": "burna_melody",
+   "name": "Burna Boy Melody",
+   "note": "Clean, singing melody guitar from the Burna Boy style stems: warm mids, a gentle chorus and echo for the long, soulful lines.",
+   "source": {
+    "pack": "harvest-guitar-loops",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "include": "^burna/",
+     "fill_velocity": true,
+     "level_scope": "key",
+     "key_span": 5
+    }
+   },
+   "balance": {
+    "keys": [
+     40,
+     76
+    ],
+    "max_db": 12,
+    "strength": 0.95,
+    "window_s": 0.15,
+    "passes": 3
+   },
+   "voice": {
+    "attack_s": 0.004,
+    "release_s": 0.4,
+    "highpass_hz": 80,
+    "dynamic_range_db": 26
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 90
+      },
+      {
+       "type": "low_shelf",
+       "freq": 200,
+       "gain_db": 1.5,
+       "slope": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 380,
+       "gain_db": -1.5,
+       "q": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 3200,
+       "gain_db": 1.5,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 6500,
+       "gain_db": -2.5,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 9500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 3,
+     "ref_db": -14,
+     "bias": 0.1,
+     "mix": 0.4
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -26,
+     "ratio": 2.2,
+     "attack_ms": 14,
+     "release_ms": 130,
+     "knee_db": 6
+    },
+    {
+     "type": "chorus",
+     "rate_hz": 0.4,
+     "depth_ms": 2.5,
+     "delay_ms": 14,
+     "mix": 0.3,
+     "voices": 2
+    },
+    {
+     "type": "delay",
+     "time_ms": 417,
+     "feedback": 0.3,
+     "mix": 0.14,
+     "lowpass_hz": 3200,
+     "highpass_hz": 300
+    },
+    {
+     "type": "reverb",
+     "decay_s": 1.4,
+     "predelay_ms": 18,
+     "damping": 0.55,
+     "mix": 0.2,
+     "low_cut_hz": 250,
+     "high_cut_hz": 9000,
+     "width": 0.9
+    }
+   ]
+  },
+  {
+   "id": "afro_mutes",
+   "name": "Afrobeats Muted Plucks",
+   "note": "Tight palm-muted and muffled plucks: the staccato, percussive guitar that drives Afrobeats grooves. Short, dry, close and clear.",
+   "source": {
+    "pack": "harvest-guitar-loops",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "include": "^mutes/",
+     "fill_velocity": true,
+     "level_scope": "key",
+     "key_span": 4
+    }
+   },
+   "balance": {
+    "keys": [
+     40,
+     76
+    ],
+    "max_db": 12,
+    "strength": 0.95,
+    "window_s": 0.15,
+    "passes": 3
+   },
+   "voice": {
+    "attack_s": 0.002,
+    "release_s": 0.12,
+    "highpass_hz": 100,
+    "dynamic_range_db": 22
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 100
+      },
+      {
+       "type": "peak",
+       "freq": 300,
+       "gain_db": -1.5,
+       "q": 1.0
+      },
+      {
+       "type": "peak",
+       "freq": 2400,
+       "gain_db": 2.0,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 6000,
+       "gain_db": -2.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 9000,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 2,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.3
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -24,
+     "ratio": 2.8,
+     "attack_ms": 8,
+     "release_ms": 90,
+     "knee_db": 6
+    },
+    {
+     "type": "delay",
+     "time_ms": 417,
+     "feedback": 0.22,
+     "mix": 0.08,
+     "lowpass_hz": 3000,
+     "highpass_hz": 350
+    },
+    {
+     "type": "reverb",
+     "decay_s": 0.9,
+     "predelay_ms": 10,
+     "damping": 0.6,
+     "mix": 0.12,
+     "low_cut_hz": 300,
+     "high_cut_hz": 8500,
+     "width": 0.8
+    }
+   ]
   }
  ],
  "measure": {

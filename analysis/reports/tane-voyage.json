@@ -1,0 +1,580 @@
+{
+ "pack": "tane-voyage",
+ "tier": "research-private",
+ "summary": {
+  "files": 94,
+  "errors": 0,
+  "minutes": 132.19,
+  "formats": [
+   "WAV"
+  ],
+  "subtypes": [
+   "PCM_24"
+  ],
+  "sample_rates": [
+   44100
+  ],
+  "channels": [
+   2
+  ],
+  "pitched_ratio": 0.35,
+  "pitch_range": [
+   "D1",
+   "E7"
+  ],
+  "distinct_pitches": 26,
+  "gaps_over_4_semitones": [
+   [
+    "A5",
+    "E7",
+    19
+   ]
+  ],
+  "files_per_pitch_median": 1.0,
+  "envelope": {
+   "percussive": 29,
+   "sustained": 28,
+   "decaying": 30,
+   "long-decay": 7
+  },
+  "centroid_hz_median": 1302.0,
+  "level_db_median": -25.25,
+  "lead_silence_s_median": 0.005,
+  "attack_s_median": 0.53,
+  "duration_s_median": 88.276,
+  "flags": {
+   "dual_mono_files": 6,
+   "cut_off_ending": 66
+  },
+  "sfz_files": 0
+ },
+ "groups": {
+  "Tane Voyage/Drums": {
+   "files": 8,
+   "errors": 0,
+   "minutes": 11.49,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.12,
+   "pitch_range": [
+    "G#1",
+    "G#1"
+   ],
+   "distinct_pitches": 1,
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "percussive": 8
+   },
+   "centroid_hz_median": 792.0,
+   "level_db_median": -17.05,
+   "lead_silence_s_median": 0.003,
+   "attack_s_median": 1.524,
+   "duration_s_median": 91.416,
+   "flags": {
+    "cut_off_ending": 6
+   }
+  },
+  "Tane Voyage/Stems/Brand_New_Em_75_BPM": {
+   "files": 8,
+   "errors": 0,
+   "minutes": 7.68,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.25,
+   "pitch_range": [
+    "E5",
+    "E7"
+   ],
+   "distinct_pitches": 2,
+   "gaps_over_4_semitones": [
+    [
+     "E5",
+     "E7",
+     24
+    ]
+   ],
+   "files_per_pitch_median": 1.0,
+   "envelope": {
+    "sustained": 4,
+    "percussive": 3,
+    "decaying": 1
+   },
+   "centroid_hz_median": 2515.0,
+   "level_db_median": -76.1,
+   "lead_silence_s_median": 0.018,
+   "attack_s_median": 1.567,
+   "duration_s_median": 57.6,
+   "flags": {
+    "cut_off_ending": 8
+   }
+  },
+  "Tane Voyage/Stems/Clapper_Am_80_BPM": {
+   "files": 11,
+   "errors": 0,
+   "minutes": 17.88,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.27,
+   "pitch_range": [
+    "D2",
+    "A5"
+   ],
+   "distinct_pitches": 3,
+   "gaps_over_4_semitones": [
+    [
+     "D2",
+     "D3",
+     12
+    ],
+    [
+     "D3",
+     "A5",
+     31
+    ]
+   ],
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "percussive": 4,
+    "sustained": 4,
+    "decaying": 3
+   },
+   "centroid_hz_median": 1255,
+   "level_db_median": -24.8,
+   "lead_silence_s_median": 1.353,
+   "attack_s_median": 0.65,
+   "duration_s_median": 97.5,
+   "flags": {
+    "dual_mono_files": 1,
+    "cut_off_ending": 6
+   }
+  },
+  "Tane Voyage/Stems/Crusin'_Gm_69_bpm": {
+   "files": 9,
+   "errors": 0,
+   "minutes": 12.78,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.33,
+   "pitch_range": [
+    "G1",
+    "D5"
+   ],
+   "distinct_pitches": 3,
+   "gaps_over_4_semitones": [
+    [
+     "G1",
+     "A#2",
+     15
+    ],
+    [
+     "A#2",
+     "D5",
+     28
+    ]
+   ],
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "decaying": 6,
+    "percussive": 1,
+    "sustained": 2
+   },
+   "centroid_hz_median": 1049,
+   "level_db_median": -49.0,
+   "lead_silence_s_median": 0.002,
+   "attack_s_median": 0.11,
+   "duration_s_median": 85.217,
+   "flags": {
+    "cut_off_ending": 8
+   }
+  },
+  "Tane Voyage/Stems/Cry_Baby_F#m_87_BPM": {
+   "files": 10,
+   "errors": 0,
+   "minutes": 14.71,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.4,
+   "pitch_range": [
+    "F#2",
+    "F#5"
+   ],
+   "distinct_pitches": 4,
+   "gaps_over_4_semitones": [
+    [
+     "F#2",
+     "C#4",
+     19
+    ],
+    [
+     "C#4",
+     "B4",
+     10
+    ],
+    [
+     "B4",
+     "F#5",
+     7
+    ]
+   ],
+   "files_per_pitch_median": 1.0,
+   "envelope": {
+    "sustained": 4,
+    "percussive": 2,
+    "long-decay": 2,
+    "decaying": 2
+   },
+   "centroid_hz_median": 1552.5,
+   "level_db_median": -29.8,
+   "lead_silence_s_median": 0.007,
+   "attack_s_median": 1.761,
+   "duration_s_median": 88.276,
+   "flags": {
+    "dual_mono_files": 2,
+    "cut_off_ending": 8
+   }
+  },
+  "Tane Voyage/Stems/Good_Days_Eb_78_BPM": {
+   "files": 8,
+   "errors": 0,
+   "minutes": 13.33,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.25,
+   "pitch_range": [
+    "D#3",
+    "C#4"
+   ],
+   "distinct_pitches": 2,
+   "gaps_over_4_semitones": [
+    [
+     "D#3",
+     "C#4",
+     10
+    ]
+   ],
+   "files_per_pitch_median": 1.0,
+   "envelope": {
+    "decaying": 3,
+    "percussive": 2,
+    "sustained": 2,
+    "long-decay": 1
+   },
+   "centroid_hz_median": 1331.5,
+   "level_db_median": -23.8,
+   "lead_silence_s_median": 1.542,
+   "attack_s_median": 0.036,
+   "duration_s_median": 100.0,
+   "flags": {
+    "cut_off_ending": 6
+   }
+  },
+  "Tane Voyage/Stems/Jimmy_Am_79_BPM": {
+   "files": 10,
+   "errors": 0,
+   "minutes": 16.64,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.3,
+   "pitch_range": [
+    "D1",
+    "A3"
+   ],
+   "distinct_pitches": 2,
+   "gaps_over_4_semitones": [
+    [
+     "D1",
+     "A3",
+     31
+    ]
+   ],
+   "files_per_pitch_median": 1.5,
+   "envelope": {
+    "decaying": 3,
+    "percussive": 1,
+    "sustained": 4,
+    "long-decay": 2
+   },
+   "centroid_hz_median": 2602.0,
+   "level_db_median": -53.9,
+   "lead_silence_s_median": 0.001,
+   "attack_s_median": 0.384,
+   "duration_s_median": 99.836,
+   "flags": {
+    "dual_mono_files": 1,
+    "cut_off_ending": 4
+   }
+  },
+  "Tane Voyage/Stems/Memories_Am_74_BPM": {
+   "files": 8,
+   "errors": 0,
+   "minutes": 6.92,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.62,
+   "pitch_range": [
+    "F1",
+    "A4"
+   ],
+   "distinct_pitches": 4,
+   "gaps_over_4_semitones": [
+    [
+     "F1",
+     "E2",
+     11
+    ],
+    [
+     "E2",
+     "A3",
+     17
+    ],
+    [
+     "A3",
+     "A4",
+     12
+    ]
+   ],
+   "files_per_pitch_median": 1.0,
+   "envelope": {
+    "long-decay": 2,
+    "percussive": 2,
+    "sustained": 1,
+    "decaying": 3
+   },
+   "centroid_hz_median": 1321.0,
+   "level_db_median": -21.95,
+   "lead_silence_s_median": 0.453,
+   "attack_s_median": 0.093,
+   "duration_s_median": 51.892,
+   "flags": {
+    "cut_off_ending": 5
+   }
+  },
+  "Tane Voyage/Stems/Moody_Fm_81_bpm": {
+   "files": 6,
+   "errors": 0,
+   "minutes": 9.78,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.5,
+   "pitch_range": [
+    "F2",
+    "F4"
+   ],
+   "distinct_pitches": 3,
+   "gaps_over_4_semitones": [
+    [
+     "F2",
+     "F3",
+     12
+    ],
+    [
+     "F3",
+     "F4",
+     12
+    ]
+   ],
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "decaying": 4,
+    "percussive": 2
+   },
+   "centroid_hz_median": 990.0,
+   "level_db_median": -20.35,
+   "lead_silence_s_median": 1.095,
+   "attack_s_median": 0.237,
+   "duration_s_median": 97.778,
+   "flags": {
+    "cut_off_ending": 2
+   }
+  },
+  "Tane Voyage/Stems/Oh_Yeah_Baby_Cm_80_BPM": {
+   "files": 8,
+   "errors": 0,
+   "minutes": 9.6,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.38,
+   "pitch_range": [
+    "C2",
+    "D#4"
+   ],
+   "distinct_pitches": 3,
+   "gaps_over_4_semitones": [
+    [
+     "C2",
+     "C3",
+     12
+    ],
+    [
+     "C3",
+     "D#4",
+     15
+    ]
+   ],
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "decaying": 3,
+    "percussive": 3,
+    "sustained": 2
+   },
+   "centroid_hz_median": 1852.5,
+   "level_db_median": -29.65,
+   "lead_silence_s_median": 0.009,
+   "attack_s_median": 0.326,
+   "duration_s_median": 72.0,
+   "flags": {
+    "dual_mono_files": 2,
+    "cut_off_ending": 6
+   }
+  },
+  "Tane Voyage/Stems/Reflections_Ebm_90_bpm": {
+   "files": 8,
+   "errors": 0,
+   "minutes": 11.38,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.5,
+   "pitch_range": [
+    "G#1",
+    "A#4"
+   ],
+   "distinct_pitches": 3,
+   "gaps_over_4_semitones": [
+    [
+     "G#1",
+     "F4",
+     33
+    ],
+    [
+     "F4",
+     "A#4",
+     5
+    ]
+   ],
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "decaying": 2,
+    "percussive": 1,
+    "sustained": 5
+   },
+   "centroid_hz_median": 2814.0,
+   "level_db_median": -49.65,
+   "lead_silence_s_median": 0.001,
+   "attack_s_median": 2.837,
+   "duration_s_median": 85.333,
+   "flags": {
+    "cut_off_ending": 7
+   }
+  }
+ }
+}

@@ -46,7 +46,14 @@ soft knee), `chorus`, ping-pong `delay`, `reverb` (a synthetic room, determinist
 trim of a patch with effects goes into `output_db`, after the chain, so saturation and compression always work at the level
 they were designed for. `fx.py` validates the list (a typo is an error, not a silently dry sound) and says how long the
 tails ring, and `Engine.render(..., fx=False)` plays a patch dry. See the guitar patches in
-`generated-instruments/afrobeat/guitar-loops/spec.json` for chains tuned for a warm, soft, wide and dreamy tone.
+`generated-instruments/afrobeat/guitar-loops/spec.json` for chains tuned for a warm, soft, wide and dreamy tone. The Afrobeats
+patches (`afro_licks`, `burna_melody`, `afro_mutes`) are brighter and tighter: about 880 notes cut from real Afrobeats guitar
+stems (leads, licks, riffs, palm mutes), with a light chorus, a short room and a dotted echo.
+
+**Checking a mix against a real one.** Our ears cannot be in the loop for every build, so the demos are measured against finished
+tracks from the user's own packs: per-instrument loudness balance against real drum loops, and a smoothed 1/3-octave spectrum against a
+real Afrobeats master (a gentle match EQ, in the scratch mixing tools). That is how the shaker, hats and top end of the Afrobeats demo
+were found to be too loud.
 
 **Mastering.** `audio-engine/master.py` takes a finished WAV to a loudness target without clipping:
 `python3 -I audio-engine/master.py --in mix.wav --out mix-master.wav --preset warm --lufs -14 --ceiling -1`.

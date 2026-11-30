@@ -1,0 +1,1534 @@
+{
+ "name": "Trap Keys & Melodies",
+ "genre": "trap",
+ "type": "keys",
+ "description": "Dark trap keys and melodic sounds from your Paul Fix one-shots: keys and piano, glassy bells, wide pads, synth leads, flute and plucks. Each patch stretches one real recording across the keyboard (about two octaves each way), with a darker effect chain, soft room and delay, so loops sit over an 808.",
+ "default_patch": "key_thin",
+ "match_loudness": true,
+ "target_rms_db": -22.0,
+ "measure": {
+  "keys": [
+   48,
+   84,
+   6
+  ],
+  "vel": 100,
+  "dur": 1.0,
+  "window_s": 0.8
+ },
+ "patches": [
+  {
+   "id": "key_thin",
+   "name": "Key: Thin",
+   "note": "Key sample stretched across the keyboard, with the trap effect chain.",
+   "source": {
+    "pack": "paul-fix-pirates-one-shot-kit",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "min_pitch_conf": 0.9,
+     "include": "^Paul\\ Fix\\ \\-\\ Pirates\\ \\(One\\ Shot\\ Kit\\)/Keys/Key\\ \\-\\ Thin\\.wav$",
+     "key_span": 12
+    }
+   },
+   "voice": {
+    "attack_s": 0.004,
+    "release_s": 0.7,
+    "highpass_hz": 60,
+    "dynamic_range_db": 24,
+    "extend_semitones": 12
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 100
+      },
+      {
+       "type": "peak",
+       "freq": 420,
+       "gain_db": -1.5,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 3500,
+       "gain_db": -3.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 8500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 3,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.3
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -26,
+     "ratio": 2.0,
+     "attack_ms": 16,
+     "release_ms": 150,
+     "knee_db": 6
+    },
+    {
+     "type": "reverb",
+     "decay_s": 2.4,
+     "predelay_ms": 18,
+     "damping": 0.55,
+     "mix": 0.3,
+     "low_cut_hz": 250,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    },
+    {
+     "type": "width",
+     "width": 1.15,
+     "bass_mono_hz": 180
+    }
+   ]
+  },
+  {
+   "id": "key_woods",
+   "name": "Key: Woods",
+   "note": "Key sample stretched across the keyboard, with the trap effect chain.",
+   "source": {
+    "pack": "paul-fix-pirates-one-shot-kit",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "min_pitch_conf": 0.9,
+     "include": "^Paul\\ Fix\\ \\-\\ Pirates\\ \\(One\\ Shot\\ Kit\\)/Keys/Key\\ \\-\\ Woods\\.wav$",
+     "key_span": 12
+    }
+   },
+   "voice": {
+    "attack_s": 0.004,
+    "release_s": 0.7,
+    "highpass_hz": 60,
+    "dynamic_range_db": 24,
+    "extend_semitones": 12
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 100
+      },
+      {
+       "type": "peak",
+       "freq": 420,
+       "gain_db": -1.5,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 3500,
+       "gain_db": -3.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 8500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 3,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.3
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -26,
+     "ratio": 2.0,
+     "attack_ms": 16,
+     "release_ms": 150,
+     "knee_db": 6
+    },
+    {
+     "type": "reverb",
+     "decay_s": 2.4,
+     "predelay_ms": 18,
+     "damping": 0.55,
+     "mix": 0.3,
+     "low_cut_hz": 250,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    },
+    {
+     "type": "width",
+     "width": 1.15,
+     "bass_mono_hz": 180
+    }
+   ]
+  },
+  {
+   "id": "key_vague",
+   "name": "Key: Vague",
+   "note": "Key sample stretched across the keyboard, with the trap effect chain.",
+   "source": {
+    "pack": "paul-fix-timing-oneshot-kit",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "min_pitch_conf": 0.9,
+     "include": "^Paul\\ Fix\\ \\-\\ Timing\\ \\(OneShot\\ Kit\\)/Keys/Key\\ \\-\\ Vague\\ \\(Paul\\ Fix\\)\\.wav$",
+     "key_span": 12
+    }
+   },
+   "voice": {
+    "attack_s": 0.004,
+    "release_s": 0.7,
+    "highpass_hz": 60,
+    "dynamic_range_db": 24,
+    "extend_semitones": 12
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 100
+      },
+      {
+       "type": "peak",
+       "freq": 420,
+       "gain_db": -1.5,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 3500,
+       "gain_db": -3.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 8500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 3,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.3
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -26,
+     "ratio": 2.0,
+     "attack_ms": 16,
+     "release_ms": 150,
+     "knee_db": 6
+    },
+    {
+     "type": "reverb",
+     "decay_s": 2.4,
+     "predelay_ms": 18,
+     "damping": 0.55,
+     "mix": 0.3,
+     "low_cut_hz": 250,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    },
+    {
+     "type": "width",
+     "width": 1.15,
+     "bass_mono_hz": 180
+    }
+   ]
+  },
+  {
+   "id": "key_star",
+   "name": "Key: Star",
+   "note": "Key sample stretched across the keyboard, with the trap effect chain.",
+   "source": {
+    "pack": "paul-fix-pirates-one-shot-kit",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "min_pitch_conf": 0.9,
+     "include": "^Paul\\ Fix\\ \\-\\ Pirates\\ \\(One\\ Shot\\ Kit\\)/Keys/Key\\ \\-\\ Star\\.wav$",
+     "key_span": 12
+    }
+   },
+   "voice": {
+    "attack_s": 0.004,
+    "release_s": 0.7,
+    "highpass_hz": 60,
+    "dynamic_range_db": 24,
+    "extend_semitones": 12
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 100
+      },
+      {
+       "type": "peak",
+       "freq": 420,
+       "gain_db": -1.5,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 3500,
+       "gain_db": -3.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 8500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 3,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.3
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -26,
+     "ratio": 2.0,
+     "attack_ms": 16,
+     "release_ms": 150,
+     "knee_db": 6
+    },
+    {
+     "type": "reverb",
+     "decay_s": 2.4,
+     "predelay_ms": 18,
+     "damping": 0.55,
+     "mix": 0.3,
+     "low_cut_hz": 250,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    },
+    {
+     "type": "width",
+     "width": 1.15,
+     "bass_mono_hz": 180
+    }
+   ]
+  },
+  {
+   "id": "piano_radiation",
+   "name": "Piano: Radiation",
+   "note": "Piano sample stretched across the keyboard, with the trap effect chain.",
+   "source": {
+    "pack": "paul-fix-up-down-one-shot-kit",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "min_pitch_conf": 0.9,
+     "include": "^Paul\\ Fix\\ \\-\\ Up\\ Down\\ \\(One\\ Shot\\ Kit\\)/Keys/Piano\\ \\-\\ Radiation\\.wav$",
+     "key_span": 12
+    }
+   },
+   "voice": {
+    "attack_s": 0.004,
+    "release_s": 0.7,
+    "highpass_hz": 60,
+    "dynamic_range_db": 24,
+    "extend_semitones": 12
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 100
+      },
+      {
+       "type": "peak",
+       "freq": 420,
+       "gain_db": -1.5,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 3500,
+       "gain_db": -3.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 8500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 3,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.3
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -26,
+     "ratio": 2.0,
+     "attack_ms": 16,
+     "release_ms": 150,
+     "knee_db": 6
+    },
+    {
+     "type": "reverb",
+     "decay_s": 2.4,
+     "predelay_ms": 18,
+     "damping": 0.55,
+     "mix": 0.3,
+     "low_cut_hz": 250,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    },
+    {
+     "type": "width",
+     "width": 1.15,
+     "bass_mono_hz": 180
+    }
+   ]
+  },
+  {
+   "id": "piano_suit",
+   "name": "Piano: Suit",
+   "note": "Piano sample stretched across the keyboard, with the trap effect chain.",
+   "source": {
+    "pack": "paul-fix-up-down-one-shot-kit",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "min_pitch_conf": 0.9,
+     "include": "^Paul\\ Fix\\ \\-\\ Up\\ Down\\ \\(One\\ Shot\\ Kit\\)/Keys/Piano\\ \\-\\ Suit\\.wav$",
+     "key_span": 12
+    }
+   },
+   "voice": {
+    "attack_s": 0.004,
+    "release_s": 0.7,
+    "highpass_hz": 60,
+    "dynamic_range_db": 24,
+    "extend_semitones": 12
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 100
+      },
+      {
+       "type": "peak",
+       "freq": 420,
+       "gain_db": -1.5,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 3500,
+       "gain_db": -3.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 8500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 3,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.3
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -26,
+     "ratio": 2.0,
+     "attack_ms": 16,
+     "release_ms": 150,
+     "knee_db": 6
+    },
+    {
+     "type": "reverb",
+     "decay_s": 2.4,
+     "predelay_ms": 18,
+     "damping": 0.55,
+     "mix": 0.3,
+     "low_cut_hz": 250,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    },
+    {
+     "type": "width",
+     "width": 1.15,
+     "bass_mono_hz": 180
+    }
+   ]
+  },
+  {
+   "id": "bell_aura",
+   "name": "Bell: Aura",
+   "note": "Bell sample stretched across the keyboard, with the trap effect chain.",
+   "source": {
+    "pack": "paul-fix-kontakt-oneshot-kit",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "min_pitch_conf": 0.9,
+     "include": "^Paul\\ Fix\\ \\-\\ Kontakt\\ \\(OneShot\\ Kit\\)/Bells/Bell\\ \\-\\ Aura\\.wav$",
+     "key_span": 12
+    }
+   },
+   "voice": {
+    "attack_s": 0.002,
+    "release_s": 1.2,
+    "highpass_hz": 60,
+    "dynamic_range_db": 24,
+    "extend_semitones": 12
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 260
+      },
+      {
+       "type": "high_shelf",
+       "freq": 6000,
+       "gain_db": -1.5,
+       "slope": 0.8
+      }
+     ]
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -28,
+     "ratio": 2.0,
+     "attack_ms": 12,
+     "release_ms": 140,
+     "knee_db": 6
+    },
+    {
+     "type": "delay",
+     "time_ms": 461,
+     "feedback": 0.38,
+     "mix": 0.2,
+     "lowpass_hz": 3500,
+     "highpass_hz": 300
+    },
+    {
+     "type": "reverb",
+     "decay_s": 3.0,
+     "predelay_ms": 24,
+     "damping": 0.45,
+     "mix": 0.38,
+     "low_cut_hz": 250,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    }
+   ],
+   "measure": {
+    "dur": 1.5,
+    "window_s": 1.2
+   }
+  },
+  {
+   "id": "bell_dab",
+   "name": "Bell: Dab",
+   "note": "Bell sample stretched across the keyboard, with the trap effect chain.",
+   "source": {
+    "pack": "paul-fix-kontakt-oneshot-kit",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "min_pitch_conf": 0.9,
+     "include": "^Paul\\ Fix\\ \\-\\ Kontakt\\ \\(OneShot\\ Kit\\)/Bells/Bell\\ \\-\\ Dab\\.wav$",
+     "key_span": 12
+    }
+   },
+   "voice": {
+    "attack_s": 0.002,
+    "release_s": 1.2,
+    "highpass_hz": 60,
+    "dynamic_range_db": 24,
+    "extend_semitones": 12
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 260
+      },
+      {
+       "type": "high_shelf",
+       "freq": 6000,
+       "gain_db": -1.5,
+       "slope": 0.8
+      }
+     ]
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -28,
+     "ratio": 2.0,
+     "attack_ms": 12,
+     "release_ms": 140,
+     "knee_db": 6
+    },
+    {
+     "type": "delay",
+     "time_ms": 461,
+     "feedback": 0.38,
+     "mix": 0.2,
+     "lowpass_hz": 3500,
+     "highpass_hz": 300
+    },
+    {
+     "type": "reverb",
+     "decay_s": 3.0,
+     "predelay_ms": 24,
+     "damping": 0.45,
+     "mix": 0.38,
+     "low_cut_hz": 250,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    }
+   ],
+   "measure": {
+    "dur": 1.5,
+    "window_s": 1.2
+   }
+  },
+  {
+   "id": "bell_mistic",
+   "name": "Bell: Mistic",
+   "note": "Bell sample stretched across the keyboard, with the trap effect chain.",
+   "source": {
+    "pack": "paul-fix-pirates-one-shot-kit",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "min_pitch_conf": 0.9,
+     "include": "^Paul\\ Fix\\ \\-\\ Pirates\\ \\(One\\ Shot\\ Kit\\)/Bells/Bell\\ \\-\\ Mistic\\.wav$",
+     "key_span": 12
+    }
+   },
+   "voice": {
+    "attack_s": 0.002,
+    "release_s": 1.2,
+    "highpass_hz": 60,
+    "dynamic_range_db": 24,
+    "extend_semitones": 12
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 260
+      },
+      {
+       "type": "high_shelf",
+       "freq": 6000,
+       "gain_db": -1.5,
+       "slope": 0.8
+      }
+     ]
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -28,
+     "ratio": 2.0,
+     "attack_ms": 12,
+     "release_ms": 140,
+     "knee_db": 6
+    },
+    {
+     "type": "delay",
+     "time_ms": 461,
+     "feedback": 0.38,
+     "mix": 0.2,
+     "lowpass_hz": 3500,
+     "highpass_hz": 300
+    },
+    {
+     "type": "reverb",
+     "decay_s": 3.0,
+     "predelay_ms": 24,
+     "damping": 0.45,
+     "mix": 0.38,
+     "low_cut_hz": 250,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    }
+   ],
+   "measure": {
+    "dur": 1.5,
+    "window_s": 1.2
+   }
+  },
+  {
+   "id": "bell_classic",
+   "name": "Bell: Classic",
+   "note": "Bell sample stretched across the keyboard, with the trap effect chain.",
+   "source": {
+    "pack": "paul-fix-up-down-one-shot-kit",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "min_pitch_conf": 0.9,
+     "include": "^Paul\\ Fix\\ \\-\\ Up\\ Down\\ \\(One\\ Shot\\ Kit\\)/Bells/Bell\\ \\-\\ Classic\\.wav$",
+     "key_span": 12
+    }
+   },
+   "voice": {
+    "attack_s": 0.002,
+    "release_s": 1.2,
+    "highpass_hz": 60,
+    "dynamic_range_db": 24,
+    "extend_semitones": 12
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 260
+      },
+      {
+       "type": "high_shelf",
+       "freq": 6000,
+       "gain_db": -1.5,
+       "slope": 0.8
+      }
+     ]
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -28,
+     "ratio": 2.0,
+     "attack_ms": 12,
+     "release_ms": 140,
+     "knee_db": 6
+    },
+    {
+     "type": "delay",
+     "time_ms": 461,
+     "feedback": 0.38,
+     "mix": 0.2,
+     "lowpass_hz": 3500,
+     "highpass_hz": 300
+    },
+    {
+     "type": "reverb",
+     "decay_s": 3.0,
+     "predelay_ms": 24,
+     "damping": 0.45,
+     "mix": 0.38,
+     "low_cut_hz": 250,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    }
+   ],
+   "measure": {
+    "dur": 1.5,
+    "window_s": 1.2
+   }
+  },
+  {
+   "id": "pad_low",
+   "name": "Pad: Low",
+   "note": "Pad sample stretched across the keyboard, with the trap effect chain.",
+   "source": {
+    "pack": "paul-fix-money-one-shot-kit",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "min_pitch_conf": 0.9,
+     "include": "^Paul\\ Fix\\ \\-\\ Money\\ \\(One\\ Shot\\ Kit\\)/Pad/Pad\\ \\-\\ Low\\.wav$",
+     "key_span": 14
+    }
+   },
+   "voice": {
+    "attack_s": 0.15,
+    "release_s": 1.8,
+    "highpass_hz": 60,
+    "dynamic_range_db": 24,
+    "extend_semitones": 12
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 140
+      },
+      {
+       "type": "high_shelf",
+       "freq": 4000,
+       "gain_db": -3.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 7000,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "chorus",
+     "rate_hz": 0.22,
+     "depth_ms": 4.0,
+     "delay_ms": 17,
+     "mix": 0.5,
+     "voices": 3
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -28,
+     "ratio": 2.0,
+     "attack_ms": 30,
+     "release_ms": 220,
+     "knee_db": 6
+    },
+    {
+     "type": "reverb",
+     "decay_s": 3.6,
+     "predelay_ms": 30,
+     "damping": 0.45,
+     "mix": 0.45,
+     "low_cut_hz": 250,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    },
+    {
+     "type": "width",
+     "width": 1.25,
+     "bass_mono_hz": 200
+    }
+   ],
+   "measure": {
+    "dur": 2.5,
+    "window_s": 2.0
+   }
+  },
+  {
+   "id": "pad_mud",
+   "name": "Pad: Mud",
+   "note": "Pad sample stretched across the keyboard, with the trap effect chain.",
+   "source": {
+    "pack": "paul-fix-money-one-shot-kit",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "min_pitch_conf": 0.9,
+     "include": "^Paul\\ Fix\\ \\-\\ Money\\ \\(One\\ Shot\\ Kit\\)/Pad/Pad\\ \\-\\ Mud\\.wav$",
+     "key_span": 14
+    }
+   },
+   "voice": {
+    "attack_s": 0.15,
+    "release_s": 1.8,
+    "highpass_hz": 60,
+    "dynamic_range_db": 24,
+    "extend_semitones": 12
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 140
+      },
+      {
+       "type": "high_shelf",
+       "freq": 4000,
+       "gain_db": -3.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 7000,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "chorus",
+     "rate_hz": 0.22,
+     "depth_ms": 4.0,
+     "delay_ms": 17,
+     "mix": 0.5,
+     "voices": 3
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -28,
+     "ratio": 2.0,
+     "attack_ms": 30,
+     "release_ms": 220,
+     "knee_db": 6
+    },
+    {
+     "type": "reverb",
+     "decay_s": 3.6,
+     "predelay_ms": 30,
+     "damping": 0.45,
+     "mix": 0.45,
+     "low_cut_hz": 250,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    },
+    {
+     "type": "width",
+     "width": 1.25,
+     "bass_mono_hz": 200
+    }
+   ],
+   "measure": {
+    "dur": 2.5,
+    "window_s": 2.0
+   }
+  },
+  {
+   "id": "pad_smart",
+   "name": "Pad: Smart",
+   "note": "Pad sample stretched across the keyboard, with the trap effect chain.",
+   "source": {
+    "pack": "paul-fix-money-one-shot-kit",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "min_pitch_conf": 0.9,
+     "include": "^Paul\\ Fix\\ \\-\\ Money\\ \\(One\\ Shot\\ Kit\\)/Pad/Pad\\ \\-\\ Smart\\.wav$",
+     "key_span": 14
+    }
+   },
+   "voice": {
+    "attack_s": 0.15,
+    "release_s": 1.8,
+    "highpass_hz": 60,
+    "dynamic_range_db": 24,
+    "extend_semitones": 12
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 140
+      },
+      {
+       "type": "high_shelf",
+       "freq": 4000,
+       "gain_db": -3.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 7000,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "chorus",
+     "rate_hz": 0.22,
+     "depth_ms": 4.0,
+     "delay_ms": 17,
+     "mix": 0.5,
+     "voices": 3
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -28,
+     "ratio": 2.0,
+     "attack_ms": 30,
+     "release_ms": 220,
+     "knee_db": 6
+    },
+    {
+     "type": "reverb",
+     "decay_s": 3.6,
+     "predelay_ms": 30,
+     "damping": 0.45,
+     "mix": 0.45,
+     "low_cut_hz": 250,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    },
+    {
+     "type": "width",
+     "width": 1.25,
+     "bass_mono_hz": 200
+    }
+   ],
+   "measure": {
+    "dur": 2.5,
+    "window_s": 2.0
+   }
+  },
+  {
+   "id": "synth_lost",
+   "name": "Synth: Lost",
+   "note": "Synth sample stretched across the keyboard, with the trap effect chain.",
+   "source": {
+    "pack": "paul-fix-money-one-shot-kit",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "min_pitch_conf": 0.9,
+     "include": "^Paul\\ Fix\\ \\-\\ Money\\ \\(One\\ Shot\\ Kit\\)/Synths/Synth\\ \\-\\ Lost\\.wav$",
+     "key_span": 12
+    }
+   },
+   "voice": {
+    "attack_s": 0.004,
+    "release_s": 0.6,
+    "highpass_hz": 60,
+    "dynamic_range_db": 24,
+    "extend_semitones": 12
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 160
+      },
+      {
+       "type": "peak",
+       "freq": 2500,
+       "gain_db": -1.5,
+       "q": 1.0
+      },
+      {
+       "type": "lp",
+       "freq": 9000,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 4,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.35
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -24,
+     "ratio": 2.2,
+     "attack_ms": 12,
+     "release_ms": 140,
+     "knee_db": 6
+    },
+    {
+     "type": "delay",
+     "time_ms": 461,
+     "feedback": 0.3,
+     "mix": 0.16,
+     "lowpass_hz": 3500,
+     "highpass_hz": 300
+    },
+    {
+     "type": "reverb",
+     "decay_s": 1.8,
+     "predelay_ms": 16,
+     "damping": 0.55,
+     "mix": 0.25,
+     "low_cut_hz": 250,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    }
+   ]
+  },
+  {
+   "id": "synth_chain",
+   "name": "Synth: Chain",
+   "note": "Synth sample stretched across the keyboard, with the trap effect chain.",
+   "source": {
+    "pack": "paul-fix-up-down-one-shot-kit",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "min_pitch_conf": 0.9,
+     "include": "^Paul\\ Fix\\ \\-\\ Up\\ Down\\ \\(One\\ Shot\\ Kit\\)/Synths/Synth\\ \\-\\ Chain\\.wav$",
+     "key_span": 12
+    }
+   },
+   "voice": {
+    "attack_s": 0.004,
+    "release_s": 0.6,
+    "highpass_hz": 60,
+    "dynamic_range_db": 24,
+    "extend_semitones": 12
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 160
+      },
+      {
+       "type": "peak",
+       "freq": 2500,
+       "gain_db": -1.5,
+       "q": 1.0
+      },
+      {
+       "type": "lp",
+       "freq": 9000,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 4,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.35
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -24,
+     "ratio": 2.2,
+     "attack_ms": 12,
+     "release_ms": 140,
+     "knee_db": 6
+    },
+    {
+     "type": "delay",
+     "time_ms": 461,
+     "feedback": 0.3,
+     "mix": 0.16,
+     "lowpass_hz": 3500,
+     "highpass_hz": 300
+    },
+    {
+     "type": "reverb",
+     "decay_s": 1.8,
+     "predelay_ms": 16,
+     "damping": 0.55,
+     "mix": 0.25,
+     "low_cut_hz": 250,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    }
+   ]
+  },
+  {
+   "id": "synth_study",
+   "name": "Synth: Study",
+   "note": "Synth sample stretched across the keyboard, with the trap effect chain.",
+   "source": {
+    "pack": "paul-fix-up-down-one-shot-kit",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "min_pitch_conf": 0.9,
+     "include": "^Paul\\ Fix\\ \\-\\ Up\\ Down\\ \\(One\\ Shot\\ Kit\\)/Synths/Synth\\ \\-\\ Study\\.wav$",
+     "key_span": 12
+    }
+   },
+   "voice": {
+    "attack_s": 0.004,
+    "release_s": 0.6,
+    "highpass_hz": 60,
+    "dynamic_range_db": 24,
+    "extend_semitones": 12
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 160
+      },
+      {
+       "type": "peak",
+       "freq": 2500,
+       "gain_db": -1.5,
+       "q": 1.0
+      },
+      {
+       "type": "lp",
+       "freq": 9000,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 4,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.35
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -24,
+     "ratio": 2.2,
+     "attack_ms": 12,
+     "release_ms": 140,
+     "knee_db": 6
+    },
+    {
+     "type": "delay",
+     "time_ms": 461,
+     "feedback": 0.3,
+     "mix": 0.16,
+     "lowpass_hz": 3500,
+     "highpass_hz": 300
+    },
+    {
+     "type": "reverb",
+     "decay_s": 1.8,
+     "predelay_ms": 16,
+     "damping": 0.55,
+     "mix": 0.25,
+     "low_cut_hz": 250,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    }
+   ]
+  },
+  {
+   "id": "flute_super",
+   "name": "Flute: Super",
+   "note": "Flute sample stretched across the keyboard, with the trap effect chain.",
+   "source": {
+    "pack": "paul-fix-kontakt-oneshot-kit",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "min_pitch_conf": 0.9,
+     "include": "^Paul\\ Fix\\ \\-\\ Kontakt\\ \\(OneShot\\ Kit\\)/Flutes/Flute\\ \\-\\ Super\\.wav$",
+     "key_span": 12
+    }
+   },
+   "voice": {
+    "attack_s": 0.02,
+    "release_s": 0.5,
+    "highpass_hz": 60,
+    "dynamic_range_db": 24,
+    "extend_semitones": 12
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 220
+      },
+      {
+       "type": "high_shelf",
+       "freq": 5000,
+       "gain_db": -1.0,
+       "slope": 0.8
+      }
+     ]
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -26,
+     "ratio": 2.0,
+     "attack_ms": 14,
+     "release_ms": 150,
+     "knee_db": 6
+    },
+    {
+     "type": "delay",
+     "time_ms": 461,
+     "feedback": 0.28,
+     "mix": 0.12,
+     "lowpass_hz": 3500,
+     "highpass_hz": 300
+    },
+    {
+     "type": "reverb",
+     "decay_s": 2.4,
+     "predelay_ms": 20,
+     "damping": 0.5,
+     "mix": 0.33,
+     "low_cut_hz": 250,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    }
+   ],
+   "measure": {
+    "dur": 1.5,
+    "window_s": 1.2
+   }
+  },
+  {
+   "id": "flute_sensei",
+   "name": "Flute: Sensei",
+   "note": "Flute sample stretched across the keyboard, with the trap effect chain.",
+   "source": {
+    "pack": "paul-fix-kontakt-oneshot-kit",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "min_pitch_conf": 0.9,
+     "include": "^Paul\\ Fix\\ \\-\\ Kontakt\\ \\(OneShot\\ Kit\\)/Flutes/Flute\\ \\-\\ Sensei\\.wav$",
+     "key_span": 12
+    }
+   },
+   "voice": {
+    "attack_s": 0.02,
+    "release_s": 0.5,
+    "highpass_hz": 60,
+    "dynamic_range_db": 24,
+    "extend_semitones": 12
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 220
+      },
+      {
+       "type": "high_shelf",
+       "freq": 5000,
+       "gain_db": -1.0,
+       "slope": 0.8
+      }
+     ]
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -26,
+     "ratio": 2.0,
+     "attack_ms": 14,
+     "release_ms": 150,
+     "knee_db": 6
+    },
+    {
+     "type": "delay",
+     "time_ms": 461,
+     "feedback": 0.28,
+     "mix": 0.12,
+     "lowpass_hz": 3500,
+     "highpass_hz": 300
+    },
+    {
+     "type": "reverb",
+     "decay_s": 2.4,
+     "predelay_ms": 20,
+     "damping": 0.5,
+     "mix": 0.33,
+     "low_cut_hz": 250,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    }
+   ],
+   "measure": {
+    "dur": 1.5,
+    "window_s": 1.2
+   }
+  },
+  {
+   "id": "pluck_delay",
+   "name": "Pluck: Delay",
+   "note": "Pluck sample stretched across the keyboard, with the trap effect chain.",
+   "source": {
+    "pack": "paul-fix-up-down-one-shot-kit",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "min_pitch_conf": 0.9,
+     "include": "^Paul\\ Fix\\ \\-\\ Up\\ Down\\ \\(One\\ Shot\\ Kit\\)/Pluck/Pluck\\ \\-\\ Delay\\.wav$",
+     "key_span": 12
+    }
+   },
+   "voice": {
+    "attack_s": 0.002,
+    "release_s": 0.5,
+    "highpass_hz": 60,
+    "dynamic_range_db": 24,
+    "extend_semitones": 12
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 180
+      },
+      {
+       "type": "high_shelf",
+       "freq": 6000,
+       "gain_db": -1.0,
+       "slope": 0.8
+      }
+     ]
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -26,
+     "ratio": 2.0,
+     "attack_ms": 10,
+     "release_ms": 120,
+     "knee_db": 6
+    },
+    {
+     "type": "delay",
+     "time_ms": 428,
+     "feedback": 0.34,
+     "mix": 0.18,
+     "lowpass_hz": 3500,
+     "highpass_hz": 300
+    },
+    {
+     "type": "reverb",
+     "decay_s": 1.6,
+     "predelay_ms": 14,
+     "damping": 0.55,
+     "mix": 0.25,
+     "low_cut_hz": 250,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    }
+   ]
+  },
+  {
+   "id": "pluck_holidays",
+   "name": "Pluck: Holidays",
+   "note": "Pluck sample stretched across the keyboard, with the trap effect chain.",
+   "source": {
+    "pack": "paul-fix-up-down-one-shot-kit",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "from_pitch": true,
+     "min_pitch_conf": 0.9,
+     "include": "^Paul\\ Fix\\ \\-\\ Up\\ Down\\ \\(One\\ Shot\\ Kit\\)/Pluck/Pluck\\ \\-\\ Holidays\\.wav$",
+     "key_span": 12
+    }
+   },
+   "voice": {
+    "attack_s": 0.002,
+    "release_s": 0.5,
+    "highpass_hz": 60,
+    "dynamic_range_db": 24,
+    "extend_semitones": 12
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 180
+      },
+      {
+       "type": "high_shelf",
+       "freq": 6000,
+       "gain_db": -1.0,
+       "slope": 0.8
+      }
+     ]
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -26,
+     "ratio": 2.0,
+     "attack_ms": 10,
+     "release_ms": 120,
+     "knee_db": 6
+    },
+    {
+     "type": "delay",
+     "time_ms": 428,
+     "feedback": 0.34,
+     "mix": 0.18,
+     "lowpass_hz": 3500,
+     "highpass_hz": 300
+    },
+    {
+     "type": "reverb",
+     "decay_s": 1.6,
+     "predelay_ms": 14,
+     "damping": 0.55,
+     "mix": 0.25,
+     "low_cut_hz": 250,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    }
+   ]
+  }
+ ],
+ "max_trim_db": 24.0
+}

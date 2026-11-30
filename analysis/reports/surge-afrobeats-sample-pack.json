@@ -1,0 +1,551 @@
+{
+ "pack": "surge-afrobeats-sample-pack",
+ "tier": "research-private",
+ "summary": {
+  "files": 67,
+  "errors": 0,
+  "minutes": 15.87,
+  "formats": [
+   "WAV"
+  ],
+  "subtypes": [
+   "FLOAT"
+  ],
+  "sample_rates": [
+   44100
+  ],
+  "channels": [
+   2
+  ],
+  "pitched_ratio": 0.24,
+  "pitch_range": [
+   "F#1",
+   "E5"
+  ],
+  "distinct_pitches": 12,
+  "gaps_over_4_semitones": [
+   [
+    "F#1",
+    "B1",
+    5
+   ],
+   [
+    "F#2",
+    "D#3",
+    9
+   ],
+   [
+    "D#3",
+    "G#3",
+    5
+   ],
+   [
+    "G#3",
+    "C#4",
+    5
+   ],
+   [
+    "D#4",
+    "G#4",
+    5
+   ],
+   [
+    "G#4",
+    "E5",
+    8
+   ]
+  ],
+  "files_per_pitch_median": 1.0,
+  "articulations": {
+   "open": 3,
+   "rim": 2,
+   "muted": 2,
+   "closed": 1
+  },
+  "envelope": {
+   "percussive": 40,
+   "sustained": 12,
+   "decaying": 13,
+   "long-decay": 2
+  },
+  "centroid_hz_median": 534,
+  "level_db_median": -34.5,
+  "lead_silence_s_median": 0.004,
+  "attack_s_median": 1.322,
+  "duration_s_median": 9.796,
+  "flags": {
+   "dual_mono_files": 9,
+   "cut_off_ending": 35
+  },
+  "sfz_files": 0
+ },
+ "groups": {
+  "Surge Afrobeats Sample Pack": {
+   "files": 1,
+   "errors": 0,
+   "minutes": 0.77,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "envelope": {
+    "percussive": 1
+   },
+   "centroid_hz_median": 514,
+   "level_db_median": -11.5,
+   "lead_silence_s_median": 0.0,
+   "attack_s_median": 0.96,
+   "duration_s_median": 46.154,
+   "flags": {}
+  },
+  "Surge Afrobeats Sample Pack/Loops": {
+   "files": 10,
+   "errors": 0,
+   "minutes": 2.31,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.2,
+   "pitch_range": [
+    "C#2",
+    "D2"
+   ],
+   "distinct_pitches": 2,
+   "files_per_pitch_median": 1.0,
+   "envelope": {
+    "percussive": 5,
+    "sustained": 4,
+    "decaying": 1
+   },
+   "centroid_hz_median": 386.0,
+   "level_db_median": -12.0,
+   "lead_silence_s_median": 0.001,
+   "attack_s_median": 2.354,
+   "duration_s_median": 13.787,
+   "flags": {
+    "cut_off_ending": 9
+   }
+  },
+  "Surge Afrobeats Sample Pack/Stem/DAME drum_98": {
+   "files": 6,
+   "errors": 0,
+   "minutes": 0.98,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "envelope": {
+    "percussive": 6
+   },
+   "centroid_hz_median": 1562.5,
+   "level_db_median": -34.95,
+   "lead_silence_s_median": 0.613,
+   "attack_s_median": 0.008,
+   "duration_s_median": 9.796,
+   "flags": {
+    "dual_mono_files": 2,
+    "cut_off_ending": 2
+   }
+  },
+  "Surge Afrobeats Sample Pack/Stem/DAME_AbM_98": {
+   "files": 5,
+   "errors": 0,
+   "minutes": 1.63,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.6,
+   "pitch_range": [
+    "C#2",
+    "G#4"
+   ],
+   "distinct_pitches": 3,
+   "gaps_over_4_semitones": [
+    [
+     "C#2",
+     "G#3",
+     19
+    ],
+    [
+     "G#3",
+     "G#4",
+     12
+    ]
+   ],
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "decaying": 2,
+    "sustained": 3
+   },
+   "centroid_hz_median": 620,
+   "level_db_median": -30.5,
+   "lead_silence_s_median": 0.005,
+   "attack_s_median": 2.509,
+   "duration_s_median": 19.592,
+   "flags": {
+    "dual_mono_files": 1,
+    "cut_off_ending": 5
+   }
+  },
+  "Surge Afrobeats Sample Pack/Stem/DELULU drum_107": {
+   "files": 6,
+   "errors": 0,
+   "minutes": 0.9,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "articulations": {
+    "open": 1,
+    "rim": 1
+   },
+   "envelope": {
+    "percussive": 6
+   },
+   "centroid_hz_median": 4619.0,
+   "level_db_median": -38.55,
+   "lead_silence_s_median": 0.211,
+   "attack_s_median": 2.458,
+   "duration_s_median": 8.972,
+   "flags": {
+    "cut_off_ending": 1
+   }
+  },
+  "Surge Afrobeats Sample Pack/Stem/DELULU_C#M_107": {
+   "files": 5,
+   "errors": 0,
+   "minutes": 1.5,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.6,
+   "pitch_range": [
+    "F#2",
+    "D#4"
+   ],
+   "distinct_pitches": 3,
+   "gaps_over_4_semitones": [
+    [
+     "F#2",
+     "D#3",
+     9
+    ],
+    [
+     "D#3",
+     "D#4",
+     12
+    ]
+   ],
+   "files_per_pitch_median": 1,
+   "articulations": {
+    "muted": 1
+   },
+   "envelope": {
+    "decaying": 3,
+    "percussive": 1,
+    "sustained": 1
+   },
+   "centroid_hz_median": 432,
+   "level_db_median": -36.3,
+   "lead_silence_s_median": 0.004,
+   "attack_s_median": 1.169,
+   "duration_s_median": 17.944,
+   "flags": {
+    "dual_mono_files": 1,
+    "cut_off_ending": 4
+   }
+  },
+  "Surge Afrobeats Sample Pack/Stem/EMPTY drum_103": {
+   "files": 5,
+   "errors": 0,
+   "minutes": 0.78,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "articulations": {
+    "closed": 1,
+    "open": 1
+   },
+   "envelope": {
+    "percussive": 5
+   },
+   "centroid_hz_median": 4185,
+   "level_db_median": -50.1,
+   "lead_silence_s_median": 0.438,
+   "attack_s_median": 1.313,
+   "duration_s_median": 9.32,
+   "flags": {
+    "cut_off_ending": 1
+   }
+  },
+  "Surge Afrobeats Sample Pack/Stem/EMPTY_F#M_103": {
+   "files": 7,
+   "errors": 0,
+   "minutes": 2.17,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.43,
+   "pitch_range": [
+    "B1",
+    "G#4"
+   ],
+   "distinct_pitches": 3,
+   "gaps_over_4_semitones": [
+    [
+     "D#2",
+     "G#4",
+     29
+    ]
+   ],
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "sustained": 2,
+    "decaying": 4,
+    "percussive": 1
+   },
+   "centroid_hz_median": 469,
+   "level_db_median": -43.1,
+   "lead_silence_s_median": 0.004,
+   "attack_s_median": 1.779,
+   "duration_s_median": 18.641,
+   "flags": {
+    "dual_mono_files": 1,
+    "cut_off_ending": 5
+   }
+  },
+  "Surge Afrobeats Sample Pack/Stem/PAULA drum_104": {
+   "files": 6,
+   "errors": 0,
+   "minutes": 0.92,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "articulations": {
+    "open": 1
+   },
+   "envelope": {
+    "percussive": 6
+   },
+   "centroid_hz_median": 1238.5,
+   "level_db_median": -39.0,
+   "lead_silence_s_median": 0.372,
+   "attack_s_median": 1.45,
+   "duration_s_median": 9.231,
+   "flags": {
+    "dual_mono_files": 1,
+    "cut_off_ending": 1
+   }
+  },
+  "Surge Afrobeats Sample Pack/Stem/PAULA_BM_104": {
+   "files": 5,
+   "errors": 0,
+   "minutes": 1.54,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.6,
+   "pitch_range": [
+    "F#1",
+    "D#4"
+   ],
+   "distinct_pitches": 3,
+   "gaps_over_4_semitones": [
+    [
+     "F#1",
+     "C#4",
+     31
+    ]
+   ],
+   "files_per_pitch_median": 1,
+   "articulations": {
+    "muted": 1
+   },
+   "envelope": {
+    "long-decay": 1,
+    "decaying": 1,
+    "sustained": 1,
+    "percussive": 2
+   },
+   "centroid_hz_median": 811,
+   "level_db_median": -38.0,
+   "lead_silence_s_median": 0.17,
+   "attack_s_median": 0.562,
+   "duration_s_median": 18.462,
+   "flags": {
+    "dual_mono_files": 1,
+    "cut_off_ending": 4
+   }
+  },
+  "Surge Afrobeats Sample Pack/Stem/YGANA drum_108": {
+   "files": 6,
+   "errors": 0,
+   "minutes": 0.89,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "articulations": {
+    "rim": 1
+   },
+   "envelope": {
+    "percussive": 6
+   },
+   "centroid_hz_median": 2950.5,
+   "level_db_median": -36.8,
+   "lead_silence_s_median": 0.278,
+   "attack_s_median": 2.228,
+   "duration_s_median": 8.889,
+   "flags": {
+    "dual_mono_files": 1
+   }
+  },
+  "Surge Afrobeats Sample Pack/Stem/YGANA_CM_108": {
+   "files": 5,
+   "errors": 0,
+   "minutes": 1.48,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.4,
+   "pitch_range": [
+    "D2",
+    "E5"
+   ],
+   "distinct_pitches": 2,
+   "gaps_over_4_semitones": [
+    [
+     "D2",
+     "E5",
+     38
+    ]
+   ],
+   "files_per_pitch_median": 1.0,
+   "envelope": {
+    "long-decay": 1,
+    "decaying": 2,
+    "sustained": 1,
+    "percussive": 1
+   },
+   "centroid_hz_median": 532,
+   "level_db_median": -33.8,
+   "lead_silence_s_median": 0.017,
+   "attack_s_median": 0.843,
+   "duration_s_median": 17.778,
+   "flags": {
+    "dual_mono_files": 1,
+    "cut_off_ending": 3
+   }
+  }
+ }
+}

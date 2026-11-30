@@ -1,0 +1,754 @@
+{
+ "pack": "afrobeats-and-amapiano-essentials",
+ "tier": "research-private",
+ "summary": {
+  "files": 157,
+  "errors": 1,
+  "minutes": 74.26,
+  "formats": [
+   "WAV"
+  ],
+  "subtypes": [
+   "PCM_16"
+  ],
+  "sample_rates": [
+   44100
+  ],
+  "channels": [
+   2
+  ],
+  "pitched_ratio": 0.19,
+  "pitch_range": [
+   "A0",
+   "A5"
+  ],
+  "distinct_pitches": 19,
+  "gaps_over_4_semitones": [
+   [
+    "B2",
+    "F3",
+    6
+   ],
+   [
+    "E4",
+    "A4",
+    5
+   ],
+   [
+    "B4",
+    "E5",
+    5
+   ],
+   [
+    "E5",
+    "A5",
+    5
+   ]
+  ],
+  "files_per_pitch_median": 1,
+  "name_dynamics": [
+   "soft"
+  ],
+  "articulations": {
+   "rim": 4,
+   "rimshot": 4,
+   "bell": 3,
+   "tremolo": 3,
+   "muted": 1
+  },
+  "envelope": {
+   "percussive": 81,
+   "decaying": 14,
+   "sustained": 26,
+   "long-decay": 3
+  },
+  "centroid_hz_median": 2029.0,
+  "level_db_median": -24.05,
+  "lead_silence_s_median": 0.002,
+  "attack_s_median": 1.619,
+  "duration_s_median": 33.391,
+  "flags": {
+   "dual_mono_files": 14,
+   "cut_off_ending": 79,
+   "clipped_files": 10,
+   "silent_files": 32
+  },
+  "sfz_files": 0,
+  "unreadable_examples": [
+   {
+    "path": "Afroplug Afrobeats and Amapiano Essentials/Melody_Loops/Piano_Loops/AFP_AAE_112_Electric_Piano_Helper_C_min.wav",
+    "error": "LibsndfileError: Error opening 'datasets/research-private/afrobeats-and-amapiano-essentials/Afroplug Afrobeats and Amapiano Essentials/Melody_Loops/Piano_Loops/AFP_AAE_112_Electric_Piano_Helper_C_min."
+   }
+  ]
+ },
+ "groups": {
+  "Afroplug Afrobeats and Amapiano Essentials/Drum_Loops/Full_Drums": {
+   "files": 9,
+   "errors": 0,
+   "minutes": 3.25,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_16"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "envelope": {
+    "percussive": 9
+   },
+   "centroid_hz_median": 4305,
+   "level_db_median": -12.0,
+   "lead_silence_s_median": 0.0,
+   "attack_s_median": 1.69,
+   "duration_s_median": 17.142,
+   "flags": {
+    "cut_off_ending": 9,
+    "clipped_files": 8
+   }
+  },
+  "Afroplug Afrobeats and Amapiano Essentials/Drum_Loops/Fx_Loops": {
+   "files": 19,
+   "errors": 0,
+   "minutes": 7.58,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_16"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "envelope": {
+    "percussive": 8,
+    "decaying": 1,
+    "sustained": 1
+   },
+   "centroid_hz_median": 5362.5,
+   "level_db_median": -27.25,
+   "lead_silence_s_median": 0.0,
+   "attack_s_median": 0.004,
+   "duration_s_median": 17.142,
+   "flags": {
+    "dual_mono_files": 1,
+    "cut_off_ending": 2,
+    "silent_files": 9
+   }
+  },
+  "Afroplug Afrobeats and Amapiano Essentials/Drum_Loops/Hats_loops": {
+   "files": 8,
+   "errors": 0,
+   "minutes": 2.63,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_16"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "envelope": {
+    "percussive": 7,
+    "decaying": 1
+   },
+   "centroid_hz_median": 8237.5,
+   "level_db_median": -25.6,
+   "lead_silence_s_median": 0.799,
+   "attack_s_median": 2.125,
+   "duration_s_median": 17.142,
+   "flags": {
+    "dual_mono_files": 3,
+    "cut_off_ending": 5
+   }
+  },
+  "Afroplug Afrobeats and Amapiano Essentials/Drum_Loops/Kick_Loops": {
+   "files": 9,
+   "errors": 0,
+   "minutes": 3.52,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_16"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "envelope": {
+    "percussive": 9
+   },
+   "centroid_hz_median": 71,
+   "level_db_median": -12.2,
+   "lead_silence_s_median": 0.001,
+   "attack_s_median": 2.09,
+   "duration_s_median": 17.142,
+   "flags": {
+    "dual_mono_files": 5,
+    "cut_off_ending": 1
+   }
+  },
+  "Afroplug Afrobeats and Amapiano Essentials/Drum_Loops/Percussion_Loops": {
+   "files": 33,
+   "errors": 0,
+   "minutes": 12.96,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_16"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.15,
+   "pitch_range": [
+    "A#1",
+    "F3"
+   ],
+   "distinct_pitches": 5,
+   "gaps_over_4_semitones": [
+    [
+     "C2",
+     "G2",
+     7
+    ],
+    [
+     "B2",
+     "F3",
+     6
+    ]
+   ],
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "percussive": 32,
+    "sustained": 1
+   },
+   "centroid_hz_median": 4166,
+   "level_db_median": -30.5,
+   "lead_silence_s_median": 0.008,
+   "attack_s_median": 1.838,
+   "duration_s_median": 18.113,
+   "flags": {
+    "dual_mono_files": 3,
+    "cut_off_ending": 19,
+    "clipped_files": 1
+   }
+  },
+  "Afroplug Afrobeats and Amapiano Essentials/Drum_Loops/Rimshot__Loops": {
+   "files": 4,
+   "errors": 0,
+   "minutes": 2.05,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_16"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "articulations": {
+    "rim": 4,
+    "rimshot": 4
+   },
+   "envelope": {
+    "percussive": 3,
+    "long-decay": 1
+   },
+   "centroid_hz_median": 5177.5,
+   "level_db_median": -26.3,
+   "lead_silence_s_median": 0.212,
+   "attack_s_median": 3.168,
+   "duration_s_median": 33.686,
+   "flags": {}
+  },
+  "Afroplug Afrobeats and Amapiano Essentials/Drum_Loops/Snare_Loops": {
+   "files": 8,
+   "errors": 0,
+   "minutes": 2.82,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_16"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "name_dynamics": [
+    "soft"
+   ],
+   "envelope": {
+    "percussive": 5,
+    "sustained": 1
+   },
+   "centroid_hz_median": 6183.0,
+   "level_db_median": -24.25,
+   "lead_silence_s_median": 0.401,
+   "attack_s_median": 2.129,
+   "duration_s_median": 17.142,
+   "flags": {
+    "dual_mono_files": 1,
+    "cut_off_ending": 2,
+    "clipped_files": 1,
+    "silent_files": 2
+   }
+  },
+  "Afroplug Afrobeats and Amapiano Essentials/Melody_Loops/Bass_Loops": {
+   "files": 5,
+   "errors": 0,
+   "minutes": 3.05,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_16"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.6,
+   "pitch_range": [
+    "C1",
+    "C2"
+   ],
+   "distinct_pitches": 3,
+   "gaps_over_4_semitones": [
+    [
+     "C1",
+     "B1",
+     11
+    ]
+   ],
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "sustained": 2,
+    "long-decay": 1
+   },
+   "centroid_hz_median": 387,
+   "level_db_median": -21.1,
+   "lead_silence_s_median": 0.002,
+   "attack_s_median": 2.018,
+   "duration_s_median": 34.285,
+   "flags": {
+    "cut_off_ending": 2,
+    "silent_files": 2
+   }
+  },
+  "Afroplug Afrobeats and Amapiano Essentials/Melody_Loops/Flute_Loops": {
+   "files": 2,
+   "errors": 0,
+   "minutes": 1.28,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_16"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "envelope": {},
+   "centroid_hz_median": null,
+   "level_db_median": null,
+   "lead_silence_s_median": null,
+   "attack_s_median": null,
+   "duration_s_median": 38.475,
+   "flags": {
+    "silent_files": 2
+   }
+  },
+  "Afroplug Afrobeats and Amapiano Essentials/Melody_Loops/Guitar_Loops": {
+   "files": 10,
+   "errors": 0,
+   "minutes": 6.61,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_16"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.2,
+   "pitch_range": [
+    "D#2",
+    "E4"
+   ],
+   "distinct_pitches": 2,
+   "gaps_over_4_semitones": [
+    [
+     "D#2",
+     "E4",
+     25
+    ]
+   ],
+   "files_per_pitch_median": 1.0,
+   "articulations": {
+    "muted": 1
+   },
+   "envelope": {
+    "decaying": 1,
+    "long-decay": 1,
+    "sustained": 3
+   },
+   "centroid_hz_median": 901,
+   "level_db_median": -24.8,
+   "lead_silence_s_median": 0.006,
+   "attack_s_median": 0.368,
+   "duration_s_median": 40.421,
+   "flags": {
+    "cut_off_ending": 4,
+    "silent_files": 5
+   }
+  },
+  "Afroplug Afrobeats and Amapiano Essentials/Melody_Loops/Horns_Loops": {
+   "files": 2,
+   "errors": 0,
+   "minutes": 1.13,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_16"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.5,
+   "pitch_range": [
+    "C4",
+    "C4"
+   ],
+   "distinct_pitches": 1,
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "decaying": 1
+   },
+   "centroid_hz_median": 1331,
+   "level_db_median": -25.9,
+   "lead_silence_s_median": 0.811,
+   "attack_s_median": 2.149,
+   "duration_s_median": 33.838,
+   "flags": {
+    "cut_off_ending": 1,
+    "silent_files": 1
+   }
+  },
+  "Afroplug Afrobeats and Amapiano Essentials/Melody_Loops/Log_Drum_Loops": {
+   "files": 3,
+   "errors": 0,
+   "minutes": 1.69,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_16"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "envelope": {},
+   "centroid_hz_median": null,
+   "level_db_median": null,
+   "lead_silence_s_median": null,
+   "attack_s_median": null,
+   "duration_s_median": 33.684,
+   "flags": {
+    "silent_files": 3
+   }
+  },
+  "Afroplug Afrobeats and Amapiano Essentials/Melody_Loops/Music_Loops": {
+   "files": 6,
+   "errors": 0,
+   "minutes": 3.71,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_16"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.17,
+   "pitch_range": [
+    "C2",
+    "C2"
+   ],
+   "distinct_pitches": 1,
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "sustained": 5,
+    "decaying": 1
+   },
+   "centroid_hz_median": 715.5,
+   "level_db_median": -15.85,
+   "lead_silence_s_median": 0.001,
+   "attack_s_median": 1.339,
+   "duration_s_median": 36.343,
+   "flags": {
+    "cut_off_ending": 6
+   }
+  },
+  "Afroplug Afrobeats and Amapiano Essentials/Melody_Loops/Pad_Loops": {
+   "files": 3,
+   "errors": 0,
+   "minutes": 1.95,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_16"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "envelope": {
+    "sustained": 1
+   },
+   "centroid_hz_median": 904,
+   "level_db_median": -28.5,
+   "lead_silence_s_median": 0.07,
+   "attack_s_median": 2.96,
+   "duration_s_median": 40.421,
+   "flags": {
+    "cut_off_ending": 1,
+    "silent_files": 2
+   }
+  },
+  "Afroplug Afrobeats and Amapiano Essentials/Melody_Loops/Piano_Loops": {
+   "files": 7,
+   "errors": 1,
+   "minutes": 3.78,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_16"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.67,
+   "pitch_range": [
+    "A0",
+    "G1"
+   ],
+   "distinct_pitches": 4,
+   "files_per_pitch_median": 1.0,
+   "envelope": {
+    "decaying": 4,
+    "sustained": 1
+   },
+   "centroid_hz_median": 419,
+   "level_db_median": -16.9,
+   "lead_silence_s_median": 0.001,
+   "attack_s_median": 0.188,
+   "duration_s_median": 38.4,
+   "flags": {
+    "cut_off_ending": 5,
+    "silent_files": 1
+   }
+  },
+  "Afroplug Afrobeats and Amapiano Essentials/Melody_Loops/Synth_Loops": {
+   "files": 20,
+   "errors": 0,
+   "minutes": 11.49,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_16"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.5,
+   "pitch_range": [
+    "C1",
+    "E5"
+   ],
+   "distinct_pitches": 6,
+   "gaps_over_4_semitones": [
+    [
+     "C1",
+     "G#1",
+     8
+    ],
+    [
+     "G#1",
+     "A3",
+     25
+    ],
+    [
+     "C4",
+     "A4",
+     9
+    ],
+    [
+     "A4",
+     "E5",
+     7
+    ]
+   ],
+   "files_per_pitch_median": 1.5,
+   "articulations": {
+    "bell": 3,
+    "tremolo": 3
+   },
+   "envelope": {
+    "sustained": 8,
+    "decaying": 3,
+    "percussive": 5
+   },
+   "centroid_hz_median": 771.5,
+   "level_db_median": -27.75,
+   "lead_silence_s_median": 0.002,
+   "attack_s_median": 1.208,
+   "duration_s_median": 34.285,
+   "flags": {
+    "cut_off_ending": 16,
+    "silent_files": 4
+   }
+  },
+  "Afroplug Afrobeats and Amapiano Essentials/Melody_Loops/Violin_Loops": {
+   "files": 1,
+   "errors": 0,
+   "minutes": 0.64,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_16"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "envelope": {},
+   "centroid_hz_median": null,
+   "level_db_median": null,
+   "lead_silence_s_median": null,
+   "attack_s_median": null,
+   "duration_s_median": 38.4,
+   "flags": {
+    "silent_files": 1
+   }
+  },
+  "Afroplug Afrobeats and Amapiano Essentials/Melody_Loops/Vocal_Loops": {
+   "files": 8,
+   "errors": 0,
+   "minutes": 4.12,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_16"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.38,
+   "pitch_range": [
+    "E4",
+    "A5"
+   ],
+   "distinct_pitches": 3,
+   "gaps_over_4_semitones": [
+    [
+     "E4",
+     "B4",
+     7
+    ],
+    [
+     "B4",
+     "A5",
+     10
+    ]
+   ],
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "percussive": 3,
+    "sustained": 3,
+    "decaying": 2
+   },
+   "centroid_hz_median": 1331.5,
+   "level_db_median": -24.3,
+   "lead_silence_s_median": 0.081,
+   "attack_s_median": 0.804,
+   "duration_s_median": 33.391,
+   "flags": {
+    "dual_mono_files": 1,
+    "cut_off_ending": 6
+   }
+  }
+ }
+}

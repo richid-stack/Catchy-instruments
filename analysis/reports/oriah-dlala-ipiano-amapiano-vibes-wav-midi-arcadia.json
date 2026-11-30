@@ -1,0 +1,1285 @@
+{
+ "pack": "oriah-dlala-ipiano-amapiano-vibes-wav-midi-arcadia",
+ "tier": "research-private",
+ "summary": {
+  "files": 216,
+  "errors": 1,
+  "minutes": 65.63,
+  "formats": [
+   "MP3",
+   "WAV"
+  ],
+  "subtypes": [
+   "FLOAT",
+   "MPEG_LAYER_III",
+   "PCM_16",
+   "PCM_24"
+  ],
+  "sample_rates": [
+   44100
+  ],
+  "channels": [
+   1,
+   2
+  ],
+  "pitched_ratio": 0.23,
+  "pitch_range": [
+   "A#0",
+   "A6"
+  ],
+  "distinct_pitches": 28,
+  "gaps_over_4_semitones": [
+   [
+    "F2",
+    "A#2",
+    5
+   ],
+   [
+    "A#2",
+    "F3",
+    7
+   ],
+   [
+    "F5",
+    "D6",
+    9
+   ],
+   [
+    "D6",
+    "A6",
+    7
+   ]
+  ],
+  "files_per_pitch_median": 1.0,
+  "articulations": {
+   "rim": 8,
+   "roll": 4,
+   "open": 3,
+   "closed": 1,
+   "muted": 1
+  },
+  "envelope": {
+   "percussive": 145,
+   "decaying": 28,
+   "long-decay": 5,
+   "sustained": 34
+  },
+  "centroid_hz_median": 2567.5,
+  "level_db_median": -29.25,
+  "lead_silence_s_median": 0.001,
+  "attack_s_median": 1.204,
+  "duration_s_median": 17.143,
+  "flags": {
+   "dual_mono_files": 26,
+   "cut_off_ending": 149,
+   "clipped_files": 7,
+   "silent_files": 3
+  },
+  "sfz_files": 0,
+  "unreadable_examples": [
+   {
+    "path": "ORIAH Dlala IPiano Amapiano Vibes WAV MiDi-ARCADiA/Kit_2_112BPM/OneShot/RD Woodblock.wav",
+    "error": "LibsndfileError: Error opening 'datasets/research-private/oriah-dlala-ipiano-amapiano-vibes-wav-midi-arcadia/ORIAH Dlala IPiano Amapiano Vibes WAV MiDi-ARCADiA/Kit_2_112BPM/OneShot/RD Woodblock.wav': "
+   }
+  ]
+ },
+ "groups": {
+  "ORIAH Dlala IPiano Amapiano Vibes WAV MiDi-ARCADiA": {
+   "files": 1,
+   "errors": 0,
+   "minutes": 2.55,
+   "formats": [
+    "MP3"
+   ],
+   "subtypes": [
+    "MPEG_LAYER_III"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "envelope": {
+    "percussive": 1
+   },
+   "centroid_hz_median": 2532,
+   "level_db_median": -11.2,
+   "lead_silence_s_median": 0.029,
+   "attack_s_median": 2.751,
+   "duration_s_median": 153.005,
+   "flags": {
+    "cut_off_ending": 1
+   }
+  },
+  "ORIAH Dlala IPiano Amapiano Vibes WAV MiDi-ARCADiA/Kit_1_112BPM/Bass Loops": {
+   "files": 3,
+   "errors": 0,
+   "minutes": 0.64,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.33,
+   "pitch_range": [
+    "G1",
+    "G1"
+   ],
+   "distinct_pitches": 1,
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "decaying": 2,
+    "long-decay": 1
+   },
+   "centroid_hz_median": 74,
+   "level_db_median": -14.3,
+   "lead_silence_s_median": 0.804,
+   "attack_s_median": 1.086,
+   "duration_s_median": 17.143,
+   "flags": {
+    "dual_mono_files": 3,
+    "cut_off_ending": 2
+   }
+  },
+  "ORIAH Dlala IPiano Amapiano Vibes WAV MiDi-ARCADiA/Kit_1_112BPM/Demo": {
+   "files": 1,
+   "errors": 0,
+   "minutes": 1.29,
+   "formats": [
+    "MP3"
+   ],
+   "subtypes": [
+    "MPEG_LAYER_III"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "envelope": {
+    "percussive": 1
+   },
+   "centroid_hz_median": 4443,
+   "level_db_median": -17.4,
+   "lead_silence_s_median": 0.027,
+   "attack_s_median": 2.683,
+   "duration_s_median": 77.404,
+   "flags": {
+    "cut_off_ending": 1
+   }
+  },
+  "ORIAH Dlala IPiano Amapiano Vibes WAV MiDi-ARCADiA/Kit_1_112BPM/Drum Loops": {
+   "files": 11,
+   "errors": 0,
+   "minutes": 2.9,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "articulations": {
+    "roll": 1
+   },
+   "envelope": {
+    "percussive": 11
+   },
+   "centroid_hz_median": 6034,
+   "level_db_median": -36.2,
+   "lead_silence_s_median": 0.002,
+   "attack_s_median": 1.61,
+   "duration_s_median": 17.143,
+   "flags": {
+    "dual_mono_files": 1,
+    "cut_off_ending": 7
+   }
+  },
+  "ORIAH Dlala IPiano Amapiano Vibes WAV MiDi-ARCADiA/Kit_1_112BPM/Melody Loops": {
+   "files": 7,
+   "errors": 0,
+   "minutes": 2.0,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.71,
+   "pitch_range": [
+    "G1",
+    "A4"
+   ],
+   "distinct_pitches": 3,
+   "gaps_over_4_semitones": [
+    [
+     "G1",
+     "D2",
+     7
+    ],
+    [
+     "D2",
+     "A4",
+     31
+    ]
+   ],
+   "files_per_pitch_median": 2,
+   "envelope": {
+    "percussive": 2,
+    "sustained": 5
+   },
+   "centroid_hz_median": 448,
+   "level_db_median": -31.9,
+   "lead_silence_s_median": 0.001,
+   "attack_s_median": 2.184,
+   "duration_s_median": 17.143,
+   "flags": {
+    "cut_off_ending": 7
+   }
+  },
+  "ORIAH Dlala IPiano Amapiano Vibes WAV MiDi-ARCADiA/Kit_1_112BPM/OneShot": {
+   "files": 9,
+   "errors": 0,
+   "minutes": 0.33,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT",
+    "PCM_16",
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    1,
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "envelope": {
+    "percussive": 7,
+    "decaying": 2
+   },
+   "centroid_hz_median": 3631,
+   "level_db_median": -20.0,
+   "lead_silence_s_median": 0.0,
+   "attack_s_median": 0.04,
+   "duration_s_median": 3.176,
+   "flags": {
+    "cut_off_ending": 6
+   }
+  },
+  "ORIAH Dlala IPiano Amapiano Vibes WAV MiDi-ARCADiA/Kit_1_112BPM/Vocals & Other Loops": {
+   "files": 2,
+   "errors": 0,
+   "minutes": 0.57,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.5,
+   "pitch_range": [
+    "D6",
+    "D6"
+   ],
+   "distinct_pitches": 1,
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "decaying": 1,
+    "sustained": 1
+   },
+   "centroid_hz_median": 9440.0,
+   "level_db_median": -92.85,
+   "lead_silence_s_median": 0.243,
+   "attack_s_median": 1.707,
+   "duration_s_median": 17.143,
+   "flags": {
+    "cut_off_ending": 1
+   }
+  },
+  "ORIAH Dlala IPiano Amapiano Vibes WAV MiDi-ARCADiA/Kit_2_112BPM/Bass Loops": {
+   "files": 1,
+   "errors": 0,
+   "minutes": 0.29,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 1.0,
+   "pitch_range": [
+    "A#0",
+    "A#0"
+   ],
+   "distinct_pitches": 1,
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "decaying": 1
+   },
+   "centroid_hz_median": 58,
+   "level_db_median": -11.6,
+   "lead_silence_s_median": 0.0,
+   "attack_s_median": 1.9,
+   "duration_s_median": 17.143,
+   "flags": {
+    "dual_mono_files": 1,
+    "cut_off_ending": 1
+   }
+  },
+  "ORIAH Dlala IPiano Amapiano Vibes WAV MiDi-ARCADiA/Kit_2_112BPM/Demo": {
+   "files": 1,
+   "errors": 0,
+   "minutes": 1.72,
+   "formats": [
+    "MP3"
+   ],
+   "subtypes": [
+    "MPEG_LAYER_III"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "envelope": {
+    "percussive": 1
+   },
+   "centroid_hz_median": 2065,
+   "level_db_median": -14.0,
+   "lead_silence_s_median": 0.036,
+   "attack_s_median": 0.014,
+   "duration_s_median": 103.147,
+   "flags": {
+    "cut_off_ending": 1
+   }
+  },
+  "ORIAH Dlala IPiano Amapiano Vibes WAV MiDi-ARCADiA/Kit_2_112BPM/Drum Loops": {
+   "files": 15,
+   "errors": 0,
+   "minutes": 4.07,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.07,
+   "pitch_range": [
+    "A3",
+    "A3"
+   ],
+   "distinct_pitches": 1,
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "percussive": 15
+   },
+   "centroid_hz_median": 3718,
+   "level_db_median": -38.1,
+   "lead_silence_s_median": 0.006,
+   "attack_s_median": 2.154,
+   "duration_s_median": 17.143,
+   "flags": {
+    "dual_mono_files": 1,
+    "cut_off_ending": 4
+   }
+  },
+  "ORIAH Dlala IPiano Amapiano Vibes WAV MiDi-ARCADiA/Kit_2_112BPM/Melody loops": {
+   "files": 12,
+   "errors": 0,
+   "minutes": 6.0,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.5,
+   "pitch_range": [
+    "C1",
+    "D4"
+   ],
+   "distinct_pitches": 5,
+   "gaps_over_4_semitones": [
+    [
+     "C1",
+     "G1",
+     7
+    ],
+    [
+     "A#1",
+     "A#3",
+     24
+    ]
+   ],
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "percussive": 1,
+    "sustained": 8,
+    "decaying": 3
+   },
+   "centroid_hz_median": 660.0,
+   "level_db_median": -29.15,
+   "lead_silence_s_median": 0.002,
+   "attack_s_median": 1.559,
+   "duration_s_median": 17.143,
+   "flags": {
+    "cut_off_ending": 12
+   }
+  },
+  "ORIAH Dlala IPiano Amapiano Vibes WAV MiDi-ARCADiA/Kit_2_112BPM/OneShot": {
+   "files": 11,
+   "errors": 1,
+   "minutes": 0.32,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT",
+    "PCM_16",
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    1,
+    2
+   ],
+   "pitched_ratio": 0.1,
+   "pitch_range": [
+    "A3",
+    "A3"
+   ],
+   "distinct_pitches": 1,
+   "files_per_pitch_median": 1,
+   "articulations": {
+    "open": 1,
+    "rim": 1
+   },
+   "envelope": {
+    "percussive": 9,
+    "sustained": 1
+   },
+   "centroid_hz_median": 3238.5,
+   "level_db_median": -24.55,
+   "lead_silence_s_median": 0.0,
+   "attack_s_median": 0.01,
+   "duration_s_median": 0.234,
+   "flags": {
+    "dual_mono_files": 3,
+    "cut_off_ending": 8,
+    "clipped_files": 1
+   }
+  },
+  "ORIAH Dlala IPiano Amapiano Vibes WAV MiDi-ARCADiA/Kit_3_112BPM/Bass Loops": {
+   "files": 4,
+   "errors": 0,
+   "minutes": 1.14,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.5,
+   "pitch_range": [
+    "E1",
+    "B1"
+   ],
+   "distinct_pitches": 2,
+   "gaps_over_4_semitones": [
+    [
+     "E1",
+     "B1",
+     7
+    ]
+   ],
+   "files_per_pitch_median": 1.0,
+   "envelope": {
+    "sustained": 1,
+    "decaying": 1,
+    "long-decay": 2
+   },
+   "centroid_hz_median": 299.5,
+   "level_db_median": -11.25,
+   "lead_silence_s_median": 0.001,
+   "attack_s_median": 1.315,
+   "duration_s_median": 17.143,
+   "flags": {
+    "cut_off_ending": 3
+   }
+  },
+  "ORIAH Dlala IPiano Amapiano Vibes WAV MiDi-ARCADiA/Kit_3_112BPM/Demo": {
+   "files": 1,
+   "errors": 0,
+   "minutes": 2.01,
+   "formats": [
+    "MP3"
+   ],
+   "subtypes": [
+    "MPEG_LAYER_III"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "envelope": {
+    "percussive": 1
+   },
+   "centroid_hz_median": 4405,
+   "level_db_median": -20.6,
+   "lead_silence_s_median": 0.032,
+   "attack_s_median": 3.248,
+   "duration_s_median": 120.309,
+   "flags": {
+    "cut_off_ending": 1
+   }
+  },
+  "ORIAH Dlala IPiano Amapiano Vibes WAV MiDi-ARCADiA/Kit_3_112BPM/Drum Loops": {
+   "files": 13,
+   "errors": 0,
+   "minutes": 3.46,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.08,
+   "pitch_range": [
+    "G3",
+    "G3"
+   ],
+   "distinct_pitches": 1,
+   "files_per_pitch_median": 1,
+   "articulations": {
+    "open": 1,
+    "roll": 1
+   },
+   "envelope": {
+    "percussive": 12,
+    "decaying": 1
+   },
+   "centroid_hz_median": 6046,
+   "level_db_median": -30.6,
+   "lead_silence_s_median": 0.001,
+   "attack_s_median": 2.15,
+   "duration_s_median": 17.143,
+   "flags": {
+    "dual_mono_files": 3,
+    "cut_off_ending": 9
+   }
+  },
+  "ORIAH Dlala IPiano Amapiano Vibes WAV MiDi-ARCADiA/Kit_3_112BPM/Melody loops": {
+   "files": 10,
+   "errors": 0,
+   "minutes": 4.14,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.5,
+   "pitch_range": [
+    "B1",
+    "E5"
+   ],
+   "distinct_pitches": 4,
+   "gaps_over_4_semitones": [
+    [
+     "B1",
+     "E4",
+     29
+    ],
+    [
+     "E4",
+     "B4",
+     7
+    ],
+    [
+     "B4",
+     "E5",
+     5
+    ]
+   ],
+   "files_per_pitch_median": 1.0,
+   "envelope": {
+    "decaying": 2,
+    "sustained": 2,
+    "percussive": 4
+   },
+   "centroid_hz_median": 1424.5,
+   "level_db_median": -36.1,
+   "lead_silence_s_median": 0.141,
+   "attack_s_median": 2.576,
+   "duration_s_median": 17.143,
+   "flags": {
+    "cut_off_ending": 8,
+    "silent_files": 2
+   }
+  },
+  "ORIAH Dlala IPiano Amapiano Vibes WAV MiDi-ARCADiA/Kit_3_112BPM/OneShot": {
+   "files": 11,
+   "errors": 0,
+   "minutes": 0.44,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT",
+    "PCM_16",
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    1,
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "articulations": {
+    "closed": 1,
+    "open": 1
+   },
+   "envelope": {
+    "percussive": 6,
+    "decaying": 3,
+    "long-decay": 1,
+    "sustained": 1
+   },
+   "centroid_hz_median": 7569,
+   "level_db_median": -23.4,
+   "lead_silence_s_median": 0.0,
+   "attack_s_median": 0.016,
+   "duration_s_median": 0.439,
+   "flags": {
+    "dual_mono_files": 3,
+    "cut_off_ending": 6,
+    "clipped_files": 3
+   }
+  },
+  "ORIAH Dlala IPiano Amapiano Vibes WAV MiDi-ARCADiA/Kit_3_112BPM/OneShot/Vocal Chants": {
+   "files": 2,
+   "errors": 0,
+   "minutes": 0.01,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "envelope": {
+    "percussive": 2
+   },
+   "centroid_hz_median": 3724.5,
+   "level_db_median": -17.0,
+   "lead_silence_s_median": 0.005,
+   "attack_s_median": 0.025,
+   "duration_s_median": 0.254,
+   "flags": {
+    "cut_off_ending": 2
+   }
+  },
+  "ORIAH Dlala IPiano Amapiano Vibes WAV MiDi-ARCADiA/Kit_3_112BPM/Vocals & Others loops": {
+   "files": 2,
+   "errors": 0,
+   "minutes": 0.57,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.5,
+   "pitch_range": [
+    "A6",
+    "A6"
+   ],
+   "distinct_pitches": 1,
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "percussive": 2
+   },
+   "centroid_hz_median": 5184.5,
+   "level_db_median": -38.75,
+   "lead_silence_s_median": 0.155,
+   "attack_s_median": 2.3,
+   "duration_s_median": 17.143,
+   "flags": {
+    "cut_off_ending": 1
+   }
+  },
+  "ORIAH Dlala IPiano Amapiano Vibes WAV MiDi-ARCADiA/Kit_4_112BPM/Bass Loops": {
+   "files": 6,
+   "errors": 0,
+   "minutes": 1.71,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.5,
+   "pitch_range": [
+    "F1",
+    "F2"
+   ],
+   "distinct_pitches": 3,
+   "gaps_over_4_semitones": [
+    [
+     "F1",
+     "A#1",
+     5
+    ],
+    [
+     "A#1",
+     "F2",
+     7
+    ]
+   ],
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "decaying": 2,
+    "sustained": 4
+   },
+   "centroid_hz_median": 249.0,
+   "level_db_median": -20.5,
+   "lead_silence_s_median": 0.0,
+   "attack_s_median": 1.619,
+   "duration_s_median": 17.143,
+   "flags": {
+    "cut_off_ending": 6
+   }
+  },
+  "ORIAH Dlala IPiano Amapiano Vibes WAV MiDi-ARCADiA/Kit_4_112BPM/Demo": {
+   "files": 1,
+   "errors": 0,
+   "minutes": 3.07,
+   "formats": [
+    "MP3"
+   ],
+   "subtypes": [
+    "MPEG_LAYER_III"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "envelope": {
+    "percussive": 1
+   },
+   "centroid_hz_median": 2410,
+   "level_db_median": -11.1,
+   "lead_silence_s_median": 0.03,
+   "attack_s_median": 0.02,
+   "duration_s_median": 184.169,
+   "flags": {}
+  },
+  "ORIAH Dlala IPiano Amapiano Vibes WAV MiDi-ARCADiA/Kit_4_112BPM/Drum Loops": {
+   "files": 14,
+   "errors": 0,
+   "minutes": 4.0,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "articulations": {
+    "rim": 2
+   },
+   "envelope": {
+    "percussive": 14
+   },
+   "centroid_hz_median": 5109.5,
+   "level_db_median": -35.65,
+   "lead_silence_s_median": 0.001,
+   "attack_s_median": 1.88,
+   "duration_s_median": 17.143,
+   "flags": {
+    "dual_mono_files": 3,
+    "cut_off_ending": 8
+   }
+  },
+  "ORIAH Dlala IPiano Amapiano Vibes WAV MiDi-ARCADiA/Kit_4_112BPM/Melody loops": {
+   "files": 12,
+   "errors": 0,
+   "minutes": 3.43,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.67,
+   "pitch_range": [
+    "A#2",
+    "D6"
+   ],
+   "distinct_pitches": 6,
+   "gaps_over_4_semitones": [
+    [
+     "A#2",
+     "F3",
+     7
+    ],
+    [
+     "F3",
+     "D#4",
+     10
+    ],
+    [
+     "F4",
+     "F5",
+     12
+    ],
+    [
+     "F5",
+     "D6",
+     9
+    ]
+   ],
+   "files_per_pitch_median": 1.0,
+   "envelope": {
+    "percussive": 8,
+    "decaying": 2,
+    "sustained": 2
+   },
+   "centroid_hz_median": 2338.0,
+   "level_db_median": -35.1,
+   "lead_silence_s_median": 0.268,
+   "attack_s_median": 1.753,
+   "duration_s_median": 17.143,
+   "flags": {
+    "cut_off_ending": 12
+   }
+  },
+  "ORIAH Dlala IPiano Amapiano Vibes WAV MiDi-ARCADiA/Kit_4_112BPM/OneShot": {
+   "files": 15,
+   "errors": 0,
+   "minutes": 0.21,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT",
+    "PCM_16",
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    1,
+    2
+   ],
+   "pitched_ratio": 0.13,
+   "pitch_range": [
+    "E2",
+    "D4"
+   ],
+   "distinct_pitches": 2,
+   "gaps_over_4_semitones": [
+    [
+     "E2",
+     "D4",
+     22
+    ]
+   ],
+   "files_per_pitch_median": 1.0,
+   "articulations": {
+    "muted": 1,
+    "rim": 1
+   },
+   "envelope": {
+    "percussive": 14,
+    "sustained": 1
+   },
+   "centroid_hz_median": 4383,
+   "level_db_median": -18.8,
+   "lead_silence_s_median": 0.0,
+   "attack_s_median": 0.0,
+   "duration_s_median": 0.184,
+   "flags": {
+    "dual_mono_files": 3,
+    "cut_off_ending": 11,
+    "clipped_files": 3
+   }
+  },
+  "ORIAH Dlala IPiano Amapiano Vibes WAV MiDi-ARCADiA/Kit_4_112BPM/Vocals & Others loops": {
+   "files": 2,
+   "errors": 0,
+   "minutes": 1.04,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 1.0,
+   "pitch_range": [
+    "A4",
+    "D6"
+   ],
+   "distinct_pitches": 2,
+   "gaps_over_4_semitones": [
+    [
+     "A4",
+     "D6",
+     17
+    ]
+   ],
+   "files_per_pitch_median": 1.0,
+   "envelope": {
+    "percussive": 2
+   },
+   "centroid_hz_median": 1976.5,
+   "level_db_median": -28.05,
+   "lead_silence_s_median": 0.137,
+   "attack_s_median": 1.503,
+   "duration_s_median": 31.072,
+   "flags": {
+    "cut_off_ending": 2
+   }
+  },
+  "ORIAH Dlala IPiano Amapiano Vibes WAV MiDi-ARCADiA/Kit_5_115BPM/Bass Loops": {
+   "files": 2,
+   "errors": 0,
+   "minutes": 1.11,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT",
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.5,
+   "pitch_range": [
+    "C#1",
+    "C#1"
+   ],
+   "distinct_pitches": 1,
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "decaying": 1,
+    "percussive": 1
+   },
+   "centroid_hz_median": 96.0,
+   "level_db_median": -11.05,
+   "lead_silence_s_median": 0.131,
+   "attack_s_median": 1.33,
+   "duration_s_median": 33.391,
+   "flags": {
+    "dual_mono_files": 2,
+    "cut_off_ending": 1
+   }
+  },
+  "ORIAH Dlala IPiano Amapiano Vibes WAV MiDi-ARCADiA/Kit_5_115BPM/Demo": {
+   "files": 1,
+   "errors": 0,
+   "minutes": 2.48,
+   "formats": [
+    "MP3"
+   ],
+   "subtypes": [
+    "MPEG_LAYER_III"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "envelope": {
+    "percussive": 1
+   },
+   "centroid_hz_median": 2279,
+   "level_db_median": -12.6,
+   "lead_silence_s_median": 0.026,
+   "attack_s_median": 0.024,
+   "duration_s_median": 148.537,
+   "flags": {
+    "cut_off_ending": 1
+   }
+  },
+  "ORIAH Dlala IPiano Amapiano Vibes WAV MiDi-ARCADiA/Kit_5_115BPM/Drum Loops/New folder": {
+   "files": 17,
+   "errors": 0,
+   "minutes": 4.73,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "articulations": {
+    "rim": 3,
+    "roll": 2
+   },
+   "envelope": {
+    "percussive": 15,
+    "long-decay": 1
+   },
+   "centroid_hz_median": 2447.0,
+   "level_db_median": -33.15,
+   "lead_silence_s_median": 0.002,
+   "attack_s_median": 2.09,
+   "duration_s_median": 16.696,
+   "flags": {
+    "dual_mono_files": 2,
+    "cut_off_ending": 5,
+    "silent_files": 1
+   }
+  },
+  "ORIAH Dlala IPiano Amapiano Vibes WAV MiDi-ARCADiA/Kit_5_115BPM/Melody loops": {
+   "files": 16,
+   "errors": 0,
+   "minutes": 8.66,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.44,
+   "pitch_range": [
+    "A#3",
+    "D#5"
+   ],
+   "distinct_pitches": 4,
+   "gaps_over_4_semitones": [
+    [
+     "A#3",
+     "D#4",
+     5
+    ],
+    [
+     "F#4",
+     "D#5",
+     9
+    ]
+   ],
+   "files_per_pitch_median": 1.5,
+   "envelope": {
+    "decaying": 6,
+    "percussive": 3,
+    "sustained": 7
+   },
+   "centroid_hz_median": 2158.0,
+   "level_db_median": -28.55,
+   "lead_silence_s_median": 0.009,
+   "attack_s_median": 1.691,
+   "duration_s_median": 33.391,
+   "flags": {
+    "cut_off_ending": 14
+   }
+  },
+  "ORIAH Dlala IPiano Amapiano Vibes WAV MiDi-ARCADiA/Kit_5_115BPM/OneShot": {
+   "files": 12,
+   "errors": 0,
+   "minutes": 0.19,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT",
+    "PCM_16",
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    1,
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "articulations": {
+    "rim": 1
+   },
+   "envelope": {
+    "percussive": 11,
+    "sustained": 1
+   },
+   "centroid_hz_median": 4568.0,
+   "level_db_median": -22.15,
+   "lead_silence_s_median": 0.0,
+   "attack_s_median": 0.0,
+   "duration_s_median": 0.339,
+   "flags": {
+    "dual_mono_files": 1,
+    "cut_off_ending": 8
+   }
+  },
+  "ORIAH Dlala IPiano Amapiano Vibes WAV MiDi-ARCADiA/Kit_5_115BPM/Vocals & Others loops": {
+   "files": 1,
+   "errors": 0,
+   "minutes": 0.56,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 1.0,
+   "pitch_range": [
+    "F4",
+    "F4"
+   ],
+   "distinct_pitches": 1,
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "decaying": 1
+   },
+   "centroid_hz_median": 3752,
+   "level_db_median": -26.9,
+   "lead_silence_s_median": 0.005,
+   "attack_s_median": 2.805,
+   "duration_s_median": 33.391,
+   "flags": {}
+  }
+ }
+}

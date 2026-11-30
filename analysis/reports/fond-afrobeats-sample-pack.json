@@ -1,0 +1,550 @@
+{
+ "pack": "fond-afrobeats-sample-pack",
+ "tier": "research-private",
+ "summary": {
+  "files": 56,
+  "errors": 0,
+  "minutes": 16.73,
+  "formats": [
+   "WAV"
+  ],
+  "subtypes": [
+   "FLOAT",
+   "PCM_16",
+   "PCM_24"
+  ],
+  "sample_rates": [
+   44100,
+   48000
+  ],
+  "channels": [
+   2
+  ],
+  "pitched_ratio": 0.45,
+  "pitch_range": [
+   "G1",
+   "B5"
+  ],
+  "distinct_pitches": 17,
+  "gaps_over_4_semitones": [
+   [
+    "E2",
+    "B3",
+    19
+   ],
+   [
+    "C5",
+    "B5",
+    11
+   ]
+  ],
+  "files_per_pitch_median": 1,
+  "articulations": {
+   "swell": 1
+  },
+  "envelope": {
+   "decaying": 26,
+   "sustained": 16,
+   "percussive": 12,
+   "long-decay": 2
+  },
+  "centroid_hz_median": 970.5,
+  "level_db_median": -24.35,
+  "lead_silence_s_median": 0.003,
+  "attack_s_median": 0.982,
+  "duration_s_median": 12.729,
+  "flags": {
+   "dual_mono_files": 6,
+   "cut_off_ending": 51
+  },
+  "sfz_files": 0
+ },
+ "groups": {
+  "Fond Afrobeats Sample Pack/Melodies": {
+   "files": 10,
+   "errors": 0,
+   "minutes": 5.53,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT",
+    "PCM_24"
+   ],
+   "sample_rates": [
+    48000
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.4,
+   "pitch_range": [
+    "G1",
+    "D#4"
+   ],
+   "distinct_pitches": 3,
+   "gaps_over_4_semitones": [
+    [
+     "G1",
+     "C#4",
+     30
+    ]
+   ],
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "decaying": 6,
+    "sustained": 4
+   },
+   "centroid_hz_median": 856.5,
+   "level_db_median": -19.5,
+   "lead_silence_s_median": 0.001,
+   "attack_s_median": 1.23,
+   "duration_s_median": 37.547,
+   "flags": {
+    "dual_mono_files": 1,
+    "cut_off_ending": 10
+   }
+  },
+  "Fond Afrobeats Sample Pack/Stems/Anoti (Gminor 105PM)": {
+   "files": 6,
+   "errors": 0,
+   "minutes": 1.83,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT",
+    "PCM_24"
+   ],
+   "sample_rates": [
+    48000
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.67,
+   "pitch_range": [
+    "D2",
+    "A#4"
+   ],
+   "distinct_pitches": 4,
+   "gaps_over_4_semitones": [
+    [
+     "D2",
+     "D#4",
+     25
+    ]
+   ],
+   "files_per_pitch_median": 1.0,
+   "envelope": {
+    "decaying": 5,
+    "percussive": 1
+   },
+   "centroid_hz_median": 834.0,
+   "level_db_median": -29.9,
+   "lead_silence_s_median": 0.0,
+   "attack_s_median": 0.574,
+   "duration_s_median": 9.171,
+   "flags": {
+    "cut_off_ending": 6
+   }
+  },
+  "Fond Afrobeats Sample Pack/Stems/Banna Kgotlha (Bminor 90BPM)": {
+   "files": 4,
+   "errors": 0,
+   "minutes": 1.07,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT",
+    "PCM_16",
+    "PCM_24"
+   ],
+   "sample_rates": [
+    48000
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.5,
+   "pitch_range": [
+    "A1",
+    "B3"
+   ],
+   "distinct_pitches": 2,
+   "gaps_over_4_semitones": [
+    [
+     "A1",
+     "B3",
+     26
+    ]
+   ],
+   "files_per_pitch_median": 1.0,
+   "envelope": {
+    "decaying": 3,
+    "sustained": 1
+   },
+   "centroid_hz_median": 1593.5,
+   "level_db_median": -18.95,
+   "lead_silence_s_median": 0.005,
+   "attack_s_median": 2.028,
+   "duration_s_median": 16.011,
+   "flags": {
+    "dual_mono_files": 2,
+    "cut_off_ending": 4
+   }
+  },
+  "Fond Afrobeats Sample Pack/Stems/Cleopatra (Eminor 102BPM)": {
+   "files": 4,
+   "errors": 0,
+   "minutes": 0.87,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT"
+   ],
+   "sample_rates": [
+    44100,
+    48000
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.5,
+   "pitch_range": [
+    "G1",
+    "E2"
+   ],
+   "distinct_pitches": 2,
+   "gaps_over_4_semitones": [
+    [
+     "G1",
+     "E2",
+     9
+    ]
+   ],
+   "files_per_pitch_median": 1.0,
+   "envelope": {
+    "decaying": 1,
+    "sustained": 2,
+    "long-decay": 1
+   },
+   "centroid_hz_median": 1342.5,
+   "level_db_median": -17.45,
+   "lead_silence_s_median": 0.004,
+   "attack_s_median": 2.557,
+   "duration_s_median": 12.099,
+   "flags": {
+    "dual_mono_files": 1,
+    "cut_off_ending": 3
+   }
+  },
+  "Fond Afrobeats Sample Pack/Stems/Discipline is Key (C#minor 95BPM)": {
+   "files": 5,
+   "errors": 0,
+   "minutes": 1.23,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT",
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100,
+    48000
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.6,
+   "pitch_range": [
+    "G#1",
+    "G#4"
+   ],
+   "distinct_pitches": 3,
+   "gaps_over_4_semitones": [
+    [
+     "G#1",
+     "E2",
+     8
+    ],
+    [
+     "E2",
+     "G#4",
+     28
+    ]
+   ],
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "sustained": 3,
+    "percussive": 1,
+    "decaying": 1
+   },
+   "centroid_hz_median": 1104,
+   "level_db_median": -24.8,
+   "lead_silence_s_median": 0.009,
+   "attack_s_median": 0.961,
+   "duration_s_median": 17.944,
+   "flags": {
+    "dual_mono_files": 2,
+    "cut_off_ending": 5
+   }
+  },
+  "Fond Afrobeats Sample Pack/Stems/Es'khaleni (C#minor 97BPM)": {
+   "files": 5,
+   "errors": 0,
+   "minutes": 0.59,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT",
+    "PCM_24"
+   ],
+   "sample_rates": [
+    48000
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.6,
+   "pitch_range": [
+    "G#1",
+    "B4"
+   ],
+   "distinct_pitches": 3,
+   "gaps_over_4_semitones": [
+    [
+     "G#1",
+     "D#4",
+     31
+    ],
+    [
+     "D#4",
+     "B4",
+     8
+    ]
+   ],
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "decaying": 3,
+    "percussive": 1,
+    "sustained": 1
+   },
+   "centroid_hz_median": 992,
+   "level_db_median": -22.8,
+   "lead_silence_s_median": 0.0,
+   "attack_s_median": 1.9,
+   "duration_s_median": 4.953,
+   "flags": {
+    "cut_off_ending": 5
+   }
+  },
+  "Fond Afrobeats Sample Pack/Stems/Giza (Aminor 98BPM)": {
+   "files": 5,
+   "errors": 0,
+   "minutes": 1.07,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    48000
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.6,
+   "pitch_range": [
+    "G1",
+    "A4"
+   ],
+   "distinct_pitches": 3,
+   "gaps_over_4_semitones": [
+    [
+     "G1",
+     "E4",
+     33
+    ],
+    [
+     "E4",
+     "A4",
+     5
+    ]
+   ],
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "sustained": 1,
+    "percussive": 4
+   },
+   "centroid_hz_median": 1152,
+   "level_db_median": -24.8,
+   "lead_silence_s_median": 0.029,
+   "attack_s_median": 0.977,
+   "duration_s_median": 10.309,
+   "flags": {
+    "cut_off_ending": 4
+   }
+  },
+  "Fond Afrobeats Sample Pack/Stems/Iconic (F#major 105BPM)": {
+   "files": 3,
+   "errors": 0,
+   "minutes": 0.7,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100,
+    48000
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.33,
+   "pitch_range": [
+    "D#4",
+    "D#4"
+   ],
+   "distinct_pitches": 1,
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "decaying": 1,
+    "percussive": 1,
+    "sustained": 1
+   },
+   "centroid_hz_median": 1779,
+   "level_db_median": -18.5,
+   "lead_silence_s_median": 0.002,
+   "attack_s_median": 0.738,
+   "duration_s_median": 14.769,
+   "flags": {
+    "cut_off_ending": 2
+   }
+  },
+  "Fond Afrobeats Sample Pack/Stems/In Betweeners (Amajor 95BPM)": {
+   "files": 4,
+   "errors": 0,
+   "minutes": 0.67,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT",
+    "PCM_24"
+   ],
+   "sample_rates": [
+    48000
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.25,
+   "pitch_range": [
+    "B1",
+    "B1"
+   ],
+   "distinct_pitches": 1,
+   "files_per_pitch_median": 1,
+   "articulations": {
+    "swell": 1
+   },
+   "envelope": {
+    "decaying": 3,
+    "percussive": 1
+   },
+   "centroid_hz_median": 611.0,
+   "level_db_median": -23.15,
+   "lead_silence_s_median": 0.005,
+   "attack_s_median": 1.46,
+   "duration_s_median": 10.105,
+   "flags": {
+    "cut_off_ending": 4
+   }
+  },
+  "Fond Afrobeats Sample Pack/Stems/Mood (Cminor 100BPM)": {
+   "files": 5,
+   "errors": 0,
+   "minutes": 1.03,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT",
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100,
+    48000
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "envelope": {
+    "sustained": 2,
+    "decaying": 2,
+    "long-decay": 1
+   },
+   "centroid_hz_median": 1531,
+   "level_db_median": -23.8,
+   "lead_silence_s_median": 0.021,
+   "attack_s_median": 0.199,
+   "duration_s_median": 9.622,
+   "flags": {
+    "cut_off_ending": 5
+   }
+  },
+  "Fond Afrobeats Sample Pack/Stems/No Wahala (Gmajor 100BPM)": {
+   "files": 5,
+   "errors": 0,
+   "minutes": 2.15,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT"
+   ],
+   "sample_rates": [
+    48000
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.4,
+   "pitch_range": [
+    "C5",
+    "B5"
+   ],
+   "distinct_pitches": 2,
+   "gaps_over_4_semitones": [
+    [
+     "C5",
+     "B5",
+     11
+    ]
+   ],
+   "files_per_pitch_median": 1.0,
+   "envelope": {
+    "decaying": 1,
+    "sustained": 1,
+    "percussive": 3
+   },
+   "centroid_hz_median": 992,
+   "level_db_median": -32.8,
+   "lead_silence_s_median": 0.0,
+   "attack_s_median": 0.988,
+   "duration_s_median": 38.4,
+   "flags": {
+    "cut_off_ending": 3
+   }
+  }
+ }
+}

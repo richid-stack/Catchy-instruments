@@ -1,0 +1,500 @@
+{
+ "pack": "fond2",
+ "tier": "research-private",
+ "summary": {
+  "files": 49,
+  "errors": 0,
+  "minutes": 16.41,
+  "formats": [
+   "WAV"
+  ],
+  "subtypes": [
+   "FLOAT",
+   "PCM_24"
+  ],
+  "sample_rates": [
+   44100,
+   48000
+  ],
+  "channels": [
+   2
+  ],
+  "pitched_ratio": 0.29,
+  "pitch_range": [
+   "E1",
+   "F#5"
+  ],
+  "distinct_pitches": 12,
+  "gaps_over_4_semitones": [
+   [
+    "D2",
+    "C3",
+    10
+   ],
+   [
+    "C3",
+    "A3",
+    9
+   ],
+   [
+    "A3",
+    "D4",
+    5
+   ],
+   [
+    "E4",
+    "A4",
+    5
+   ],
+   [
+    "A4",
+    "F#5",
+    9
+   ]
+  ],
+  "files_per_pitch_median": 1.0,
+  "envelope": {
+   "decaying": 19,
+   "percussive": 19,
+   "sustained": 9
+  },
+  "centroid_hz_median": 982,
+  "level_db_median": -24.7,
+  "lead_silence_s_median": 0.002,
+  "attack_s_median": 1.373,
+  "duration_s_median": 17.15,
+  "flags": {
+   "dual_mono_files": 4,
+   "cut_off_ending": 34,
+   "silent_files": 2
+  },
+  "sfz_files": 0
+ },
+ "groups": {
+  "Fond Vol 2 Afrobeats Sample Pack/Melodies": {
+   "files": 10,
+   "errors": 0,
+   "minutes": 6.25,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT",
+    "PCM_24"
+   ],
+   "sample_rates": [
+    48000
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.2,
+   "pitch_range": [
+    "E1",
+    "G1"
+   ],
+   "distinct_pitches": 2,
+   "files_per_pitch_median": 1.0,
+   "envelope": {
+    "decaying": 5,
+    "percussive": 3,
+    "sustained": 2
+   },
+   "centroid_hz_median": 1182.0,
+   "level_db_median": -19.6,
+   "lead_silence_s_median": 0.002,
+   "attack_s_median": 1.083,
+   "duration_s_median": 36.922,
+   "flags": {
+    "cut_off_ending": 9
+   }
+  },
+  "Fond Vol 2 Afrobeats Sample Pack/Stems/Oh No (Aminor 112BPM)": {
+   "files": 4,
+   "errors": 0,
+   "minutes": 1.78,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100,
+    48000
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.25,
+   "pitch_range": [
+    "A3",
+    "A3"
+   ],
+   "distinct_pitches": 1,
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "decaying": 2,
+    "percussive": 2
+   },
+   "centroid_hz_median": 902.5,
+   "level_db_median": -31.75,
+   "lead_silence_s_median": 0.025,
+   "attack_s_median": 1.637,
+   "duration_s_median": 19.241,
+   "flags": {
+    "cut_off_ending": 1
+   }
+  },
+  "Fond Vol 2 Afrobeats Sample Pack/Stems/Oliver (Dminor 108BPM)": {
+   "files": 4,
+   "errors": 0,
+   "minutes": 0.82,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    48000
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "envelope": {
+    "percussive": 4
+   },
+   "centroid_hz_median": 1141.5,
+   "level_db_median": -33.25,
+   "lead_silence_s_median": 0.565,
+   "attack_s_median": 0.093,
+   "duration_s_median": 13.332,
+   "flags": {
+    "cut_off_ending": 3
+   }
+  },
+  "Fond Vol 2 Afrobeats Sample Pack/Stems/Ses'Fikile (A#major 108BPM)": {
+   "files": 6,
+   "errors": 0,
+   "minutes": 1.33,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT",
+    "PCM_24"
+   ],
+   "sample_rates": [
+    48000
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.33,
+   "pitch_range": [
+    "F1",
+    "A#1"
+   ],
+   "distinct_pitches": 2,
+   "gaps_over_4_semitones": [
+    [
+     "F1",
+     "A#1",
+     5
+    ]
+   ],
+   "files_per_pitch_median": 1.0,
+   "envelope": {
+    "percussive": 3,
+    "sustained": 1,
+    "decaying": 1
+   },
+   "centroid_hz_median": 704,
+   "level_db_median": -22.4,
+   "lead_silence_s_median": 0.0,
+   "attack_s_median": 2.12,
+   "duration_s_median": 8.889,
+   "flags": {
+    "dual_mono_files": 1,
+    "cut_off_ending": 5,
+    "silent_files": 1
+   }
+  },
+  "Fond Vol 2 Afrobeats Sample Pack/Stems/So Independent (Dminor 100BPM)": {
+   "files": 3,
+   "errors": 0,
+   "minutes": 0.85,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT",
+    "PCM_24"
+   ],
+   "sample_rates": [
+    48000
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "envelope": {
+    "percussive": 3
+   },
+   "centroid_hz_median": 1178,
+   "level_db_median": -32.1,
+   "lead_silence_s_median": 0.0,
+   "attack_s_median": 1.295,
+   "duration_s_median": 19.081,
+   "flags": {
+    "cut_off_ending": 1
+   }
+  },
+  "Fond Vol 2 Afrobeats Sample Pack/Stems/Solitude (Gmajor 105BPM)": {
+   "files": 3,
+   "errors": 0,
+   "minutes": 1.06,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    48000
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.67,
+   "pitch_range": [
+    "C2",
+    "C3"
+   ],
+   "distinct_pitches": 2,
+   "gaps_over_4_semitones": [
+    [
+     "C2",
+     "C3",
+     12
+    ]
+   ],
+   "files_per_pitch_median": 1.0,
+   "envelope": {
+    "decaying": 2,
+    "sustained": 1
+   },
+   "centroid_hz_median": 821,
+   "level_db_median": -24.8,
+   "lead_silence_s_median": 0.0,
+   "attack_s_median": 2.03,
+   "duration_s_median": 18.149,
+   "flags": {
+    "cut_off_ending": 3
+   }
+  },
+  "Fond Vol 2 Afrobeats Sample Pack/Stems/Standing Ovation (Gminor 96BPM)": {
+   "files": 3,
+   "errors": 0,
+   "minutes": 0.59,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT"
+   ],
+   "sample_rates": [
+    44100,
+    48000
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "envelope": {
+    "decaying": 2
+   },
+   "centroid_hz_median": 431.5,
+   "level_db_median": -12.55,
+   "lead_silence_s_median": 0.003,
+   "attack_s_median": 1.272,
+   "duration_s_median": 9.997,
+   "flags": {
+    "dual_mono_files": 2,
+    "silent_files": 1
+   }
+  },
+  "Fond Vol 2 Afrobeats Sample Pack/Stems/Symbolic (Eminor 103BPM)": {
+   "files": 5,
+   "errors": 0,
+   "minutes": 1.23,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT",
+    "PCM_24"
+   ],
+   "sample_rates": [
+    48000
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.6,
+   "pitch_range": [
+    "D2",
+    "F#5"
+   ],
+   "distinct_pitches": 3,
+   "gaps_over_4_semitones": [
+    [
+     "D2",
+     "A4",
+     31
+    ],
+    [
+     "A4",
+     "F#5",
+     9
+    ]
+   ],
+   "files_per_pitch_median": 1,
+   "envelope": {
+    "decaying": 2,
+    "percussive": 1,
+    "sustained": 2
+   },
+   "centroid_hz_median": 1424,
+   "level_db_median": -46.7,
+   "lead_silence_s_median": 0.0,
+   "attack_s_median": 1.64,
+   "duration_s_median": 9.32,
+   "flags": {
+    "dual_mono_files": 1,
+    "cut_off_ending": 5
+   }
+  },
+  "Fond Vol 2 Afrobeats Sample Pack/Stems/Twinkle Twinkle (Cmajor 106BPM)": {
+   "files": 3,
+   "errors": 0,
+   "minutes": 0.45,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    48000
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.67,
+   "pitch_range": [
+    "F1",
+    "E4"
+   ],
+   "distinct_pitches": 2,
+   "gaps_over_4_semitones": [
+    [
+     "F1",
+     "E4",
+     35
+    ]
+   ],
+   "files_per_pitch_median": 1.0,
+   "envelope": {
+    "percussive": 1,
+    "decaying": 2
+   },
+   "centroid_hz_median": 477,
+   "level_db_median": -27.0,
+   "lead_silence_s_median": 0.085,
+   "attack_s_median": 0.365,
+   "duration_s_median": 9.063,
+   "flags": {
+    "cut_off_ending": 1
+   }
+  },
+  "Fond Vol 2 Afrobeats Sample Pack/Stems/Victoria Falls (Aminor 105BPM)": {
+   "files": 5,
+   "errors": 0,
+   "minutes": 1.14,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    48000
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.4,
+   "pitch_range": [
+    "C2",
+    "D4"
+   ],
+   "distinct_pitches": 2,
+   "gaps_over_4_semitones": [
+    [
+     "C2",
+     "D4",
+     26
+    ]
+   ],
+   "files_per_pitch_median": 1.0,
+   "envelope": {
+    "sustained": 2,
+    "decaying": 2,
+    "percussive": 1
+   },
+   "centroid_hz_median": 1389,
+   "level_db_median": -26.8,
+   "lead_silence_s_median": 0.002,
+   "attack_s_median": 2.619,
+   "duration_s_median": 9.153,
+   "flags": {
+    "cut_off_ending": 3
+   }
+  },
+  "Fond Vol 2 Afrobeats Sample Pack/Stems/Wherever You Are (Eminor 106BPM)": {
+   "files": 3,
+   "errors": 0,
+   "minutes": 0.91,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "FLOAT",
+    "PCM_24"
+   ],
+   "sample_rates": [
+    48000
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.0,
+   "envelope": {
+    "sustained": 1,
+    "percussive": 1,
+    "decaying": 1
+   },
+   "centroid_hz_median": 761,
+   "level_db_median": -25.7,
+   "lead_silence_s_median": 0.007,
+   "attack_s_median": 0.35,
+   "duration_s_median": 9.079,
+   "flags": {
+    "cut_off_ending": 3
+   }
+  }
+ }
+}
