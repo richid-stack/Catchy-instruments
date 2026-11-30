@@ -1647,5 +1647,46 @@ class AfrobeatHornsTests(unittest.TestCase):
         self.assertTrue(self.inst.manifest["distributable"])
 
 
+class AfrobeatsGrooveTests(unittest.TestCase):
+    """The drum grooves read from real loops (instrument-builder/afrobeats_grooves.py) and the demo built on them."""
+
+    @classmethod
+    def setUpClass(cls):
+        import afrobeats_grooves
+        import demo_afrobeats
+        cls.grooves = afrobeats_grooves.GROOVES
+        cls.demo = demo_afrobeats
+
+    def test_every_role_is_four_bars_of_sixteen_steps(self):
+        self.assertGreaterEqual(len(self.grooves), 5)
+        for name, g in self.grooves.items():
+            for role, spec in g["roles"].items():
+                self.assertEqual(len(spec["rows"]), 4, (name, role))
+                for row in spec["rows"]:
+                    self.assertEqual(len(row), 16, (name, role))
+                    self.assertTrue(set(row) <= set(".123456789"), (name, role, row))
+
+    def test_snare_sits_on_the_last_sixteenth_of_beat_one_not_on_beat_two(self):
+        for name, g in self.grooves.items():
+            for role, spec in g["roles"].items():
+                if not role.lower().startswith("snare"):
+                    continue
+                on3 = sum(row[3] != "." for row in spec["rows"])
+                on4 = sum(row[4] != "." for row in spec["rows"])
+                if role.lower() in ("snare", "snare 1"):
+                    self.assertGreaterEqual(on3, 3, (name, role))
+                    self.assertEqual(on4, 0, (name, role))
+
+    def test_demo_drums_use_only_kit_keys_and_leave_beat_two_to_the_syncopation(self):
+        notes = self.demo.drums(self.demo.lcg(7))
+        keys = {n[2] for n in notes}
+        self.assertTrue({36, 38, 39, 46, 54, 55} <= keys)
+        self.assertTrue(all(36 <= k <= 71 for k in keys), sorted(keys))
+        step = self.demo.STEP
+        snares = [round((n[0] % 4.0) / step) % 16 for n in notes if n[2] == 39]
+        self.assertGreater(snares.count(3), snares.count(4))
+        self.assertEqual(snares.count(4), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

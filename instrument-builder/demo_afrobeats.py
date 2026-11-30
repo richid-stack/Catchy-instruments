@@ -3,13 +3,14 @@
 
     python3 -I instrument-builder/demo_afrobeats.py --out-dir generated-instruments/afrobeat/demo
 
+Also writes grooves/<name>-<bpm>bpm.mid, each real groove on its own for the Afrobeat kit.
 Writes drums.mid (Afrobeat Drums keys), bass.mid, guitar.mid (a palm-muted single-note ostinato), lick.mid (pentatonic answers) and melody.mid (a long singing line), keys.mid (a soft sustained bed),
 hook.mid (a sparse high call-and-response line) and band.mid, which has them all on separate MIDI channels (drums 10,
 bass 1, guitar 2, keys 3, hook 4, lick 5, melody 6) for an all-in-one instrument's parts.
 
-The pattern follows how modern Afrobeats is usually programmed: kick on 1, the "and" of 2 and 3 (with a pickup every other
-bar), clap and snare on 2 and 4, straight eighth hats with a light swing, a shaker in sixteenths that alternates down and up
-strokes, a 3-2 clave, sparse congas, a bouncy bass that follows the kick, and a palm-muted single-note guitar riff (six notes on a 3+3+2
+The drums are real: the groove is read from the Surge Afrobeats drum stems (afrobeats_grooves.py, made with analysis/drum_patterns.py),
+where the snare and clap sit on the last sixteenth of beat 1 and around beat 4, the kick on 1, the "and" of 2 and 3, and the
+shaker accents the last sixteenth of each beat. The bass follows that kick, and a palm-muted single-note guitar riff (six notes on a 3+3+2
 grid, a second rhythm every other bar) with pentatonic lick answers and a long melody line over the later bars. Layers come in one by one, as the arrangement of a
 real track does: guitar and shaker, then the beat, then bass, bed and percussion, then the hook.
 """
@@ -19,7 +20,10 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "audio-engine"))
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 from sampler.midi import write_midi  # noqa: E402
+from afrobeats_grooves import GROOVES  # noqa: E402
 
 BPM = 104.0
 BARS = 16
@@ -46,44 +50,48 @@ def _humanize(rnd, vel, spread=8):
     return max(1, min(127, int(vel + (next(rnd) - 0.5) * spread)))
 
 
-def drums(rnd):
+def groove_hits(rnd, name, roles, bar0, bars, dur=0.12):
+    """The hits of some roles of a real groove (afrobeats_grooves.py), repeated over `bars` bars from `bar0`."""
+    g = GROOVES[name]["roles"]
     out = []
+    for bar in range(bar0, bar0 + bars):
+        for role in roles:
+            spec = g[role]
+            row = spec["rows"][(bar - bar0) % 4]
+            for step, ch in enumerate(row):
+                if ch == ".":
+                    continue
+                vel = min(118, 36 + int(ch) * 10)
+                t = bar * 4.0 + step * STEP + (next(rnd) - 0.5) * 0.006
+                if spec["to"] == "shaker":
+                    keys = [(54 if step % 2 == 0 else 55, 1.0)]
+                else:
+                    keys = spec["to"]
+                for key, scale in keys:
+                    long = key in (36, 46)
+                    out.append((max(t, 0.0), 0.3 if key == 46 else (0.2 if long else dur), key, _humanize(rnd, vel * scale, 6)))
+    return out
 
-    def hit(bar, step, key, vel, dur=0.12, swing=False):
-        t = bar * 4.0 + step * STEP + (SW if swing else 0.0) + (next(rnd) - 0.5) * 0.008
-        out.append((max(t, 0.0), dur, key, _humanize(rnd, vel)))
 
-    for bar in range(BARS):
-        if bar >= 0:                                                   # shaker: sixteenths, down and up strokes, from the start
-            for step in range(16):
-                hit(bar, step, 54 if step % 2 == 0 else 55, (78, 52, 90, 52)[step % 4], swing=step % 2 == 1)
-        if bar >= 2:
-            for step, vel in ((0, 108), (6, 84), (8, 92)) + (((14, 66),) if bar % 2 else ()):
-                hit(bar, step, 36, vel, 0.2)
-            for step in (4, 12):
-                hit(bar, step, 39, 104, 0.2)
-                hit(bar, step, 38, 58, 0.2)
-            if bar % 2:
-                hit(bar, 13, 38, 38)                                   # ghost snare before the last beat
-                hit(bar, 10, 37, 46)
-            for step in range(0, 16, 2):
-                hit(bar, step, 42, 76 if step % 4 == 0 else 56, swing=step % 4 == 2)
-            if bar % 2:
-                hit(bar, 6, 46, 70, 0.3)
-        if bar >= 4:
-            for step, vel in ((0, 74), (2, 62), (6, 66), (12, 70), (14, 60)):     # 3-2 clave
-                hit(bar, step, 57, vel)
-            for step, key, vel in ((4, 61, 92), (8, 61, 86), (3, 62, 46), (6, 62, 42), (11, 62, 48)):
-                hit(bar, step, key, vel, 0.25)
-        if bar >= 8:
-            for step, vel in ((7, 62), (10, 58), (15, 66)):
-                hit(bar, step, 63, vel, 0.25)
-        if bar in (7, 11):                                             # short bongo fill
-            for j, key in enumerate((63, 64, 63)):
-                hit(bar, 13 + j, key, 66 + j * 6, 0.2)
-        if bar == BARS - 1:                                            # snare fill into the loop
-            for j, vel in enumerate((56, 70, 86, 104)):
-                hit(bar, 12 + j, 38, vel, 0.2)
+def drums(rnd):
+    """The real DELULU groove (107 bpm, from the Surge stems) as the spine, with EMPTY's hats and YGANA's congas laid over it later.
+
+    Snare and clap hit on the last sixteenth of beat 1 and around beat 4, kick on 1, the "and" of 2 and 3, the open hat just
+    before the bar line and the shaker accents the last sixteenth of every beat."""
+    out = groove_hits(rnd, "delulu", ("shaker", "rim", "tom"), 0, 4)                      # intro: shaker, rim and tom only
+    out += groove_hits(rnd, "delulu", ("Kick", "Snare", "rim", "shaker", "Open hat", "tom"), 4, 12)
+    out += groove_hits(rnd, "empty", ("Closed Hat",), 8, 8)
+    out += groove_hits(rnd, "ygana", ("Perc 1", "Perc 2", "Perc 3"), 8, 8, 0.25)
+    out += groove_hits(rnd, "dame", ("Snare 2",), 12, 3)                                  # a second snare line, the way DAME stacks them
+
+    def hit(bar, step, key, vel, dur=0.12):
+        out.append((bar * 4.0 + step * STEP + (next(rnd) - 0.5) * 0.008, dur, key, _humanize(rnd, vel)))
+
+    if True:                                                            # short bongo fill, then a snare fill into the loop
+        for j, key in enumerate((63, 64, 63)):
+            hit(11, 13 + j, key, 66 + j * 6, 0.2)
+        for j, vel in enumerate((56, 70, 86, 104)):
+            hit(BARS - 1, 12 + j, 38, vel, 0.2)
     return out
 
 
@@ -186,6 +194,11 @@ def main():
         print(f"wrote {name}.mid ({len(notes)} notes)")
     write_midi(os.path.join(args.out_dir, "band.mid"), band, bpm=BPM)
     print(f"wrote band.mid ({len(band)} notes on {len(PARTS)} channels)")
+    os.makedirs(os.path.join(args.out_dir, "grooves"), exist_ok=True)           # each real groove on its own, eight bars, for the Afrobeat kit
+    for name, g in GROOVES.items():
+        notes = groove_hits(lcg(3), name, tuple(g["roles"]), 0, 8)
+        write_midi(os.path.join(args.out_dir, "grooves", f"{name}-{g['bpm']}bpm.mid"), notes, bpm=float(g["bpm"]))
+    print(f"wrote {len(GROOVES)} groove loops to grooves/")
 
 
 if __name__ == "__main__":

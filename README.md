@@ -55,6 +55,12 @@ tracks from the user's own packs: per-instrument loudness balance against real d
 real Afrobeats master (a gentle match EQ, in the scratch mixing tools). That is how the shaker, hats and top end of the Afrobeats demo
 were found to be too loud.
 
+**Drum patterns from real loops.** `analysis/drum_patterns.py` reads the hit positions out of drum loops and stems and prints them
+as a sixteenth-note grid (loudness digit per step, bars as rows). The five Surge Afrobeats drum stem sets in the user's packs (and the
+Afroplug loops) all put the snare/clap on the last sixteenth of beat 1 and around beat 4, not on beats 2 and 4: that is what separates
+modern Afrobeats from R&B or pop. `instrument-builder/afrobeats_grooves.py` keeps those grooves (rhythm only, no audio) and
+`demo_afrobeats.py` plays them on the Afrobeat kit; `demo/grooves/` has each one as an eight-bar MIDI loop.
+
 **Mastering.** `audio-engine/master.py` takes a finished WAV to a loudness target without clipping:
 `python3 -I audio-engine/master.py --in mix.wav --out mix-master.wav --preset warm --lufs -14 --ceiling -1`.
 The audio is brought to a fixed working level, a preset chain runs (`clean`, `warm`, `open` or `heavy`: EQ, glue
