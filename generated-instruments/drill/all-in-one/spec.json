@@ -1,7 +1,7 @@
 {
  "name": "Drill All-in-One",
  "genre": "drill",
- "description": "The whole drill set in one instrument: drums, sliding 808s and cold, cinematic keys, bells, pads, flutes, strings, guitars and synths from real one-shot recordings. Every patch is here, named by instrument, and the parts play a full band from one MIDI file: channel 10 drums, 1 808, 2 keys, 3 pad, 4 bell, 5 lead.",
+ "description": "The whole drill set in one instrument: drums, sliding 808s and cold, cinematic keys, bells, pads, flutes, strings, guitars from played Trapstar parts and synths from real one-shot recordings. Every patch is here, named by instrument, and the parts play a full band from one MIDI file: channel 10 drums, 1 808, 2 keys, 3 pad, 4 bell, 5 lead, 6 guitar.",
  "default_part": "Drums",
  "instruments": [
   {
@@ -61,6 +61,19 @@
      "part": "flute_mellow",
      "demo": "demo/lead.mid",
      "target_lufs": -29.0
+    }
+   ]
+  },
+  {
+   "dir": "guitar",
+   "label": "Guitar",
+   "parts": [
+    {
+     "name": "Guitar",
+     "channel": 5,
+     "part": "dark_lofi",
+     "demo": "demo/guitar.mid",
+     "target_lufs": -27.0
     }
    ]
   }

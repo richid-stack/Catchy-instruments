@@ -1673,7 +1673,7 @@ class TrapDrillDemoTests(unittest.TestCase):
             self.assertTrue(all(len(row) == 48 for row in hat["rows"]))
 
     def test_demo_parts_stay_inside_the_patch_ranges(self):
-        ranges = {"808": (21, 60), "keys": (48, 72), "pad": (53, 86), "bell": (60, 84), "lead": (48, 84)}
+        ranges = {"808": (21, 60), "keys": (48, 72), "pad": (53, 86), "bell": (60, 84), "lead": (48, 84), "guitar": (40, 76)}
         for style in ("trap", "drill"):
             _, parts = self.demo.build(style)
             for name, notes in parts:
@@ -1807,6 +1807,57 @@ class RnbTaneVoyageTests(unittest.TestCase):
             keys = inst.patches[pid].by_key
             lo, hi = min(keys), max(keys)
             self.assertTrue(all(lo <= n[2] <= hi for n in notes), (pid, sorted({n[2] for n in notes}), lo, hi))
+
+
+@unittest.skipUnless(all((ROOT / "generated-instruments" / g / "guitar" / "instrument.private.json").exists() for g in ("trap", "drill")),
+                     "the private Trapstar guitars are not built here")
+class TrapDrillGuitarTests(unittest.TestCase):
+    """Trap and drill guitars cut from the played parts in the Trapstar Guitar Beats V2 stems (research-private)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.insts = {g: Instrument.load(str(ROOT / "generated-instruments" / g / "guitar" / "instrument.private.json")) for g in ("trap", "drill")}
+        cls.engs = {g: Engine(i, str(ROOT / "datasets"), sr=SR) for g, i in cls.insts.items()}
+
+    def test_private_with_the_right_source(self):
+        for g, inst in self.insts.items():
+            self.assertFalse(inst.manifest["distributable"], g)
+            self.assertEqual({c["pack"] for c in inst.manifest["credits"]}, {"harvest-guitar-loops"}, g)
+            self.assertEqual(set(inst.patches), {"clean", "dark_lofi", "palm_mute", "dream_wash"}, g)
+
+    def test_plays_in_tune_where_the_detector_locks_on(self):
+        for g, inst in self.insts.items():
+            for pid in ("clean", "palm_mute"):
+                found = 0
+                for key in (55, 60, 64, 67, 72):
+                    audio, _ = self.engs[g].render([Note(0.0, 1.0, key, 100)], patch=pid, tail_s=0.2, peak_limit=1e9)
+                    res = detect_pitch(audio.mean(axis=1), SR, int(0.05 * SR))
+                    if res.get("pitched"):
+                        found += 1
+                        self.assertLess(abs(res["pitch_midi"] - key) * 100, 20.0, (g, pid, key, res))
+                self.assertGreaterEqual(found, 3, (g, pid))
+
+    def test_levels_are_balanced_and_palm_mute_is_short(self):
+        for g, inst in self.insts.items():
+            for pid in inst.patches:
+                levels = []
+                for key in range(52, 77, 4):
+                    if key not in inst.patches[pid].by_key:
+                        continue
+                    audio, _ = self.engs[g].render([Note(0.0, 1.0, key, 100)], patch=pid, tail_s=0.1, peak_limit=1e9)
+                    levels.append(rms_db(audio.mean(axis=1)[int(0.02 * SR):int(0.22 * SR)]))
+                self.assertLess(max(levels) - min(levels), 7.0, (g, pid, [round(v, 1) for v in levels]))
+            tails = {}
+            for pid in ("clean", "palm_mute"):
+                audio, _ = self.engs[g].render([Note(0.0, 0.5, 60, 100)], patch=pid, tail_s=1.5, peak_limit=1e9)
+                tails[pid] = rms_db(audio.mean(axis=1)[int(0.9 * SR):int(1.2 * SR)])
+            self.assertLess(tails["palm_mute"], tails["clean"] - 6.0, g)
+
+    def test_echo_follows_the_genre_tempo(self):
+        for g, bpm in (("trap", 140), ("drill", 136)):
+            fx = next(p for p in self.insts[g].manifest["patches"] if p["id"] == "clean")["fx"]
+            delay = next(f for f in fx if f["type"] == "delay")
+            self.assertLess(abs(delay["time_ms"] - 60000 / bpm * 0.75), 1.5, g)
 
 
 if __name__ == "__main__":

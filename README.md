@@ -61,7 +61,14 @@ Afroplug loops) all put the snare/clap on the last sixteenth of beat 1 and aroun
 modern Afrobeats from R&B or pop. `instrument-builder/afrobeats_grooves.py` keeps those grooves (rhythm only, no audio) and
 `demo_afrobeats.py` plays them on the Afrobeat kit; `demo/grooves/` has each one as an eight-bar MIDI loop. Trap and drill work the
 same way (`trap_grooves.py`, `demo_trapdrill.py`): the SampleHub stems give a half-time snare on beat 3, a sparse syncopated kick and hat rolls
-that need triplet steps (`drum_patterns.py --spb 12`). `grooves.py` turns any such groove into MIDI.
+that need triplet steps (`drum_patterns.py --spb 12`). `grooves.py` turns any such groove into MIDI. A groove is a loop of several bars, so a demo
+takes whole phrases from it: the trap demo once used only the first four bars of an eight-bar loop whose snare moves, and the backbeat
+went missing, so the snare on beat 3 now comes from the steady loop in every bar and a test checks it.
+
+**Trap and drill guitars.** `generated-instruments/trap/guitar` and `drill/guitar` (Clean, Dark Lo-fi, Palm Mute, Dream Wash) are cut from the played
+guitar parts in the Trapstar Guitar Beats V2 stems with `harvest_loops.py` (118 clear notes over 25 pitches, plus 8 muted pitches). They are
+research-private builds. The echo is a dotted eighth at the genre's tempo (140 bpm trap, 136 bpm drill). The same stems' strings, brass and
+flute had too few clear pitches (2, 0 and 4) to play across a keyboard, so they were not used.
 
 **Mastering.** `audio-engine/master.py` takes a finished WAV to a loudness target without clipping:
 `python3 -I audio-engine/master.py --in mix.wav --out mix-master.wav --preset warm --lufs -14 --ceiling -1`.

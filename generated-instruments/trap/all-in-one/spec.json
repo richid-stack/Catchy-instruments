@@ -1,7 +1,7 @@
 {
  "name": "Trap All-in-One",
  "genre": "trap",
- "description": "The whole trap set in one instrument: drums, 808s and melodic keys, bells, pads, flutes, plucks and synths from real one-shot recordings. Every patch is here, named by instrument, and the parts play a full band from one MIDI file: channel 10 drums, 1 808, 2 keys, 3 pad, 4 bell, 5 lead.",
+ "description": "The whole trap set in one instrument: drums, 808s and melodic keys, bells, pads, flutes, plucks, synths and guitars from real one-shot recordings. Every patch is here, named by instrument, and the parts play a full band from one MIDI file: channel 10 drums, 1 808, 2 keys, 3 pad, 4 bell, 5 lead, 6 guitar.",
  "default_part": "Drums",
  "instruments": [
   {
@@ -61,6 +61,19 @@
      "part": "flute_sensei",
      "demo": "demo/lead.mid",
      "target_lufs": -29.0
+    }
+   ]
+  },
+  {
+   "dir": "guitar",
+   "label": "Guitar",
+   "parts": [
+    {
+     "name": "Guitar",
+     "channel": 5,
+     "part": "clean",
+     "demo": "demo/guitar.mid",
+     "target_lufs": -27.0
     }
    ]
   }
