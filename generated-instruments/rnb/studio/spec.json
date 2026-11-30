@@ -1,0 +1,290 @@
+{
+ "name": "R&B Studio Keys & Leads (Tane Voyage)",
+ "genre": "rnb",
+ "type": "keys",
+ "description": "Studio Rhodes, vibraphone and a soft synth lead made from the played parts in the Tane Voyage stems: every note cut out, tuned and mapped across the keyboard with velocity layers, with warm R&B effects.",
+ "default_patch": "studio_rhodes",
+ "match_loudness": true,
+ "target_rms_db": -22.0,
+ "measure": {
+  "keys": [
+   48,
+   84,
+   6
+  ],
+  "vel": 100,
+  "dur": 0.8,
+  "window_s": 0.6
+ },
+ "patches": [
+  {
+   "id": "studio_rhodes",
+   "name": "Studio Rhodes",
+   "note": "A played Rhodes cut from the stems: round, bell-like at soft velocities, with a slow chorus and a warm room.",
+   "source": {
+    "pack": "harvest-guitar-loops",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "include": "^rhodes2/",
+     "fill_velocity": true,
+     "level_scope": "key",
+     "key_span": 5
+    }
+   },
+   "balance": {
+    "keys": [
+     40,
+     84
+    ],
+    "max_db": 12,
+    "strength": 0.95,
+    "window_s": 0.15,
+    "passes": 3
+   },
+   "voice": {
+    "attack_s": 0.003,
+    "release_s": 0.6,
+    "highpass_hz": 70,
+    "dynamic_range_db": 26
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 90
+      },
+      {
+       "type": "low_shelf",
+       "freq": 220,
+       "gain_db": 1.5,
+       "slope": 0.8
+      },
+      {
+       "type": "peak",
+       "freq": 420,
+       "gain_db": -1.5,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 3500,
+       "gain_db": -1.5,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 9500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 3,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.4
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -26,
+     "ratio": 2.2,
+     "attack_ms": 18,
+     "release_ms": 160,
+     "knee_db": 6
+    },
+    {
+     "type": "chorus",
+     "rate_hz": 0.28,
+     "depth_ms": 3.5,
+     "delay_ms": 15,
+     "mix": 0.45,
+     "voices": 2
+    },
+    {
+     "type": "reverb",
+     "decay_s": 2.2,
+     "predelay_ms": 22,
+     "damping": 0.55,
+     "mix": 0.3,
+     "low_cut_hz": 240,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    }
+   ]
+  },
+  {
+   "id": "vibes",
+   "name": "Vibes",
+   "note": "Mellow vibraphone: soft mallets, a long ring and a dark plate, for slow R&B lines and bells.",
+   "source": {
+    "pack": "harvest-guitar-loops",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "include": "^vibes/",
+     "fill_velocity": true,
+     "level_scope": "key",
+     "key_span": 5
+    }
+   },
+   "balance": {
+    "keys": [
+     48,
+     80
+    ],
+    "max_db": 12,
+    "strength": 0.95,
+    "window_s": 0.15,
+    "passes": 3
+   },
+   "voice": {
+    "attack_s": 0.003,
+    "release_s": 1.4,
+    "highpass_hz": 120,
+    "dynamic_range_db": 24
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 160
+      },
+      {
+       "type": "high_shelf",
+       "freq": 5000,
+       "gain_db": -1.5,
+       "slope": 0.8
+      }
+     ]
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -26,
+     "ratio": 2.0,
+     "attack_ms": 14,
+     "release_ms": 150,
+     "knee_db": 6
+    },
+    {
+     "type": "delay",
+     "time_ms": 643,
+     "feedback": 0.3,
+     "mix": 0.14,
+     "lowpass_hz": 3200,
+     "highpass_hz": 300
+    },
+    {
+     "type": "reverb",
+     "decay_s": 2.8,
+     "predelay_ms": 24,
+     "damping": 0.5,
+     "mix": 0.4,
+     "low_cut_hz": 250,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    }
+   ]
+  },
+  {
+   "id": "soft_lead",
+   "name": "Soft Lead",
+   "note": "A smooth, played synth lead: round, slightly detuned by chorus, with an echo for slow R&B hooks.",
+   "source": {
+    "pack": "harvest-guitar-loops",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "include": "^tane_lead/",
+     "fill_velocity": true,
+     "level_scope": "key",
+     "key_span": 4
+    }
+   },
+   "balance": {
+    "keys": [
+     52,
+     84
+    ],
+    "max_db": 12,
+    "strength": 0.95,
+    "window_s": 0.15,
+    "passes": 3
+   },
+   "voice": {
+    "attack_s": 0.01,
+    "release_s": 0.5,
+    "highpass_hz": 120,
+    "dynamic_range_db": 24
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 150
+      },
+      {
+       "type": "high_shelf",
+       "freq": 4500,
+       "gain_db": -2.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 9000,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 3,
+     "ref_db": -14,
+     "bias": 0.1,
+     "mix": 0.35
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -26,
+     "ratio": 2.2,
+     "attack_ms": 14,
+     "release_ms": 140,
+     "knee_db": 6
+    },
+    {
+     "type": "chorus",
+     "rate_hz": 0.35,
+     "depth_ms": 3.0,
+     "delay_ms": 14,
+     "mix": 0.4,
+     "voices": 2
+    },
+    {
+     "type": "delay",
+     "time_ms": 643,
+     "feedback": 0.32,
+     "mix": 0.16,
+     "lowpass_hz": 3000,
+     "highpass_hz": 300
+    },
+    {
+     "type": "reverb",
+     "decay_s": 2.0,
+     "predelay_ms": 18,
+     "damping": 0.55,
+     "mix": 0.28,
+     "low_cut_hz": 240,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    }
+   ]
+  }
+ ]
+}

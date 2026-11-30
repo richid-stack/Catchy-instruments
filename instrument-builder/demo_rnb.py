@@ -5,7 +5,8 @@
 
 Writes drums.mid (R&B Drums keys), 808.mid (an 808 line whose last note of each bar slides into the next root),
 keys.mid (rolled chords, Fm9 Dbmaj9 Abmaj7 Ebmaj9), bass.mid (the roots an octave up, for definition, in the second half)
-and lead.mid (a sparse high line in the second half).
+lead.mid (a sparse high line in the second half), guitar.mid (a fingerpicked chord pattern over the same chords, in the second half)
+and vibes.mid (a slow vibraphone line on the chord tops, from the third bar).
 band.mid has them all on separate MIDI channels (drums on 10), for an all-in-one instrument's parts.
 """
 import argparse
@@ -24,7 +25,7 @@ CHORDS = [[53, 56, 60, 63, 67],                # Fm9
           [56, 60, 63, 67, 70],                # Abmaj7 (with the ninth)
           [51, 55, 58, 62, 65]]                # Ebmaj9
 
-CHANNELS = {'drums': 9, '808': 0, 'keys': 2, 'bass': 1, 'lead': 3}                  # band.mid: one MIDI channel per instrument (drums on channel 10), for an all-in-one's parts
+CHANNELS = {'drums': 9, '808': 0, 'keys': 2, 'bass': 1, 'lead': 3, 'guitar': 4, 'vibes': 5}                  # band.mid: one MIDI channel per instrument (drums on channel 10), for an all-in-one's parts
 
 
 def drums():
@@ -98,13 +99,38 @@ def lead():
     return out
 
 
+def guitar():
+    """Fingerpicked chord tones in eighths, a low note then the upper notes rolling up, so the guitar sits under the Rhodes' rolls."""
+    order = (0, 2, 3, 1, 4, 3, 2, 1)
+    out = []
+    for bar in range(4, BARS):
+        b = bar * 4.0
+        chord = [k + 12 if k < 52 else k for k in CHORDS[bar % 4]]
+        for i, idx in enumerate(order):
+            out.append((b + i * 0.5, 1.1 if i % 2 == 0 else 0.6, chord[idx], 70 + (8 if i % 4 == 0 else 0) - (4 if i == 7 else 0)))
+    return out
+
+
+def vibes():
+    """One long soft note per bar on the top of the chord, answering a bar later with its neighbour."""
+    out = []
+    for bar in range(2, BARS):
+        b = bar * 4.0
+        top = CHORDS[bar % 4][-1] + 12
+        if top > 80:
+            top -= 12                                                                # the vibes patch ends at key 81
+        out.append((b + 1.0, 1.4, top, 64))
+        out.append((b + 3.0, 1.9, top - (2 if bar % 2 == 0 else 3), 58))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out-dir", required=True)
     args = ap.parse_args()
     os.makedirs(args.out_dir, exist_ok=True)
     band = []
-    for name, fn in (("drums", drums), ("808", eight_oh_eight), ("keys", keys), ("bass", bass), ("lead", lead)):
+    for name, fn in (("drums", drums), ("808", eight_oh_eight), ("keys", keys), ("bass", bass), ("lead", lead), ("guitar", guitar), ("vibes", vibes)):
         notes = fn()
         path = os.path.join(args.out_dir, f"{name}.mid")
         write_midi(path, notes, bpm=BPM)

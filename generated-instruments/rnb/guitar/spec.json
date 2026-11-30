@@ -1,0 +1,306 @@
+{
+ "name": "R&B Guitar (Tane Voyage)",
+ "genre": "rnb",
+ "type": "guitar",
+ "description": "R&B guitars made from the played guitar parts in the Tane Voyage stems: every note cut out of a stem, kept only if it is one clear pitch, tuned and mapped across the keyboard with velocity layers. Three characters: a clean silky tone, a darker mellow soul tone with a slow chorus and echo, and a short muted pluck for rhythm.",
+ "default_patch": "silk_clean",
+ "match_loudness": true,
+ "target_rms_db": -22.0,
+ "measure": {
+  "dur": 0.3,
+  "window_s": 0.2
+ },
+ "patches": [
+  {
+   "id": "silk_clean",
+   "name": "Silk Clean",
+   "note": "Clean, round and glossy: gentle warmth, a light chorus and a soft room, the guitar that sits behind a smooth R&B vocal.",
+   "source": {
+    "pack": "harvest-guitar-loops",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "include": "^rnbgtr/",
+     "fill_velocity": true,
+     "level_scope": "key",
+     "key_span": 4
+    }
+   },
+   "balance": {
+    "keys": [
+     40,
+     80
+    ],
+    "max_db": 12,
+    "strength": 0.95,
+    "window_s": 0.15,
+    "passes": 3
+   },
+   "voice": {
+    "attack_s": 0.004,
+    "release_s": 0.45,
+    "highpass_hz": 80,
+    "dynamic_range_db": 26
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 85
+      },
+      {
+       "type": "low_shelf",
+       "freq": 200,
+       "gain_db": 1.5,
+       "slope": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 380,
+       "gain_db": -1.5,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 4500,
+       "gain_db": -1.5,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 9500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 3,
+     "ref_db": -14,
+     "bias": 0.1,
+     "mix": 0.4
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -26,
+     "ratio": 2.2,
+     "attack_ms": 16,
+     "release_ms": 140,
+     "knee_db": 6
+    },
+    {
+     "type": "chorus",
+     "rate_hz": 0.3,
+     "depth_ms": 3.0,
+     "delay_ms": 15,
+     "mix": 0.35,
+     "voices": 2
+    },
+    {
+     "type": "reverb",
+     "decay_s": 1.9,
+     "predelay_ms": 20,
+     "damping": 0.55,
+     "mix": 0.3,
+     "low_cut_hz": 240,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    }
+   ]
+  },
+  {
+   "id": "mellow_soul",
+   "name": "Mellow Soul",
+   "note": "Dark, soft and dreamy: treble rolled off, tape warmth, a slow chorus and a dotted-eighth echo at 70 bpm.",
+   "source": {
+    "pack": "harvest-guitar-loops",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "include": "^rnbgtr/",
+     "fill_velocity": true,
+     "level_scope": "key",
+     "key_span": 4
+    }
+   },
+   "balance": {
+    "keys": [
+     40,
+     80
+    ],
+    "max_db": 12,
+    "strength": 0.95,
+    "window_s": 0.15,
+    "passes": 3
+   },
+   "voice": {
+    "attack_s": 0.006,
+    "release_s": 0.6,
+    "highpass_hz": 75,
+    "dynamic_range_db": 24
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 80
+      },
+      {
+       "type": "low_shelf",
+       "freq": 190,
+       "gain_db": 2.5,
+       "slope": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 360,
+       "gain_db": -2.0,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 3200,
+       "gain_db": -4.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 6500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 5,
+     "ref_db": -14,
+     "bias": 0.12,
+     "mix": 0.6
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -28,
+     "ratio": 2.5,
+     "attack_ms": 18,
+     "release_ms": 140,
+     "knee_db": 8
+    },
+    {
+     "type": "chorus",
+     "rate_hz": 0.28,
+     "depth_ms": 3.5,
+     "delay_ms": 16,
+     "mix": 0.55,
+     "voices": 2
+    },
+    {
+     "type": "delay",
+     "time_ms": 643,
+     "feedback": 0.36,
+     "mix": 0.2,
+     "lowpass_hz": 2800,
+     "highpass_hz": 260
+    },
+    {
+     "type": "reverb",
+     "decay_s": 2.6,
+     "predelay_ms": 28,
+     "damping": 0.6,
+     "mix": 0.5,
+     "low_cut_hz": 220,
+     "high_cut_hz": 8500,
+     "width": 0.95
+    }
+   ]
+  },
+  {
+   "id": "muted_soul",
+   "name": "Muted Soul",
+   "note": "Short, dry and close: the same notes cut off quickly for rhythm parts and chord stabs.",
+   "source": {
+    "pack": "harvest-guitar-loops",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "include": "^rnbgtr/",
+     "fill_velocity": true,
+     "level_scope": "key",
+     "key_span": 4
+    }
+   },
+   "balance": {
+    "keys": [
+     40,
+     80
+    ],
+    "max_db": 12,
+    "strength": 0.95,
+    "window_s": 0.15,
+    "passes": 3
+   },
+   "voice": {
+    "attack_s": 0.003,
+    "release_s": 0.12,
+    "highpass_hz": 90,
+    "dynamic_range_db": 22
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 100
+      },
+      {
+       "type": "peak",
+       "freq": 320,
+       "gain_db": -1.5,
+       "q": 1.0
+      },
+      {
+       "type": "high_shelf",
+       "freq": 5000,
+       "gain_db": -2.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 8500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 2,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.3
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -24,
+     "ratio": 2.8,
+     "attack_ms": 8,
+     "release_ms": 90,
+     "knee_db": 6
+    },
+    {
+     "type": "reverb",
+     "decay_s": 1.0,
+     "predelay_ms": 10,
+     "damping": 0.6,
+     "mix": 0.14,
+     "low_cut_hz": 300,
+     "high_cut_hz": 8500,
+     "width": 0.8
+    }
+   ]
+  }
+ ]
+}

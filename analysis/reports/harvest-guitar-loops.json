@@ -2,9 +2,9 @@
  "pack": "harvest-guitar-loops",
  "tier": "research-private",
  "summary": {
-  "files": 1606,
+  "files": 2305,
   "errors": 0,
-  "minutes": 10.14,
+  "minutes": 16.68,
   "formats": [
    "WAV"
   ],
@@ -21,32 +21,33 @@
   ],
   "pitched_ratio": 0.94,
   "pitch_range": [
-   "G#1",
-   "C#6"
+   "E1",
+   "A6"
   ],
-  "distinct_pitches": 49,
-  "files_per_pitch_median": 31,
+  "distinct_pitches": 55,
+  "files_per_pitch_median": 44,
   "name_velocity_layers": 3,
   "name_round_robins": 6,
   "envelope": {
-   "sustained": 549,
-   "percussive": 817,
-   "decaying": 240
+   "sustained": 806,
+   "percussive": 1097,
+   "decaying": 395,
+   "long-decay": 7
   },
-  "centroid_hz_median": 757.0,
+  "centroid_hz_median": 805,
   "level_db_median": -22.5,
   "lead_silence_s_median": 0.0,
-  "attack_s_median": 0.01,
-  "duration_s_median": 0.251,
+  "attack_s_median": 0.019,
+  "duration_s_median": 0.266,
   "name_vs_pitch": {
-   "compared": 1513,
-   "agree": 1505,
+   "compared": 2166,
+   "agree": 2149,
    "octave_shift_mode": 0,
-   "mismatch": 4
+   "mismatch": 9
   },
   "flags": {
-   "dual_mono_files": 189,
-   "cut_off_ending": 1553
+   "dual_mono_files": 289,
+   "cut_off_ending": 2229
   },
   "sfz_files": 0
  },
@@ -333,6 +334,238 @@
    "flags": {
     "dual_mono_files": 69,
     "cut_off_ending": 168
+   }
+  },
+  "rhodes2": {
+   "files": 136,
+   "errors": 0,
+   "minutes": 1.69,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.85,
+   "pitch_range": [
+    "F1",
+    "B5"
+   ],
+   "distinct_pitches": 31,
+   "gaps_over_4_semitones": [
+    [
+     "F1",
+     "A#1",
+     5
+    ],
+    [
+     "A#3",
+     "D#4",
+     5
+    ],
+    [
+     "E5",
+     "B5",
+     7
+    ]
+   ],
+   "files_per_pitch_median": 4,
+   "name_velocity_layers": 3,
+   "name_round_robins": 6,
+   "envelope": {
+    "percussive": 39,
+    "long-decay": 5,
+    "sustained": 47,
+    "decaying": 45
+   },
+   "centroid_hz_median": 768.0,
+   "level_db_median": -22.4,
+   "lead_silence_s_median": 0.0,
+   "attack_s_median": 0.04,
+   "duration_s_median": 0.379,
+   "name_vs_pitch": {
+    "compared": 115,
+    "agree": 111,
+    "octave_shift_mode": 0,
+    "mismatch": 3
+   },
+   "flags": {
+    "cut_off_ending": 134
+   }
+  },
+  "rnbgtr": {
+   "files": 383,
+   "errors": 0,
+   "minutes": 2.93,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.93,
+   "pitch_range": [
+    "E1",
+    "F6"
+   ],
+   "distinct_pitches": 45,
+   "gaps_over_4_semitones": [
+    [
+     "E1",
+     "C2",
+     8
+    ],
+    [
+     "A5",
+     "F6",
+     8
+    ]
+   ],
+   "files_per_pitch_median": 7,
+   "name_velocity_layers": 3,
+   "name_round_robins": 6,
+   "envelope": {
+    "decaying": 62,
+    "sustained": 122,
+    "percussive": 198,
+    "long-decay": 1
+   },
+   "centroid_hz_median": 887,
+   "level_db_median": -22.5,
+   "lead_silence_s_median": 0.0,
+   "attack_s_median": 0.01,
+   "duration_s_median": 0.325,
+   "name_vs_pitch": {
+    "compared": 358,
+    "agree": 355,
+    "octave_shift_mode": 0,
+    "mismatch": 1
+   },
+   "flags": {
+    "dual_mono_files": 100,
+    "cut_off_ending": 372
+   }
+  },
+  "tane_lead": {
+   "files": 102,
+   "errors": 0,
+   "minutes": 0.5,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 1.0,
+   "pitch_range": [
+    "F3",
+    "A6"
+   ],
+   "distinct_pitches": 19,
+   "gaps_over_4_semitones": [
+    [
+     "A5",
+     "A6",
+     12
+    ]
+   ],
+   "files_per_pitch_median": 3,
+   "name_velocity_layers": 3,
+   "name_round_robins": 6,
+   "envelope": {
+    "sustained": 71,
+    "decaying": 8,
+    "percussive": 23
+   },
+   "centroid_hz_median": 1349.5,
+   "level_db_median": -22.6,
+   "lead_silence_s_median": 0.0,
+   "attack_s_median": 0.045,
+   "duration_s_median": 0.155,
+   "name_vs_pitch": {
+    "compared": 102,
+    "agree": 100,
+    "octave_shift_mode": 0,
+    "mismatch": 1
+   },
+   "flags": {
+    "cut_off_ending": 100
+   }
+  },
+  "vibes": {
+   "files": 78,
+   "errors": 0,
+   "minutes": 1.42,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 1.0,
+   "pitch_range": [
+    "D#2",
+    "E5"
+   ],
+   "distinct_pitches": 15,
+   "gaps_over_4_semitones": [
+    [
+     "E2",
+     "G3",
+     15
+    ],
+    [
+     "G3",
+     "D4",
+     7
+    ]
+   ],
+   "files_per_pitch_median": 4,
+   "name_velocity_layers": 3,
+   "name_round_robins": 6,
+   "envelope": {
+    "decaying": 40,
+    "percussive": 20,
+    "sustained": 17,
+    "long-decay": 1
+   },
+   "centroid_hz_median": 882.0,
+   "level_db_median": -22.6,
+   "lead_silence_s_median": 0.0,
+   "attack_s_median": 0.078,
+   "duration_s_median": 0.637,
+   "name_vs_pitch": {
+    "compared": 78,
+    "agree": 78,
+    "octave_shift_mode": 0,
+    "mismatch": 0
+   },
+   "flags": {
+    "cut_off_ending": 70
    }
   }
  }

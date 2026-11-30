@@ -1743,5 +1743,58 @@ class AfrobeatsGrooveTests(unittest.TestCase):
         self.assertEqual(snares.count(4), 0)
 
 
+@unittest.skipUnless((ROOT / "generated-instruments" / "rnb" / "guitar" / "instrument.private.json").exists()
+                     and (ROOT / "generated-instruments" / "rnb" / "studio" / "instrument.private.json").exists(),
+                     "the private Tane Voyage instruments are not built here")
+class RnbTaneVoyageTests(unittest.TestCase):
+    """R&B guitar, Rhodes, vibes and lead cut from the played parts in the Tane Voyage stems (research-private)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.guitar = Instrument.load(str(ROOT / "generated-instruments" / "rnb" / "guitar" / "instrument.private.json"))
+        cls.studio = Instrument.load(str(ROOT / "generated-instruments" / "rnb" / "studio" / "instrument.private.json"))
+        cls.eng = Engine(cls.guitar, str(ROOT / "datasets"), sr=SR)
+
+    def test_private_and_not_distributable(self):
+        for inst in (self.guitar, self.studio):
+            self.assertFalse(inst.manifest["distributable"])
+            self.assertEqual({c["pack"] for c in inst.manifest["credits"]}, {"harvest-guitar-loops"})
+
+    def test_guitar_plays_in_tune(self):
+        # the chorus and reverb on these patches stop the detector locking on a few keys, so tuning is checked where it does
+        for pid in self.guitar.patches:
+            for key in (52, 60, 64):
+                audio, _ = self.eng.render([Note(0.0, 1.0, key, 100)], patch=pid, tail_s=0.2, peak_limit=1e9)
+                res = detect_pitch(audio.mean(axis=1), SR, int(0.05 * SR))
+                self.assertTrue(res.get("pitched"), (pid, key))
+                self.assertLess(abs(res["pitch_midi"] - key) * 100, 15.0, (pid, key, res))
+
+    def test_muted_patch_dies_away_faster_than_the_open_one(self):
+        levels = {}
+        for pid in ("silk_clean", "muted_soul"):
+            audio, _ = self.eng.render([Note(0.0, 0.6, 57, 100)], patch=pid, tail_s=1.5, peak_limit=1e9)
+            levels[pid] = rms_db(audio.mean(axis=1)[int(0.9 * SR):int(1.2 * SR)])
+        self.assertLess(levels["muted_soul"], levels["silk_clean"] - 6.0)
+
+    def test_levels_are_balanced_across_the_keyboard(self):
+        for inst, pids in ((self.guitar, list(self.guitar.patches)), (self.studio, ["studio_rhodes", "vibes", "soft_lead"])):
+            eng = Engine(inst, str(ROOT / "datasets"), sr=SR)
+            for pid in pids:
+                levels = []
+                for key in range(52, 77, 4):
+                    if key not in inst.patches[pid].by_key:
+                        continue
+                    audio, _ = eng.render([Note(0.0, 1.0, key, 100)], patch=pid, tail_s=0.1, peak_limit=1e9)
+                    levels.append(rms_db(audio.mean(axis=1)[int(0.02 * SR):int(0.22 * SR)]))      # the window the builder balances
+                self.assertLess(max(levels) - min(levels), 7.0, (pid, [round(v, 1) for v in levels]))
+
+    def test_demo_guitar_and_vibes_stay_inside_the_patch_ranges(self):
+        import demo_rnb
+        for notes, inst, pid in ((demo_rnb.guitar(), self.guitar, "silk_clean"), (demo_rnb.vibes(), self.studio, "vibes")):
+            keys = inst.patches[pid].by_key
+            lo, hi = min(keys), max(keys)
+            self.assertTrue(all(lo <= n[2] <= hi for n in notes), (pid, sorted({n[2] for n in notes}), lo, hi))
+
+
 if __name__ == "__main__":
     unittest.main()

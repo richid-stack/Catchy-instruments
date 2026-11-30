@@ -87,12 +87,15 @@ piano packs with amapiano effect chains. The drum kit mixes packs: a kit slot ca
 builder asks for `--allow-private` when any slot is private and credits each pack with its own tier.
 `instrument-builder/demo_amapiano.py` writes an eight-bar groove at 112 bpm, one MIDI file per instrument.
 
-**R&B.** `generated-instruments/rnb/` has drums, an 808, bass and keys. The drum kits mix Pure Water and Jaded Vinyl one-shots
+**R&B.** `generated-instruments/rnb/` has drums, an 808, bass, keys, guitar and studio keys. The drum kits mix Pure Water and Jaded Vinyl one-shots
 (a mixed kit, a clean Pure Water kit and a dusty Vinyl kit sharing one key map). The 808 patches stretch one sample over
 many keys, so the builder can split that zone into one zone per key (`balance.split`) and balance every key's level on its
 own; without it a single zone cannot be corrected and the low and high notes come out several dB apart. The bass and keys
-use the clean packs with darker, rounder effect chains than amapiano and Afrobeat. `instrument-builder/demo_rnb.py`
-writes an eight-bar groove at 68 bpm.
+use the clean packs with darker, rounder effect chains than amapiano and Afrobeat. `generated-instruments/rnb/guitar`
+(Silk Clean, Mellow Soul, Muted Soul) and `rnb/studio` (a played Rhodes, vibraphone and a soft synth lead) are cut from the
+played parts in the Tane Voyage stems with `sample-mapping/harvest_loops.py`, so they are research-private
+(`instrument.private.json`, built with `--allow-private`). `instrument-builder/demo_rnb.py` writes an eight-bar groove at
+68 bpm, including a fingerpicked guitar part and a vibes line.
 
 **Drum kits with velocity layers.** A kit slot can set `layers`: the softest hits of the matching files go to the lowest
 velocity layer and the loudest to the highest, each layer with its own round robins and the same level, so velocity changes
