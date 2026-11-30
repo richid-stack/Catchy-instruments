@@ -54,12 +54,26 @@ STYLES = {
 }
 
 
-def _drums(rnd, style):
+def _trap_kicks(rnd):
+    """Kicks of the trap demo: the SampleHub 05 loop for bars 4-11 and the busier SampleHub 01 loop for bars 12-15.
+    The snare owns beat three (step 8), so a kick that lands on it is dropped."""
+    out = groove_hits(rnd, TRAP_GROOVES["hub05"], ("Kick",), 4, 8)
+    out += [n for n in groove_hits(rnd, TRAP_GROOVES["hub01"], ("Kick",), 12, 4) if int(round((n[0] % 4.0) * 4)) != 8]
+    return sorted(out)
+
+
+def _drums(rnd, style, kicks=None):
     if style == "trap":
         g5, g1 = TRAP_GROOVES["hub05"], TRAP_GROOVES["hub01"]
         out = groove_hits(rnd, g5, ("Hihat",), 0, 4)                                              # intro: hats only
-        out += groove_hits(rnd, g5, ("Kick", "Snare", "Hihat"), 4, 8)
-        out += groove_hits(rnd, g1, ("Kick", "Clap", "Snare", "Open hat", "Hihat"), 12, 4)       # a denser loop for the last four bars
+        out += kicks if kicks is not None else _trap_kicks(rnd)
+        out += groove_hits(rnd, g5, ("Snare",), 4, 12)                                            # a half-time backbeat on beat three in every bar
+        out += groove_hits(rnd, g5, ("Hihat",), 4, 8)
+        out += groove_hits(rnd, g1, ("Open hat", "Hihat"), 12, 4)                                 # the denser loop's hats and open hat
+        for n in groove_hits(rnd, g1, ("Clap", "Snare"), 12, 4):                                  # its displaced snares stay, as quiet accents in the last two bars
+            step = int(round((n[0] % 4.0) * 4)) % 16
+            if n[0] >= 56.0 and step in (10, 12, 14):
+                out.append((n[0], n[1], n[2], max(1, int(n[3] * 0.7))))
         out.append((16.0, 1.5, 49, 100))                                                           # crashes where the beat comes in and changes
         out.append((48.0, 1.5, 49, 96))
         return out
@@ -70,10 +84,10 @@ def _drums(rnd, style):
     return out
 
 
-def _808(rnd, style, cfg):
+def _808(rnd, style, cfg, kicks=None):
     """An 808 note on every kick of the groove, on the root of the chord for that bar, lasting until the next kick."""
     if style == "trap":
-        kicks = groove_hits(rnd, TRAP_GROOVES["hub05"], ("Kick",), 4, 8) + groove_hits(rnd, TRAP_GROOVES["hub01"], ("Kick",), 12, 4)
+        kicks = list(kicks) if kicks is not None else _trap_kicks(rnd)
     else:
         kicks = groove_hits(rnd, DRILL_GROOVES["hub04"], ("Kick",), 4, 12)
     kicks.sort()
@@ -128,7 +142,8 @@ def _lead(rnd, style, cfg):
 def build(style):
     cfg = STYLES[style]
     rnd = lcg(11)
-    return cfg, [("drums", _drums(rnd, style)), ("808", _808(rnd, style, cfg)), ("keys", _keys(rnd, style, cfg)),
+    kicks = _trap_kicks(rnd) if style == "trap" else None                                          # the drums and the 808 share one list of kicks
+    return cfg, [("drums", _drums(rnd, style, kicks)), ("808", _808(rnd, style, cfg, kicks)), ("keys", _keys(rnd, style, cfg)),
                  ("pad", _pad(rnd, style, cfg)), ("bell", _bell(rnd, style, cfg)), ("lead", _lead(rnd, style, cfg))]
 
 

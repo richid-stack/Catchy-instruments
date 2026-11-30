@@ -1683,6 +1683,19 @@ class TrapDrillDemoTests(unittest.TestCase):
                     self.assertTrue(all(lo <= n[2] <= hi for n in notes), (style, name))
                 self.assertTrue(all(n[0] >= -0.01 for n in notes), (style, name))
 
+    def test_trap_demo_has_the_snare_on_beat_three_in_every_bar_and_no_kick_fighting_it(self):
+        _, parts = self.demo.build("trap")
+        drums = dict(parts)["drums"]
+        for bar in range(4, 16):
+            def at_step(keys, step):
+                return [n for n in drums if n[2] in keys and abs(n[0] - (bar * 4.0 + step / 4.0)) < 0.05]
+            self.assertTrue(at_step((38, 39), 8), bar)
+            self.assertFalse(at_step((36,), 8), bar)
+        # the 808 plays on every kick and never on the snare's beat
+        k808 = dict(parts)["808"]
+        kicks = [n for n in drums if n[2] == 36]
+        self.assertEqual(len(k808), len(kicks))
+
     def test_drill_808_overlaps_so_it_slides_and_trap_808_does_not(self):
         def overlaps(style, min_gap):
             _, parts = self.demo.build(style)
