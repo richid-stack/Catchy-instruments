@@ -191,6 +191,8 @@ def write_midi(path, notes, bpm=100.0, ppq=480, pedal_events=()):
         ch = int(note[4]) if len(note) > 4 else 0
         if not 0 <= ch <= 15:
             raise ValueError(f"MIDI channel must be 0 to 15, got {ch}")
+        if start < 0:                                            # a note cannot start before the file does (a humanized first hit can)
+            dur, start = dur + start, 0.0
         t0 = int(round(start * ppq))
         ev.append((t0, 1, bytes([0x90 | ch, key, int(vel)])))
         ev.append((max(int(round((start + dur) * ppq)), t0 + 1), 0, bytes([0x80 | ch, key, 0])))

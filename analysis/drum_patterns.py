@@ -19,7 +19,7 @@ import scipy.signal as ss
 import soundfile as sf
 
 HOP_S = 0.002
-STEPS_PER_BEAT = 4
+STEPS_PER_BEAT = 4                              # 4 = sixteenths; use 8 for thirty-seconds or 12 for triplet rolls
 
 
 def envelope_db(x, sr):
@@ -55,29 +55,30 @@ def bars_of(duration_s, bpm):
     return bars, bars * 240.0 / duration_s       # the loop's own tempo, corrected for a rounded name
 
 
-def grid(path, bpm, bars=None):
+def grid(path, bpm, bars=None, spb=STEPS_PER_BEAT):
     x, sr = sf.read(path, always_2d=True)
     x = x.mean(axis=1).astype(np.float32)
     dur = len(x) / sr
     n_bars, loop_bpm = bars_of(dur, bpm)
     if bars:
         n_bars, loop_bpm = bars, bars * 240.0 / dur
-    step_s = 60.0 / loop_bpm / STEPS_PER_BEAT
+    per_bar = 4 * spb
+    step_s = 60.0 / loop_bpm / spb
     hits = find_onsets(x, sr)
     top = max((h[1] for h in hits), default=0.0)
-    rows = [["."] * 16 for _ in range(n_bars)]
+    rows = [["."] * per_bar for _ in range(n_bars)]
     detail = []
     for t, level in hits:
         pos = t / step_s
         step = int(round(pos))
         off = pos - step
-        bar, s = divmod(step, 16)
+        bar, s = divmod(step, per_bar)
         if bar >= n_bars:
-            bar, s = n_bars - 1, 15
+            bar, s = n_bars - 1, per_bar - 1
         rel = max(0.0, min(1.0, 1.0 - (top - level) / 24.0))
         rows[bar][s] = str(max(1, min(9, int(round(rel * 9)))))
         detail.append({"bar": bar, "step": s, "level": round(rel, 2), "offset_steps": round(off, 2), "t": round(t, 3)})
-    return {"file": Path(path).name, "bars": n_bars, "loop_bpm": round(loop_bpm, 1), "rows": ["".join(r) for r in rows], "hits": detail}
+    return {"file": Path(path).name, "spb": spb, "bars": n_bars, "loop_bpm": round(loop_bpm, 1), "rows": ["".join(r) for r in rows], "hits": detail}
 
 
 def main():
@@ -85,6 +86,7 @@ def main():
     ap.add_argument("files", nargs="+")
     ap.add_argument("--bpm", type=float, help="tempo for every file; default is read from a number in the file or folder name")
     ap.add_argument("--bars", type=int, help="force the number of bars in the loop")
+    ap.add_argument("--spb", type=int, default=STEPS_PER_BEAT, help="steps per beat: 4 sixteenths (default), 8 thirty-seconds, 12 triplets")
     ap.add_argument("--json")
     a = ap.parse_args()
     out = []
@@ -97,11 +99,11 @@ def main():
                 print("no tempo in the name of", f, "(use --bpm)", file=sys.stderr)
                 continue
             bpm = m[-1]
-        r = grid(f, bpm, a.bars)
+        r = grid(f, bpm, a.bars, a.spb)
         out.append(r)
         print(f"{r['file'][:34]:34s} {r['bars']} bars at {r['loop_bpm']} bpm, {len(r['hits'])} hits")
         for i, row in enumerate(r["rows"]):
-            print("   " + " ".join(row[j:j + 4] for j in range(0, 16, 4)))
+            print("   " + " ".join(row[j:j + a.spb] for j in range(0, len(row), a.spb)))
     if a.json:
         Path(a.json).write_text(json.dumps(out, indent=1))
 

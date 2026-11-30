@@ -1647,6 +1647,61 @@ class AfrobeatHornsTests(unittest.TestCase):
         self.assertTrue(self.inst.manifest["distributable"])
 
 
+class TrapDrillDemoTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import demo_trapdrill
+        import trap_grooves
+        cls.demo = demo_trapdrill
+        cls.trap, cls.drill = trap_grooves.TRAP_GROOVES, trap_grooves.DRILL_GROOVES
+
+    def test_snare_is_half_time_on_beat_three(self):
+        for name, g in list(self.trap.items()) + list(self.drill.items()):
+            roles = [r for r in g["roles"] if r.lower().startswith(("snare", "clap"))]
+            bars = len(g["roles"][roles[0]]["rows"])
+            on_three = 0
+            for bar in range(bars):
+                steps = {s for r in roles for s, ch in enumerate(g["roles"][r]["rows"][bar]) if ch != "."}
+                self.assertTrue(steps & {8, 10, 12}, (name, bar, steps))     # beat 3, its "and", or beat 3 and a half
+                on_three += 8 in steps
+            self.assertGreaterEqual(on_three * 2, bars, name)
+
+    def test_hat_rows_are_triplet_grids(self):
+        for g in list(self.trap.values()) + list(self.drill.values()):
+            hat = g["roles"]["Hihat"]
+            self.assertEqual(hat["spb"], 12)
+            self.assertTrue(all(len(row) == 48 for row in hat["rows"]))
+
+    def test_demo_parts_stay_inside_the_patch_ranges(self):
+        ranges = {"808": (21, 60), "keys": (48, 72), "pad": (53, 86), "bell": (60, 84), "lead": (48, 84)}
+        for style in ("trap", "drill"):
+            _, parts = self.demo.build(style)
+            for name, notes in parts:
+                self.assertGreater(len(notes), 0, (style, name))
+                if name in ranges:
+                    lo, hi = ranges[name]
+                    self.assertTrue(all(lo <= n[2] <= hi for n in notes), (style, name))
+                self.assertTrue(all(n[0] >= -0.01 for n in notes), (style, name))
+
+    def test_drill_808_overlaps_so_it_slides_and_trap_808_does_not(self):
+        def overlaps(style, min_gap):
+            _, parts = self.demo.build(style)
+            n = sorted(dict(parts)["808"])
+            return sum(1 for a, b in zip(n, n[1:]) if b[0] - a[0] >= min_gap and a[0] + a[1] > b[0] + 0.01)
+        self.assertGreater(overlaps("drill", 0.0), 20)
+        self.assertEqual(overlaps("trap", 0.5), 0)                    # trap notes end before the next kick unless the kicks are a sixteenth apart
+
+
+class MidiWriteTests(unittest.TestCase):
+    def test_a_note_just_before_zero_is_clamped_instead_of_hanging(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "early.mid")
+            write_midi(path, [(-0.004, 0.5, 60, 90), (0.5, 0.5, 62, 90)], bpm=120.0)
+            notes = notes_from_midi(read_midi(path))
+        self.assertEqual([n.key for n in notes], [60, 62])
+        self.assertGreaterEqual(notes[0].time, 0.0)
+
+
 class AfrobeatsGrooveTests(unittest.TestCase):
     """The drum grooves read from real loops (instrument-builder/afrobeats_grooves.py) and the demo built on them."""
 

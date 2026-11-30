@@ -24,6 +24,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from sampler.midi import write_midi  # noqa: E402
 from afrobeats_grooves import GROOVES  # noqa: E402
+from grooves import groove_hits as _groove_hits  # noqa: E402
+
+
+def groove_hits(rnd, name, roles, bar0, bars, dur=0.12):
+    return _groove_hits(rnd, GROOVES[name], roles, bar0, bars, dur=dur, jitter=0.006)
+
 
 BPM = 104.0
 BARS = 16
@@ -48,29 +54,6 @@ def lcg(seed):
 
 def _humanize(rnd, vel, spread=8):
     return max(1, min(127, int(vel + (next(rnd) - 0.5) * spread)))
-
-
-def groove_hits(rnd, name, roles, bar0, bars, dur=0.12):
-    """The hits of some roles of a real groove (afrobeats_grooves.py), repeated over `bars` bars from `bar0`."""
-    g = GROOVES[name]["roles"]
-    out = []
-    for bar in range(bar0, bar0 + bars):
-        for role in roles:
-            spec = g[role]
-            row = spec["rows"][(bar - bar0) % 4]
-            for step, ch in enumerate(row):
-                if ch == ".":
-                    continue
-                vel = min(118, 36 + int(ch) * 10)
-                t = bar * 4.0 + step * STEP + (next(rnd) - 0.5) * 0.006
-                if spec["to"] == "shaker":
-                    keys = [(54 if step % 2 == 0 else 55, 1.0)]
-                else:
-                    keys = spec["to"]
-                for key, scale in keys:
-                    long = key in (36, 46)
-                    out.append((max(t, 0.0), 0.3 if key == 46 else (0.2 if long else dur), key, _humanize(rnd, vel * scale, 6)))
-    return out
 
 
 def drums(rnd):

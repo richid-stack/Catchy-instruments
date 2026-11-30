@@ -1,0 +1,68 @@
+{
+ "name": "Trap All-in-One",
+ "genre": "trap",
+ "description": "The whole trap set in one instrument: drums, 808s and melodic keys, bells, pads, flutes, plucks and synths from real one-shot recordings. Every patch is here, named by instrument, and the parts play a full band from one MIDI file: channel 10 drums, 1 808, 2 keys, 3 pad, 4 bell, 5 lead.",
+ "default_part": "Drums",
+ "instruments": [
+  {
+   "dir": "drums",
+   "label": "Drums",
+   "parts": [
+    {
+     "name": "Drums",
+     "channel": 9,
+     "part": "butcha",
+     "demo": "demo/drums.mid",
+     "target_lufs": -21.0
+    }
+   ]
+  },
+  {
+   "dir": "808",
+   "label": "808",
+   "parts": [
+    {
+     "name": "808",
+     "channel": 0,
+     "part": "purewater",
+     "demo": "demo/808.mid",
+     "target_lufs": -19.5
+    }
+   ]
+  },
+  {
+   "dir": "keys",
+   "label": "Keys",
+   "parts": [
+    {
+     "name": "Keys",
+     "channel": 1,
+     "part": "piano_radiation",
+     "demo": "demo/keys.mid",
+     "target_lufs": -27.0
+    },
+    {
+     "name": "Pad",
+     "channel": 2,
+     "part": "pad_smart",
+     "demo": "demo/pad.mid",
+     "target_lufs": -30.0
+    },
+    {
+     "name": "Bell",
+     "channel": 3,
+     "part": "bell_classic",
+     "demo": "demo/bell.mid",
+     "target_lufs": -28.0
+    },
+    {
+     "name": "Lead",
+     "channel": 4,
+     "part": "flute_sensei",
+     "demo": "demo/lead.mid",
+     "target_lufs": -29.0
+    }
+   ]
+  }
+ ]
+}

@@ -59,7 +59,9 @@ were found to be too loud.
 as a sixteenth-note grid (loudness digit per step, bars as rows). The five Surge Afrobeats drum stem sets in the user's packs (and the
 Afroplug loops) all put the snare/clap on the last sixteenth of beat 1 and around beat 4, not on beats 2 and 4: that is what separates
 modern Afrobeats from R&B or pop. `instrument-builder/afrobeats_grooves.py` keeps those grooves (rhythm only, no audio) and
-`demo_afrobeats.py` plays them on the Afrobeat kit; `demo/grooves/` has each one as an eight-bar MIDI loop.
+`demo_afrobeats.py` plays them on the Afrobeat kit; `demo/grooves/` has each one as an eight-bar MIDI loop. Trap and drill work the
+same way (`trap_grooves.py`, `demo_trapdrill.py`): the SampleHub stems give a half-time snare on beat 3, a sparse syncopated kick and hat rolls
+that need triplet steps (`drum_patterns.py --spb 12`). `grooves.py` turns any such groove into MIDI.
 
 **Mastering.** `audio-engine/master.py` takes a finished WAV to a loudness target without clipping:
 `python3 -I audio-engine/master.py --in mix.wav --out mix-master.wav --preset warm --lufs -14 --ceiling -1`.
@@ -103,7 +105,7 @@ bongos, tumba and claves from the clean Virtuosity Drums pack, with the percussi
 so a player can still pick any sound. The instrument also has `parts`: a patch for each MIDI channel with its own level, so one
 multi-channel MIDI file (`demo/band.mid`, drums on channel 10) plays the whole band (`render.py --parts`, or
 `Engine.render_parts`). Part levels start from a balance measured on a short demo part per instrument and stay editable. Afrobeat,
-amapiano and R&B have one so far; an all-in-one is private (`instrument.private.json`) as soon as one of its packs is.
+amapiano, R&B, trap and drill have one so far; an all-in-one is private (`instrument.private.json`) as soon as one of its packs is.
 
 An instrument is a set of patches. Each patch is one sample pack program mapped into zones (key range,
 velocity range, root pitch, loop). Zones start from the pack's own SFZ mapping. The analysis then
