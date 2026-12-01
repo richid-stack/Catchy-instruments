@@ -1860,5 +1860,61 @@ class TrapDrillGuitarTests(unittest.TestCase):
             self.assertLess(abs(delay["time_ms"] - 60000 / bpm * 0.75), 1.5, g)
 
 
+@unittest.skipUnless(all((ROOT / "generated-instruments" / "amapiano" / d / "instrument.private.json").exists() for d in ("guitar", "winds")),
+                     "the private ORIAH guitar and winds are not built here")
+class AmapianoOriahTests(unittest.TestCase):
+    """Amapiano guitar, flute and sax cut from the played parts in the ORIAH Dlala iPiano loops (research-private)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.insts = {d: Instrument.load(str(ROOT / "generated-instruments" / "amapiano" / d / "instrument.private.json")) for d in ("guitar", "winds")}
+        cls.engs = {d: Engine(i, str(ROOT / "datasets"), sr=SR) for d, i in cls.insts.items()}
+
+    def test_private_with_the_right_source_and_patches(self):
+        for d, inst in self.insts.items():
+            self.assertFalse(inst.manifest["distributable"], d)
+            self.assertEqual({c["pack"] for c in inst.manifest["credits"]}, {"harvest-guitar-loops"}, d)
+        self.assertEqual(set(self.insts["guitar"].patches), {"bright_clean", "warm_soul", "pluck_mute"})
+        self.assertEqual(set(self.insts["winds"].patches), {"flute", "flute_air", "sax", "sax_smooth"})
+
+    def test_plays_in_tune_where_the_detector_locks_on(self):
+        for d, pid, keys in (("guitar", "bright_clean", (55, 60, 64, 67, 72)), ("winds", "flute", (68, 72, 76, 80)), ("winds", "sax", (57, 60, 64, 68))):
+            found = 0
+            for key in keys:
+                audio, _ = self.engs[d].render([Note(0.0, 1.0, key, 100)], patch=pid, tail_s=0.2, peak_limit=1e9)
+                res = detect_pitch(audio.mean(axis=1), SR, int(0.05 * SR))
+                if res.get("pitched"):
+                    found += 1
+                    self.assertLess(abs(res["pitch_midi"] - key) * 100, 30.0, (pid, key, res))
+            self.assertGreaterEqual(found, 2, pid)
+
+    def test_levels_are_balanced_across_each_patch(self):
+        spans = {"guitar": range(52, 80, 4), "winds": range(60, 82, 3)}
+        for d, inst in self.insts.items():
+            for pid in inst.patches:
+                levels = []
+                for key in spans[d]:
+                    if key not in inst.patches[pid].by_key:
+                        continue
+                    audio, _ = self.engs[d].render([Note(0.0, 1.0, key, 100)], patch=pid, tail_s=0.1, peak_limit=1e9)
+                    levels.append(rms_db(audio.mean(axis=1)[int(0.02 * SR):int(0.22 * SR)]))
+                self.assertGreaterEqual(len(levels), 3, pid)
+                self.assertLess(max(levels) - min(levels), 8.0, (pid, [round(v, 1) for v in levels]))
+
+    def test_pluck_mute_dies_away_faster_than_the_open_guitar(self):
+        tails = {}
+        for pid in ("bright_clean", "pluck_mute"):
+            audio, _ = self.engs["guitar"].render([Note(0.0, 0.5, 64, 100)], patch=pid, tail_s=1.5, peak_limit=1e9)
+            tails[pid] = rms_db(audio.mean(axis=1)[int(0.9 * SR):int(1.2 * SR)])
+        self.assertLess(tails["pluck_mute"], tails["bright_clean"] - 6.0)
+
+    def test_demo_parts_stay_inside_the_patch_ranges(self):
+        import demo_amapiano
+        for notes, d, pid in ((demo_amapiano.guitar(), "guitar", "bright_clean"), (demo_amapiano.flute(), "winds", "flute"), (demo_amapiano.sax(), "winds", "sax")):
+            keys = self.insts[d].patches[pid].by_key
+            lo, hi = min(keys), max(keys)
+            self.assertTrue(all(lo <= n[2] <= hi for n in notes), (pid, sorted({n[2] for n in notes}), lo, hi))
+
+
 if __name__ == "__main__":
     unittest.main()

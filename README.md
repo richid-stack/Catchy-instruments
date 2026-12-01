@@ -84,7 +84,7 @@ does not retrigger, the pitch slides to it over `glide_s` seconds. That is how a
 what the Drill 808 patches do (`generated-instruments/drill/808`). `demo_drums.py --style drill` writes a drill groove
 and an 808 line with overlapping notes.
 
-**Amapiano.** `generated-instruments/amapiano/` holds a log drum, basses, keys and drums. The log drum and the "Played"
+**Amapiano.** `generated-instruments/amapiano/` holds a log drum, basses, keys, drums, a guitar and winds. The log drum and the "Played"
 basses are cut from Afrobyte stems with the harvester (family `logdrum`, then `bass`), so they are real recordings, tuned
 and balanced across the keyboard (`balance.passes` repeats the balancing where the effects make the levels respond
 unevenly). The harvested bass notes ring for different lengths, so the "Sub" patches use `sample-mapping/synth_sub.py`:
@@ -92,7 +92,10 @@ a round sine with a little harmonic warmth, one recording per key from A0 to C4 
 (CC0, regenerate with the script) so it holds as long as the key is held. The keys reuse the clean piano and electric
 piano packs with amapiano effect chains. The drum kit mixes packs: a kit slot can set its own `pack` and `tier`, and the
 builder asks for `--allow-private` when any slot is private and credits each pack with its own tier.
-`instrument-builder/demo_amapiano.py` writes an eight-bar groove at 112 bpm, one MIDI file per instrument.
+`amapiano/guitar` (Bright Clean, Warm Soul, Pluck Mute) and `amapiano/winds` (Flute, Airy Flute, Sax, Smooth Sax) are cut from the played guitar,
+flute and sax lines in the ORIAH Dlala iPiano kits with `harvest_loops.py` (23, 8 and 12 clear pitches), so they are research-private builds. The same
+loops' synths, log drums, basses and pads gave too few clear pitches, or mixed timbres, to use. Echoes are a dotted eighth at 112 bpm.
+`instrument-builder/demo_amapiano.py` writes an eight-bar groove at 112 bpm, one MIDI file per instrument, with guitar, flute and sax in the second half.
 
 **R&B.** `generated-instruments/rnb/` has drums, an 808, bass, keys, guitar and studio keys. The drum kits mix Pure Water and Jaded Vinyl one-shots
 (a mixed kit, a clean Pure Water kit and a dusty Vinyl kit sharing one key map). The 808 patches stretch one sample over

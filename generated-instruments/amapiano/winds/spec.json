@@ -1,0 +1,379 @@
+{
+ "name": "Amapiano Winds (ORIAH)",
+ "genre": "amapiano",
+ "type": "winds",
+ "description": "Amapiano flute and saxophone made from the played flute and sax lines in the ORIAH Dlala iPiano kits: every note cut out of a loop, kept only if it is one clear pitch, tuned and mapped across the keyboard with velocity layers. Two flutes (clear and airy) and two saxes (bright and smooth).",
+ "default_patch": "flute",
+ "match_loudness": true,
+ "target_rms_db": -22.0,
+ "measure": {
+  "keys": [
+   60,
+   84,
+   6
+  ],
+  "vel": 100,
+  "dur": 0.5,
+  "window_s": 0.35
+ },
+ "patches": [
+  {
+   "id": "flute",
+   "name": "Flute",
+   "note": "Clear, played flute with a light room and a soft dotted echo, the amapiano hook flute.",
+   "source": {
+    "pack": "harvest-guitar-loops",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "include": "^oflute/",
+     "fill_velocity": true,
+     "level_scope": "key",
+     "key_span": 6
+    }
+   },
+   "balance": {
+    "keys": [
+     66,
+     85
+    ],
+    "max_db": 12,
+    "strength": 0.95,
+    "window_s": 0.25,
+    "passes": 3
+   },
+   "voice": {
+    "attack_s": 0.008,
+    "release_s": 0.5,
+    "highpass_hz": 220,
+    "dynamic_range_db": 24
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 240
+      },
+      {
+       "type": "peak",
+       "freq": 900,
+       "gain_db": -1.0,
+       "q": 0.8
+      },
+      {
+       "type": "high_shelf",
+       "freq": 6000,
+       "gain_db": -1.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 11000,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -26,
+     "ratio": 2.2,
+     "attack_ms": 14,
+     "release_ms": 150,
+     "knee_db": 6
+    },
+    {
+     "type": "delay",
+     "time_ms": 402,
+     "feedback": 0.3,
+     "mix": 0.12,
+     "lowpass_hz": 3500,
+     "highpass_hz": 300
+    },
+    {
+     "type": "reverb",
+     "decay_s": 1.8,
+     "predelay_ms": 18,
+     "damping": 0.5,
+     "mix": 0.25,
+     "low_cut_hz": 260,
+     "high_cut_hz": 10000,
+     "width": 1.0
+    }
+   ]
+  },
+  {
+   "id": "flute_air",
+   "name": "Airy Flute",
+   "note": "Softer, darker and washed in space: a long reverb and echo for slow, dreamy lines.",
+   "source": {
+    "pack": "harvest-guitar-loops",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "include": "^oflute/",
+     "fill_velocity": true,
+     "level_scope": "key",
+     "key_span": 6
+    }
+   },
+   "balance": {
+    "keys": [
+     66,
+     85
+    ],
+    "max_db": 12,
+    "strength": 0.95,
+    "window_s": 0.25,
+    "passes": 3
+   },
+   "voice": {
+    "attack_s": 0.02,
+    "release_s": 1.0,
+    "highpass_hz": 240,
+    "dynamic_range_db": 22
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 260
+      },
+      {
+       "type": "peak",
+       "freq": 800,
+       "gain_db": -1.5,
+       "q": 0.8
+      },
+      {
+       "type": "high_shelf",
+       "freq": 5000,
+       "gain_db": -2.5,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 8500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -27,
+     "ratio": 2.2,
+     "attack_ms": 18,
+     "release_ms": 170,
+     "knee_db": 8
+    },
+    {
+     "type": "chorus",
+     "rate_hz": 0.25,
+     "depth_ms": 3.5,
+     "delay_ms": 16,
+     "mix": 0.3,
+     "voices": 2
+    },
+    {
+     "type": "delay",
+     "time_ms": 402,
+     "feedback": 0.4,
+     "mix": 0.2,
+     "lowpass_hz": 2800,
+     "highpass_hz": 300
+    },
+    {
+     "type": "reverb",
+     "decay_s": 3.2,
+     "predelay_ms": 28,
+     "damping": 0.55,
+     "mix": 0.45,
+     "low_cut_hz": 280,
+     "high_cut_hz": 8500,
+     "width": 1.0
+    }
+   ]
+  },
+  {
+   "id": "sax",
+   "name": "Sax",
+   "note": "Played saxophone, present and a little bright, with a tight room; for amapiano sax hooks.",
+   "source": {
+    "pack": "harvest-guitar-loops",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "include": "^osax/",
+     "fill_velocity": true,
+     "level_scope": "key",
+     "key_span": 5
+    }
+   },
+   "balance": {
+    "keys": [
+     55,
+     73
+    ],
+    "max_db": 12,
+    "strength": 0.95,
+    "window_s": 0.25,
+    "passes": 3
+   },
+   "voice": {
+    "attack_s": 0.008,
+    "release_s": 0.4,
+    "highpass_hz": 130,
+    "dynamic_range_db": 24
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 140
+      },
+      {
+       "type": "peak",
+       "freq": 500,
+       "gain_db": -1.5,
+       "q": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 2800,
+       "gain_db": 0.8,
+       "q": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 10000,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 2,
+     "ref_db": -14,
+     "bias": 0.06,
+     "mix": 0.25
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -26,
+     "ratio": 2.4,
+     "attack_ms": 12,
+     "release_ms": 140,
+     "knee_db": 6
+    },
+    {
+     "type": "reverb",
+     "decay_s": 1.4,
+     "predelay_ms": 14,
+     "damping": 0.55,
+     "mix": 0.2,
+     "low_cut_hz": 260,
+     "high_cut_hz": 9500,
+     "width": 0.95
+    }
+   ]
+  },
+  {
+   "id": "sax_smooth",
+   "name": "Smooth Sax",
+   "note": "Mellow late-night sax: treble eased off, warm saturation, a slow echo and a wide plate.",
+   "source": {
+    "pack": "harvest-guitar-loops",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "include": "^osax/",
+     "fill_velocity": true,
+     "level_scope": "key",
+     "key_span": 5
+    }
+   },
+   "balance": {
+    "keys": [
+     55,
+     73
+    ],
+    "max_db": 12,
+    "strength": 0.95,
+    "window_s": 0.25,
+    "passes": 3
+   },
+   "voice": {
+    "attack_s": 0.012,
+    "release_s": 0.6,
+    "highpass_hz": 130,
+    "dynamic_range_db": 22
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 140
+      },
+      {
+       "type": "low_shelf",
+       "freq": 220,
+       "gain_db": 1.5,
+       "slope": 0.8
+      },
+      {
+       "type": "high_shelf",
+       "freq": 3500,
+       "gain_db": -3.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 7500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 3.5,
+     "ref_db": -14,
+     "bias": 0.1,
+     "mix": 0.4
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -27,
+     "ratio": 2.4,
+     "attack_ms": 16,
+     "release_ms": 150,
+     "knee_db": 8
+    },
+    {
+     "type": "delay",
+     "time_ms": 402,
+     "feedback": 0.34,
+     "mix": 0.16,
+     "lowpass_hz": 2600,
+     "highpass_hz": 280
+    },
+    {
+     "type": "reverb",
+     "decay_s": 2.4,
+     "predelay_ms": 22,
+     "damping": 0.6,
+     "mix": 0.35,
+     "low_cut_hz": 260,
+     "high_cut_hz": 8500,
+     "width": 1.0
+    }
+   ]
+  }
+ ]
+}

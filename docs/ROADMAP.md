@@ -1,0 +1,94 @@
+# Roadmap: from working instruments to Kontakt-level products
+
+Status as of 30 November 2026. This is the honest list of what is done, what is not, and which tools the later engineering uses.
+Licence notes marked "verify" were not confirmed; check them before shipping anything.
+
+## 1. Where we are, and why it is not ready
+
+What exists: about 150 playable sounds (patches) across Afrobeat, R&B, trap, drill and amapiano, built from roughly 9,000 samples
+(about 14,500 key and velocity mappings), an offline Python engine that renders them, an all-in-one per genre, demo MIDI, mastering
+and loudness tools, and 170+ tests.
+
+What is not done, in order of how much it holds the quality back:
+
+1. **Sample material.** Many instruments are notes cut out of loops, not studio multisamples. That means 1 to 3 velocity layers,
+   few round robins, short guitar notes with no true sustain, no release or key-noise samples, and single samples stretched over
+   several keys (trap and drill keys, some 808s). Kontakt libraries record every note several times at several dynamics.
+2. **No ears in the loop.** I can measure pitch, level balance and tone balance against real references, but I cannot hear.
+   Every instrument needs listening by a producer, side by side with a Kontakt library in the same genre.
+3. **Engine.** The engine renders offline in Python. A plugin needs a real-time C++ engine: polyphony, voice stealing, disk streaming,
+   sample-accurate envelopes, and effects that run live.
+4. **Performance features.** Strum, legato and glide, key switches, arpeggiator and chord memory, velocity curves, round-robin
+   reset, release triggers. Kontakt scripting is a large part of why its instruments feel alive.
+5. **UI.** None yet (section 4).
+6. **Plugin formats and shipping.** No VST3, AU, CLAP or standalone build yet; no installer, signing or copy protection.
+7. **Sample rights.** The `research-private` builds cannot be sold or shared. Before release every sample is either cleared for
+   redistribution or replaced.
+
+## 2. Tools for the later engineering
+
+### Plugin framework and formats
+- **JUCE** (C++): VST3, AU, AAX, standalone and CLAP (via extension) from one codebase. Commercial tiers have revenue limits and there
+  is an open-source (AGPL) option; verify the current tiers and prices at juce.com before committing. Pamplejuce's template points at JUCE 9.
+- **VST3 SDK**: now MIT licensed (VST 3.8, October 2025).
+- **CLAP SDK** (MIT): the newer open plugin format; supported by Bitwig, REAPER and others.
+- **iPlug2**: permissively licensed alternative to JUCE, with a WebView UI option.
+- **AAX SDK** (Pro Tools): needs an Avid developer account.
+- **Faust** and **Cmajor**: DSP languages that compile to C++ plugins, good for effects and synth voices.
+
+### Sampler engine
+- Build our own on JUCE (voices, streaming, our manifest format). This keeps full control and is the Kontakt-like route.
+- **sfizz** (SFZ player, open source) and **Decent Sampler** (free, own XML format) as quick proofs: an SFZ exporter lets you hear
+  every instrument in FL Studio or any DAW before the C++ engine exists. Not yet written.
+- **Sforzando** (free SFZ player) for comparing.
+
+### Sound quality and effects
+- **Airwindows** (MIT), **chowdsp** DSP (tape, filters, saturation), and **RTNeural** or **Neural Amp Modeler** captures for real
+  analogue and amp character.
+- **Convolution reverb** with real impulse responses (OpenAIR library, plus recorded plates, springs and rooms).
+- **Pedalboard** (Spotify, Python) to batch-process effects in the build pipeline.
+- **Rubber Band** (GPL or commercial; verify) and **Signalsmith Stretch** (MIT) for time-stretching loops and sustain extension.
+- **iZotope RX** (commercial) for denoising and cleaning cut samples; **Demucs** for separating stems when a pack only has full mixes.
+- **librosa**, **CREPE**, **pYIN** and **Praat** for pitch and formant work, **SoX** and **ffmpeg** for conversion.
+
+### UI and design
+- **Figma** for layout, colour and component design; **Inkscape** or Illustrator for vector artwork.
+- **Blender** to render 3D knobs, panels and lighting into filmstrips or sprites.
+- **JUCE Components** with a custom LookAndFeel: native, light, the standard route.
+- **JUCE WebView UI** (HTML, CSS, JavaScript, WebView2 on Windows): fastest to design and iterate, and the same skills as web design.
+- **Visage** (MIT, GPU-accelerated C++ UI library from the Vital author): Direct3D 11, Metal and Vulkan, for a fully custom, fast UI.
+- **Foleys GUI Magic** and **Melatonin Inspector**: JUCE tools for building and inspecting UI faster.
+
+### Build, test and ship
+- **CMake**, **Catch2**, and a **Pamplejuce**-style template: builds and tests on Windows, macOS and Linux in **GitHub Actions**.
+- **pluginval** (plugin validation), **clap-validator**, Apple's **auval**.
+- **REAPER** (cheap, scriptable) and **FL Studio** as test hosts; test on the DAWs producers use for these genres.
+- **Plugin Doctor**, **SPAN** and **Youlean Loudness Meter** for measuring against reference products.
+- **Code signing:** Apple Developer ID and notarization on macOS; Azure Trusted Signing (or an EV certificate) on Windows.
+- **Installers:** Inno Setup (Windows), pkgbuild or Packages (macOS). **Licensing and updates** (evaluate): iLok, Keygen, Cryptlex, Sparkle.
+- **Sample storage:** FLAC or our own lossless streaming format to keep downloads and RAM small.
+
+## 3. Closing the quality gap, in order
+
+1. **Listening review** of every instrument by the user, one genre at a time, with notes per patch (too dull, too short, too loud).
+2. **Better source material:** more velocity layers and round robins from the packs, sustain extension for guitar and keys, release samples,
+   and replacing stretched single samples (trap and drill keys) with multi-pitch material where the packs allow.
+3. **SFZ export** so the instruments can be played in a real DAW now.
+4. **Macro controls and tagging** in the manifest (Tone, Space, Warmth, Attack, Release, Width, Drive) so a UI can be generated from data.
+5. **Real-time C++ engine** on JUCE reading the same manifests, with streaming and live effects, then a standalone app.
+6. **UI design and build** (section 4), then VST3 first, then AU and CLAP.
+7. **Rights clean-up, installer, signing, licensing, beta test.**
+
+## 4. UI
+
+The UI comes after the sound is settled and the real-time engine exists, but design starts earlier because it does not block anything.
+The manifest already holds what a UI needs (patch names, notes, key ranges, parts and levels); the refine phase adds macro
+mappings, tags and artwork so one data-driven UI serves every instrument.
+
+Planned screens: instrument and preset browser with genre tags; main page with keyboard (key range and velocity zones shown),
+four to six macro knobs; mixer page for the all-in-one parts; effects page; settings page.
+
+## 5. Vocals (later)
+
+Two routes: playable vocal chops and phrases cut from vocal packs, which uses the same pipeline; or a trained voice model from the
+user's own recordings, which is a separate project with its own data, consent and quality work.

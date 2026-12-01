@@ -4,7 +4,8 @@
     python3 -I instrument-builder/demo_amapiano.py --out-dir generated-instruments/amapiano/demo
 
 Writes drums.mid (Amapiano Drums keys), log.mid (log drum riff that slides into each next bar), bass.mid (sub bass),
-keys.mid (piano stabs and runs), rhodes.mid (held chords) and bells.mid (a high line that joins in the second half).
+keys.mid (piano stabs and runs), rhodes.mid (held chords), bells.mid (a high line that joins in the second half), guitar.mid (picked chord tones in the second half),
+flute.mid (a hook over the second half) and sax.mid (a low answer in the last two bars).
 band.mid has them all on separate MIDI channels (drums on 10), for an all-in-one instrument's parts.
 The chords are Am9, Fmaj7, Dm9 and E7 for two bars each cycle of four, played twice.
 """
@@ -29,7 +30,7 @@ SWING = 0.06                                   # every second sixteenth lands th
 def _swung(i):
     return i * 0.25 + (SWING if i % 2 else 0.0)
 
-CHANNELS = {'drums': 9, 'log': 1, 'bass': 0, 'keys': 2, 'rhodes': 3, 'bells': 4}                  # band.mid: one MIDI channel per instrument (drums on channel 10), for an all-in-one's parts
+CHANNELS = {'drums': 9, 'log': 1, 'bass': 0, 'keys': 2, 'rhodes': 3, 'bells': 4, 'guitar': 5, 'flute': 6, 'sax': 7}                  # band.mid: one MIDI channel per instrument (drums on channel 10), for an all-in-one's parts
 
 
 def drums():
@@ -121,13 +122,49 @@ def bells():
     return out
 
 
+GUITAR_PICKS = ((0.0, 1, 0.9, 74), (0.75, 2, 0.5, 64), (1.5, 3, 0.9, 70), (2.5, 2, 0.5, 62), (3.0, 4, 0.9, 72))     # (beat, chord tone, length, velocity)
+
+
+def guitar():
+    """Picked chord tones in a syncopated pattern, in the second half, under the bells."""
+    out = []
+    for bar in range(4, BARS):
+        chord = CHORDS[bar % 4]
+        for beat, idx, dur, vel in GUITAR_PICKS:
+            out.append((bar * 4.0 + beat, dur, chord[idx], vel))
+    return out
+
+
+FLUTE_LINES = (((0.5, 1.0, 76), (2.0, 1.5, 79), (3.5, 0.5, 76)),          # Am: E5 G5 E5
+               ((0.5, 1.0, 77), (2.0, 1.5, 81), (3.5, 0.5, 77)),          # F: F5 A5 F5
+               ((0.5, 1.0, 74), (2.0, 1.5, 77), (3.5, 0.5, 74)),          # Dm: D5 F5 D5
+               ((0.5, 1.0, 76), (2.0, 1.5, 80), (3.5, 0.5, 78)))          # E7: E5 G#5 F#5
+
+
+def flute():
+    out = []
+    for bar in range(4, BARS):
+        for beat, dur, key in FLUTE_LINES[bar % 4]:
+            out.append((bar * 4.0 + beat, dur, key, 78))
+    return out
+
+
+def sax():
+    """A low answer under the flute in the last two bars."""
+    out = []
+    for bar, notes in ((6, ((1.0, 1.0, 65), (2.5, 1.5, 69))), (7, ((1.0, 1.0, 66), (2.5, 1.5, 68)))):         # Dm: F4 A4; E7: F#4 G#4
+        for beat, dur, key in notes:
+            out.append((bar * 4.0 + beat, dur, key, 74))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out-dir", required=True)
     args = ap.parse_args()
     os.makedirs(args.out_dir, exist_ok=True)
     band = []
-    for name, fn in (("drums", drums), ("log", log_drum), ("bass", sub), ("keys", keys), ("rhodes", rhodes), ("bells", bells)):
+    for name, fn in (("drums", drums), ("log", log_drum), ("bass", sub), ("keys", keys), ("rhodes", rhodes), ("bells", bells), ("guitar", guitar), ("flute", flute), ("sax", sax)):
         notes = fn()
         path = os.path.join(args.out_dir, f"{name}.mid")
         write_midi(path, notes, bpm=BPM)

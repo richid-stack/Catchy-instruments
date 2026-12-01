@@ -1,0 +1,308 @@
+{
+ "name": "Amapiano Guitar (ORIAH)",
+ "genre": "amapiano",
+ "type": "guitar",
+ "description": "Amapiano guitars made from the played guitar lines and riffs in the ORIAH Dlala iPiano kits: every note cut out of a loop, kept only if it is one clear pitch, tuned and mapped across the keyboard with velocity layers. Three characters: a bright glossy clean tone, a warm soulful one and a short pluck for rhythm. Echoes are a dotted eighth at 112 bpm.",
+ "default_patch": "bright_clean",
+ "match_loudness": true,
+ "target_rms_db": -22.0,
+ "measure": {
+  "dur": 0.3,
+  "window_s": 0.2
+ },
+ "patches": [
+  {
+   "id": "bright_clean",
+   "name": "Bright Clean",
+   "note": "Bright, glossy and clear: a light chorus, a dotted-eighth echo and a small plate. The amapiano guitar that cuts through the log drum.",
+   "source": {
+    "pack": "harvest-guitar-loops",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "include": "^oguitar/",
+     "fill_velocity": true,
+     "level_scope": "key",
+     "key_span": 4
+    }
+   },
+   "balance": {
+    "keys": [
+     50,
+     77
+    ],
+    "max_db": 12,
+    "strength": 0.95,
+    "window_s": 0.15,
+    "passes": 3
+   },
+   "voice": {
+    "attack_s": 0.004,
+    "release_s": 0.45,
+    "highpass_hz": 85,
+    "dynamic_range_db": 26
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 90
+      },
+      {
+       "type": "peak",
+       "freq": 380,
+       "gain_db": -1.5,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 5000,
+       "gain_db": 1.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 10500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 2.5,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.35
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -26,
+     "ratio": 2.2,
+     "attack_ms": 14,
+     "release_ms": 130,
+     "knee_db": 6
+    },
+    {
+     "type": "chorus",
+     "rate_hz": 0.35,
+     "depth_ms": 2.8,
+     "delay_ms": 14,
+     "mix": 0.3,
+     "voices": 2
+    },
+    {
+     "type": "delay",
+     "time_ms": 402,
+     "feedback": 0.32,
+     "mix": 0.16,
+     "lowpass_hz": 3500,
+     "highpass_hz": 280
+    },
+    {
+     "type": "reverb",
+     "decay_s": 1.6,
+     "predelay_ms": 16,
+     "damping": 0.5,
+     "mix": 0.22,
+     "low_cut_hz": 250,
+     "high_cut_hz": 10000,
+     "width": 1.0
+    }
+   ]
+  },
+  {
+   "id": "warm_soul",
+   "name": "Warm Soul",
+   "note": "Round, soft and warm: treble eased off, tape saturation, slow chorus and a longer dotted echo.",
+   "source": {
+    "pack": "harvest-guitar-loops",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "include": "^oguitar/",
+     "fill_velocity": true,
+     "level_scope": "key",
+     "key_span": 4
+    }
+   },
+   "balance": {
+    "keys": [
+     50,
+     77
+    ],
+    "max_db": 12,
+    "strength": 0.95,
+    "window_s": 0.15,
+    "passes": 3
+   },
+   "voice": {
+    "attack_s": 0.006,
+    "release_s": 0.6,
+    "highpass_hz": 80,
+    "dynamic_range_db": 24
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 80
+      },
+      {
+       "type": "low_shelf",
+       "freq": 200,
+       "gain_db": 2.0,
+       "slope": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 360,
+       "gain_db": -2.0,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 3500,
+       "gain_db": -3.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 7000,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 4.5,
+     "ref_db": -14,
+     "bias": 0.12,
+     "mix": 0.55
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -27,
+     "ratio": 2.4,
+     "attack_ms": 18,
+     "release_ms": 140,
+     "knee_db": 8
+    },
+    {
+     "type": "chorus",
+     "rate_hz": 0.28,
+     "depth_ms": 3.5,
+     "delay_ms": 16,
+     "mix": 0.5,
+     "voices": 2
+    },
+    {
+     "type": "delay",
+     "time_ms": 402,
+     "feedback": 0.36,
+     "mix": 0.2,
+     "lowpass_hz": 2800,
+     "highpass_hz": 260
+    },
+    {
+     "type": "reverb",
+     "decay_s": 2.3,
+     "predelay_ms": 24,
+     "damping": 0.6,
+     "mix": 0.38,
+     "low_cut_hz": 230,
+     "high_cut_hz": 8500,
+     "width": 0.95
+    }
+   ]
+  },
+  {
+   "id": "pluck_mute",
+   "name": "Pluck Mute",
+   "note": "Short and dry: the same notes cut off fast for rhythm guitar and stabs.",
+   "source": {
+    "pack": "harvest-guitar-loops",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "include": "^oguitar/",
+     "fill_velocity": true,
+     "level_scope": "key",
+     "key_span": 4
+    }
+   },
+   "balance": {
+    "keys": [
+     50,
+     77
+    ],
+    "max_db": 12,
+    "strength": 0.95,
+    "window_s": 0.15,
+    "passes": 3
+   },
+   "voice": {
+    "attack_s": 0.003,
+    "release_s": 0.12,
+    "highpass_hz": 95,
+    "dynamic_range_db": 22
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 100
+      },
+      {
+       "type": "peak",
+       "freq": 330,
+       "gain_db": -1.5,
+       "q": 1.0
+      },
+      {
+       "type": "high_shelf",
+       "freq": 5500,
+       "gain_db": -1.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 9000,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 2,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.3
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -24,
+     "ratio": 2.8,
+     "attack_ms": 8,
+     "release_ms": 90,
+     "knee_db": 6
+    },
+    {
+     "type": "reverb",
+     "decay_s": 0.9,
+     "predelay_ms": 10,
+     "damping": 0.6,
+     "mix": 0.12,
+     "low_cut_hz": 300,
+     "high_cut_hz": 9000,
+     "width": 0.8
+    }
+   ]
+  }
+ ]
+}
