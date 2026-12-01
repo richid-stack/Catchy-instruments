@@ -110,3 +110,68 @@ def find_loop(mono, sr, f0_hz, lengths_s=(1.0, 0.7, 0.5, 0.35, 0.25), tail_guard
         if found and found["score"] >= min_score:
             return found
     return None
+
+
+def find_long_loop(mono, sr, lengths_s=(2.5, 1.8, 1.2), xfade_frac=0.35, max_level_step_db=3.0, plateau_db=6.0):
+    """A long crossfaded loop inside the steady middle of a tone, for ensembles and pads.
+
+    A string section or a pad has no single repeating waveform (many players, chorus, vibrato), so the
+    pitch-period loops of find_loop cannot match their two ends. A long loop with a long equal-power
+    crossfade hides the seam instead, which is how orchestral libraries loop sections.
+    The 20 ms level is smoothed over 0.2 s, and the steady middle is the longest stretch within plateau_db of
+    the tone's steady level (its 90th percentile). Inside it, loops of each length (longest first) are tried at
+    every candidate end point, and the first length with an end point where the level at the loop's two ends
+    agrees to within max_level_step_db wins (the smallest step among its end points), so a held note does not
+    pulse once per loop. The crossfade is xfade_frac of the loop. Returns {'start', 'end', 'xfade', 'score'}
+    in frames, or None.
+    """
+    hop = max(int(0.02 * sr), 1)
+    n = len(mono) // hop
+    if n < 60:
+        return None
+    env = 20.0 * np.log10(np.maximum(np.sqrt(np.mean(mono[: n * hop].reshape(n, hop) ** 2, axis=1)), 1e-6))
+    sm = np.convolve(env, np.ones(10) / 10.0, mode="same")
+    steady = float(np.percentile(env, 90))
+    ok = sm >= steady - plateau_db
+    best, run = (0, 0), None
+    for i, v in enumerate(list(ok) + [False]):
+        if v and run is None:
+            run = i
+        elif not v and run is not None:
+            if i - run > best[1] - best[0]:
+                best = (run, i)
+            run = None
+    a, b = best[0] * hop, best[1] * hop
+    guard = int(0.1 * sr)
+    for length_s in lengths_s:
+        length = int(length_s * sr)
+        xf = int(xfade_frac * length)
+        if b - guard - a < length + xf:
+            continue
+        top = None
+        for end in range(b - guard, a + length + xf - 1, -int(0.1 * sr)):
+            start = end - length
+            head, tail = mono[start - xf:start], mono[end - xf:end]
+            rh = float(np.sqrt(np.mean(head * head))) + 1e-12
+            rt = float(np.sqrt(np.mean(tail * tail))) + 1e-12
+            step = abs(20.0 * math.log10(rh / rt))
+            if step <= max_level_step_db and (top is None or step < top[0]):
+                top = (step, start, end, xf)
+        if top:
+            return {"start": int(top[1]), "end": int(top[2]), "xfade": int(top[3]), "score": round(1.0 - top[0] / 10.0, 3)}
+    return None
+
+
+def find_swell_start(mono, sr, within_db=6.0):
+    """Seconds into a tone where its level first comes within within_db of its steady level.
+
+    Sectional strings are recorded as slow swells; starting the sample at this point gives a key press a
+    usable attack instead of a two-second fade-in. The steady level is the 90th percentile of the 20 ms levels."""
+    hop = max(int(0.02 * sr), 1)
+    n = len(mono) // hop
+    if n < 10:
+        return 0.0
+    env = 20.0 * np.log10(np.maximum(np.sqrt(np.mean(mono[: n * hop].reshape(n, hop) ** 2, axis=1)), 1e-6))
+    steady = float(np.percentile(env, 90))
+    above = np.nonzero(env >= steady - within_db)[0]
+    return 0.0 if len(above) == 0 else float(above[0] * hop / sr)

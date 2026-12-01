@@ -1,7 +1,7 @@
 {
  "name": "Amapiano All-in-One",
  "genre": "amapiano",
- "description": "The whole amapiano set in one instrument: log drum, basses, keys, guitar, flute, sax and drums. The parts play a full band from one MIDI file: channel 10 drums, 1 bass, 2 log drum, 3 piano, 4 Rhodes, 5 bell keys, 6 guitar, 7 flute, 8 sax.",
+ "description": "The whole amapiano set in one instrument: log drum, basses, keys, guitar, flute, sax and drums. The parts play a full band from one MIDI file: channel 10 drums, 1 bass, 2 log drum, 3 piano, 4 Rhodes, 5 bell keys, 6 guitar, 7 flute, 8 sax. Strings play an airy string pad on channel 9.",
  "instruments": [
   {
    "dir": "drums",
@@ -98,6 +98,19 @@
      "channel": 7,
      "part": "sax",
      "demo": "demo/sax.mid",
+     "target_lufs": -28.0
+    }
+   ]
+  },
+  {
+   "dir": "strings",
+   "label": "Strings",
+   "parts": [
+    {
+     "name": "Strings",
+     "channel": 8,
+     "part": "pad_air",
+     "demo": "demo/strings.mid",
      "target_lufs": -28.0
     }
    ]

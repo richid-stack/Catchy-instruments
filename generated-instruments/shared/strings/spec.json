@@ -1,0 +1,559 @@
+{
+ "name": "Strings (VSCO 2 CE base)",
+ "genre": "any",
+ "type": "strings",
+ "description": "The dry string sections from VSCO 2 CE (violin, viola, cello and contrabass sustains, staccato, pizzicato and tremolo, and a harp), balanced across the keyboard. Genre string instruments are derived from this one with their own effects.",
+ "default_patch": "ensemble",
+ "match_loudness": true,
+ "target_rms_db": -24.0,
+ "max_trim_db": 24,
+ "patches": [
+  {
+   "id": "violins",
+   "name": "Violins",
+   "note": "Violin section, vibrato sustain (VSCO 2 CE), looped in the steadiest part of each note.",
+   "source": {
+    "pack": "vsco2ce",
+    "mode": "pitched",
+    "options": {
+     "include": "Strings/Violin Section/susVib/",
+     "loop": "long",
+     "swell_skip_db": 6.0
+    }
+   },
+   "voice": {
+    "attack_s": 0.12,
+    "release_s": 0.5,
+    "highpass_hz": 70,
+    "dynamic_range_db": 24
+   },
+   "balance": {
+    "keys": [
+     48,
+     84
+    ],
+    "max_db": 12,
+    "strength": 0.9,
+    "window_s": 0.5,
+    "passes": 3
+   },
+   "measure": {
+    "keys": [
+     55,
+     81,
+     4
+    ],
+    "dur": 0.9,
+    "window_s": 0.8
+   },
+   "target_rms_db": -32.0
+  },
+  {
+   "id": "violas",
+   "name": "Violas",
+   "note": "Viola section, vibrato sustain (VSCO 2 CE), looped.",
+   "source": {
+    "pack": "vsco2ce",
+    "mode": "pitched",
+    "options": {
+     "include": "Strings/Viola Section/susvib/",
+     "loop": "long",
+     "swell_skip_db": 6.0
+    }
+   },
+   "voice": {
+    "attack_s": 0.12,
+    "release_s": 0.5,
+    "highpass_hz": 70,
+    "dynamic_range_db": 24
+   },
+   "balance": {
+    "keys": [
+     48,
+     84
+    ],
+    "max_db": 12,
+    "strength": 0.9,
+    "window_s": 0.5,
+    "passes": 3
+   },
+   "measure": {
+    "keys": [
+     52,
+     80,
+     4
+    ],
+    "dur": 0.9,
+    "window_s": 0.8
+   },
+   "target_rms_db": -32.0
+  },
+  {
+   "id": "cellos",
+   "name": "Cellos",
+   "note": "Cello section, vibrato sustain (VSCO 2 CE), looped.",
+   "source": {
+    "pack": "vsco2ce",
+    "mode": "pitched",
+    "options": {
+     "include": "Strings/Cello Section/susvib/",
+     "loop": "long",
+     "swell_skip_db": 6.0
+    }
+   },
+   "voice": {
+    "attack_s": 0.14,
+    "release_s": 0.6,
+    "highpass_hz": 70,
+    "dynamic_range_db": 24
+   },
+   "balance": {
+    "keys": [
+     38,
+     74
+    ],
+    "max_db": 12,
+    "strength": 0.9,
+    "window_s": 0.5,
+    "passes": 3
+   },
+   "measure": {
+    "keys": [
+     40,
+     70,
+     4
+    ],
+    "dur": 0.9,
+    "window_s": 0.8
+   },
+   "target_rms_db": -32.0
+  },
+  {
+   "id": "basses",
+   "name": "Basses",
+   "note": "Contrabass, vibrato sustain (VSCO 2 CE), looped.",
+   "source": {
+    "pack": "vsco2ce",
+    "mode": "pitched",
+    "options": {
+     "include": "Strings/Solo Contrabass/SusVib/",
+     "loop": "long",
+     "swell_skip_db": 6.0
+    }
+   },
+   "voice": {
+    "attack_s": 0.15,
+    "release_s": 0.6,
+    "highpass_hz": 70,
+    "dynamic_range_db": 24
+   },
+   "balance": {
+    "keys": [
+     30,
+     57
+    ],
+    "max_db": 12,
+    "strength": 0.9,
+    "window_s": 0.5,
+    "passes": 3
+   },
+   "measure": {
+    "keys": [
+     32,
+     54,
+     4
+    ],
+    "dur": 0.9,
+    "window_s": 0.8
+   },
+   "target_rms_db": -32.0
+  },
+  {
+   "id": "violin_stac",
+   "name": "Violin Staccato",
+   "note": "Violin section staccato (VSCO 2 CE). Each press plays the whole recorded note.",
+   "source": {
+    "pack": "vsco2ce",
+    "mode": "pitched",
+    "options": {
+     "include": "Strings/Violin Section/Spic/",
+     "one_shot": true
+    }
+   },
+   "voice": {
+    "attack_s": 0.002,
+    "release_s": 0.1,
+    "highpass_hz": 70,
+    "dynamic_range_db": 24
+   },
+   "balance": {
+    "keys": [
+     48,
+     84
+    ],
+    "max_db": 12,
+    "strength": 0.9,
+    "window_s": 0.5,
+    "passes": 3
+   },
+   "measure": {
+    "keys": [
+     55,
+     81,
+     4
+    ],
+    "dur": 0.9,
+    "window_s": 0.8
+   }
+  },
+  {
+   "id": "cello_stac",
+   "name": "Cello Staccato",
+   "note": "Cello section staccato (VSCO 2 CE). Each press plays the whole recorded note.",
+   "source": {
+    "pack": "vsco2ce",
+    "mode": "pitched",
+    "options": {
+     "include": "Strings/Cello Section/spic/",
+     "one_shot": true
+    }
+   },
+   "voice": {
+    "attack_s": 0.002,
+    "release_s": 0.1,
+    "highpass_hz": 70,
+    "dynamic_range_db": 24
+   },
+   "balance": {
+    "keys": [
+     34,
+     74
+    ],
+    "max_db": 12,
+    "strength": 0.9,
+    "window_s": 0.5,
+    "passes": 3
+   },
+   "measure": {
+    "keys": [
+     40,
+     70,
+     4
+    ],
+    "dur": 0.9,
+    "window_s": 0.8
+   }
+  },
+  {
+   "id": "violin_pizz",
+   "name": "Violin Pizzicato",
+   "note": "Violin section pizzicato (VSCO 2 CE).",
+   "source": {
+    "pack": "vsco2ce",
+    "mode": "pitched",
+    "options": {
+     "include": "Strings/Violin Section/Pizz/",
+     "one_shot": true
+    }
+   },
+   "voice": {
+    "attack_s": 0.002,
+    "release_s": 0.15,
+    "highpass_hz": 70,
+    "dynamic_range_db": 24
+   },
+   "balance": {
+    "keys": [
+     48,
+     82
+    ],
+    "max_db": 12,
+    "strength": 0.9,
+    "window_s": 0.5,
+    "passes": 3
+   },
+   "measure": {
+    "keys": [
+     55,
+     79,
+     4
+    ],
+    "dur": 0.9,
+    "window_s": 0.8
+   }
+  },
+  {
+   "id": "cello_pizz",
+   "name": "Cello Pizzicato",
+   "note": "Cello section pizzicato (VSCO 2 CE).",
+   "source": {
+    "pack": "vsco2ce",
+    "mode": "pitched",
+    "options": {
+     "include": "Strings/Cello Section/pizzT/",
+     "one_shot": true
+    }
+   },
+   "voice": {
+    "attack_s": 0.002,
+    "release_s": 0.15,
+    "highpass_hz": 70,
+    "dynamic_range_db": 24
+   },
+   "balance": {
+    "keys": [
+     34,
+     74
+    ],
+    "max_db": 12,
+    "strength": 0.9,
+    "window_s": 0.5,
+    "passes": 3
+   },
+   "measure": {
+    "keys": [
+     40,
+     70,
+     4
+    ],
+    "dur": 0.9,
+    "window_s": 0.8
+   }
+  },
+  {
+   "id": "violin_trem",
+   "name": "Violin Tremolo",
+   "note": "Violin section tremolo (VSCO 2 CE), looped.",
+   "source": {
+    "pack": "vsco2ce",
+    "mode": "pitched",
+    "options": {
+     "include": "Strings/Violin Section/Trem/",
+     "loop": "long"
+    }
+   },
+   "voice": {
+    "attack_s": 0.08,
+    "release_s": 0.5,
+    "highpass_hz": 70,
+    "dynamic_range_db": 24
+   },
+   "balance": {
+    "keys": [
+     48,
+     84
+    ],
+    "max_db": 12,
+    "strength": 0.9,
+    "window_s": 0.5,
+    "passes": 3
+   },
+   "measure": {
+    "keys": [
+     55,
+     81,
+     4
+    ],
+    "dur": 0.9,
+    "window_s": 0.8
+   }
+  },
+  {
+   "id": "cello_trem",
+   "name": "Cello Tremolo",
+   "note": "Cello section tremolo (VSCO 2 CE), looped.",
+   "source": {
+    "pack": "vsco2ce",
+    "mode": "pitched",
+    "options": {
+     "include": "Strings/Cello Section/trem/",
+     "loop": "long"
+    }
+   },
+   "voice": {
+    "attack_s": 0.08,
+    "release_s": 0.5,
+    "highpass_hz": 70,
+    "dynamic_range_db": 24
+   },
+   "balance": {
+    "keys": [
+     34,
+     74
+    ],
+    "max_db": 12,
+    "strength": 0.9,
+    "window_s": 0.5,
+    "passes": 3
+   },
+   "measure": {
+    "keys": [
+     40,
+     70,
+     4
+    ],
+    "dur": 0.9,
+    "window_s": 0.8
+   }
+  },
+  {
+   "id": "harp",
+   "name": "Harp",
+   "note": "Concert harp (VSCO 2 CE), one note per key with its natural ring.",
+   "source": {
+    "pack": "vsco2ce",
+    "mode": "pitched",
+    "options": {
+     "include": "Strings/Harp/",
+     "one_shot": true,
+     "from_pitch": true
+    }
+   },
+   "voice": {
+    "attack_s": 0.002,
+    "release_s": 1.6,
+    "highpass_hz": 60,
+    "dynamic_range_db": 24
+   },
+   "balance": {
+    "keys": [
+     34,
+     96
+    ],
+    "max_db": 12,
+    "strength": 0.9,
+    "window_s": 0.5,
+    "passes": 3
+   },
+   "measure": {
+    "keys": [
+     40,
+     88,
+     6
+    ],
+    "dur": 0.9,
+    "window_s": 0.8
+   }
+  },
+  {
+   "id": "ensemble",
+   "name": "String Ensemble",
+   "note": "Basses, cellos, violas and violins together: play a chord and the section spreads across the keyboard.",
+   "stack": [
+    {
+     "patch": "basses",
+     "transpose": 0,
+     "gain_db": -5.0
+    },
+    {
+     "patch": "cellos",
+     "transpose": 0,
+     "gain_db": -1.5
+    },
+    {
+     "patch": "violas",
+     "transpose": 0,
+     "gain_db": -2.5
+    },
+    {
+     "patch": "violins",
+     "transpose": 0,
+     "gain_db": 0.0
+    }
+   ],
+   "voice": {},
+   "measure": {
+    "keys": [
+     40,
+     76,
+     4
+    ],
+    "dur": 0.9,
+    "window_s": 0.8
+   },
+   "target_rms_db": -32.0
+  },
+  {
+   "id": "staccato",
+   "name": "Staccato Strings",
+   "note": "Violins and cellos, short and sharp.",
+   "stack": [
+    {
+     "patch": "violin_stac",
+     "transpose": 0,
+     "gain_db": 0.0
+    },
+    {
+     "patch": "cello_stac",
+     "transpose": 0,
+     "gain_db": -1.0
+    }
+   ],
+   "voice": {},
+   "measure": {
+    "keys": [
+     40,
+     76,
+     4
+    ],
+    "dur": 0.3,
+    "window_s": 0.5
+   }
+  },
+  {
+   "id": "pizzicato",
+   "name": "Pizzicato Strings",
+   "note": "Violins and cellos plucked.",
+   "stack": [
+    {
+     "patch": "violin_pizz",
+     "transpose": 0,
+     "gain_db": 0.0
+    },
+    {
+     "patch": "cello_pizz",
+     "transpose": 0,
+     "gain_db": -1.0
+    }
+   ],
+   "voice": {},
+   "measure": {
+    "keys": [
+     40,
+     76,
+     4
+    ],
+    "dur": 0.3,
+    "window_s": 0.5
+   }
+  },
+  {
+   "id": "tremolo",
+   "name": "Tremolo Strings",
+   "note": "Violins and cellos tremolo: tense and cinematic.",
+   "stack": [
+    {
+     "patch": "violin_trem",
+     "transpose": 0,
+     "gain_db": 0.0
+    },
+    {
+     "patch": "cello_trem",
+     "transpose": 0,
+     "gain_db": -1.5
+    }
+   ],
+   "voice": {},
+   "measure": {
+    "keys": [
+     40,
+     76,
+     4
+    ],
+    "dur": 0.9,
+    "window_s": 0.8
+   },
+   "target_rms_db": -32.0
+  }
+ ]
+}

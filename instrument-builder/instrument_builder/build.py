@@ -134,6 +134,11 @@ def _fx_of(p):
         raise BuildError(str(e))
 
 
+def _hidden_of(p):
+    """{'hidden': True} for a patch that only exists as a layer of others (a UI leaves it out of the sound list)."""
+    return {"hidden": True} if p.get("hidden") else {}
+
+
 def build_instrument(spec, datasets_root, inventory_dir, allow_private=False):
     """Return (manifest, report). Raises BuildError for a bad spec or a blocked tier."""
     patches_in = spec.get("patches") or []
@@ -179,7 +184,7 @@ def build_instrument(spec, datasets_root, inventory_dir, allow_private=False):
             used[pid] = {"pack": pid, "tier": tiers.get(pid, tier), **{k: v for k, v in packs.get(pid, {}).items() if k != "tier"}}
         voice = {**VOICE_DEFAULTS, **(p.get("voice") or {})}
         built.append({"id": p["id"], "name": p.get("name", p["id"]), "note": p.get("note", ""),
-                      "voice": voice, "zones": zones, **_fx_of(p)})
+                      "voice": voice, "zones": zones, **_fx_of(p), **_hidden_of(p)})
         report["patches"][p["id"]] = rep
 
     for p in patches_in:
@@ -191,7 +196,7 @@ def build_instrument(spec, datasets_root, inventory_dir, allow_private=False):
                 raise BuildError(f"patch {p.get('id')}: stack layer {layer.get('patch')!r} is not a sampled patch of this spec")
         voice = {**VOICE_DEFAULTS, **(p.get("voice") or {})}
         built.append({"id": p["id"], "name": p.get("name", p["id"]), "note": p.get("note", ""), "voice": voice,
-                      "zones": [], "stack": p["stack"], **_fx_of(p)})
+                      "zones": [], "stack": p["stack"], **_fx_of(p), **_hidden_of(p)})
         report["patches"][p["id"]] = {"stack": p["stack"]}
 
     trial = {"format": FORMAT, "name": spec["name"], "patches": built}
@@ -223,7 +228,7 @@ def build_instrument(spec, datasets_root, inventory_dir, allow_private=False):
                     kw[name] = m[name]
             measured = measure_loudness_db(trial, b["id"], datasets_root, **kw)
             limit = float(spec.get("max_trim_db", 12.0))
-            trim = max(-limit, min(limit, target - measured))
+            trim = max(-limit, min(limit, float(by_id[b["id"]].get("target_rms_db", target)) - measured))   # a patch may set its own target (sustained pads sit lower than plucks)
             report["patches"][b["id"]]["measured_rms_db_before_trim"] = round(measured, 2)
         if b.get("fx"):    # after the effects, so saturation and compression work at their designed level
             b["output_db"] = round(b.get("output_db", 0.0) + trim, 2)

@@ -151,6 +151,11 @@ def keys(rnd):
     return out
 
 
+def strings(rnd):
+    """A warm string pad holding each chord for the whole bar, from the eighth bar."""
+    return [(bar * 4.0 + (next(rnd) - 0.5) * 0.01, 3.9, key, _humanize(rnd, 54, 5)) for bar in range(8, BARS) for key in BED[bar % 4]]
+
+
 def hook(rnd):
     out = []
     for bar in range(8, BARS):
@@ -161,7 +166,7 @@ def hook(rnd):
     return out
 
 
-PARTS = (("drums", drums, 9), ("bass", bass, 0), ("guitar", guitar, 1), ("keys", keys, 2), ("hook", hook, 3), ("lick", lick, 4), ("melody", melody, 5))
+PARTS = (("drums", drums, 9), ("bass", bass, 0), ("guitar", guitar, 1), ("keys", keys, 2), ("hook", hook, 3), ("lick", lick, 4), ("melody", melody, 5), ("strings", strings, 6))
 
 
 def main():

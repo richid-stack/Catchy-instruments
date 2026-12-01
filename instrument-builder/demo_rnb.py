@@ -6,7 +6,8 @@
 Writes drums.mid (R&B Drums keys), 808.mid (an 808 line whose last note of each bar slides into the next root),
 keys.mid (rolled chords, Fm9 Dbmaj9 Abmaj7 Ebmaj9), bass.mid (the roots an octave up, for definition, in the second half)
 lead.mid (a sparse high line in the second half), guitar.mid (a fingerpicked chord pattern over the same chords, in the second half)
-and vibes.mid (a slow vibraphone line on the chord tops, from the third bar).
+vibes.mid (a slow vibraphone line on the chord tops, from the third bar)
+and strings.mid (a warm string pad holding each chord, from the third bar).
 band.mid has them all on separate MIDI channels (drums on 10), for an all-in-one instrument's parts.
 """
 import argparse
@@ -25,7 +26,7 @@ CHORDS = [[53, 56, 60, 63, 67],                # Fm9
           [56, 60, 63, 67, 70],                # Abmaj7 (with the ninth)
           [51, 55, 58, 62, 65]]                # Ebmaj9
 
-CHANNELS = {'drums': 9, '808': 0, 'keys': 2, 'bass': 1, 'lead': 3, 'guitar': 4, 'vibes': 5}                  # band.mid: one MIDI channel per instrument (drums on channel 10), for an all-in-one's parts
+CHANNELS = {'drums': 9, '808': 0, 'keys': 2, 'bass': 1, 'lead': 3, 'guitar': 4, 'vibes': 5, 'strings': 6}                  # band.mid: one MIDI channel per instrument (drums on channel 10), for an all-in-one's parts
 
 
 def drums():
@@ -124,13 +125,18 @@ def vibes():
     return out
 
 
+def strings():
+    """Each chord held for the whole bar by the strings, from the third bar."""
+    return [(bar * 4.0, 3.9, key, 58) for bar in range(2, BARS) for key in CHORDS[bar % 4]]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out-dir", required=True)
     args = ap.parse_args()
     os.makedirs(args.out_dir, exist_ok=True)
     band = []
-    for name, fn in (("drums", drums), ("808", eight_oh_eight), ("keys", keys), ("bass", bass), ("lead", lead), ("guitar", guitar), ("vibes", vibes)):
+    for name, fn in (("drums", drums), ("808", eight_oh_eight), ("keys", keys), ("bass", bass), ("lead", lead), ("guitar", guitar), ("vibes", vibes), ("strings", strings)):
         notes = fn()
         path = os.path.join(args.out_dir, f"{name}.mid")
         write_midi(path, notes, bpm=BPM)

@@ -20,7 +20,7 @@ from instrument_builder.combine import CombineError, balance_parts, combine, loa
 from sample_mapping import harvest  # noqa: E402
 from sample_mapping.automap import build_pitched_zones  # noqa: E402
 from sample_mapping.kit import build_kit_zones  # noqa: E402
-from sample_mapping.looping import find_loop  # noqa: E402
+from sample_mapping.looping import find_long_loop, find_loop, find_swell_start  # noqa: E402
 from sample_mapping.zones import build_zones  # noqa: E402
 from sampler import dsp  # noqa: E402
 from sampler import fx as fxmod  # noqa: E402
@@ -303,6 +303,17 @@ class SyntheticPackTests(unittest.TestCase):
                                                                     "tier": "research-private"}}]}
         with self.assertRaises(BuildError):
             build_instrument(blocked, str(self.datasets), str(self.inv))
+
+    def test_a_patch_can_set_its_own_loudness_target_and_the_hidden_flag_reaches_the_manifest(self):
+        spec = {"name": "t", "target_rms_db": -24.0, "max_trim_db": 24, "patches": [
+            {"id": "a", "source": {"pack": "testpack", "sfz": "test.sfz"}},
+            {"id": "b", "source": {"pack": "testpack", "sfz": "test.sfz"}, "target_rms_db": -34.0, "hidden": True}]}
+        manifest, _ = build_instrument(spec, str(self.datasets), str(self.inv))
+        self.assertAlmostEqual(measure_loudness_db(manifest, "a", str(self.datasets)), -24.0, delta=0.6)
+        self.assertAlmostEqual(measure_loudness_db(manifest, "b", str(self.datasets)), -34.0, delta=0.6)
+        by_id = {p["id"]: p for p in manifest["patches"]}
+        self.assertTrue(by_id["b"].get("hidden"))
+        self.assertNotIn("hidden", by_id["a"])
 
     def test_engine_refuses_sample_paths_outside_the_datasets_folder(self):
         eng, _ = self._instrument()
@@ -1914,6 +1925,178 @@ class AmapianoOriahTests(unittest.TestCase):
             keys = self.insts[d].patches[pid].by_key
             lo, hi = min(keys), max(keys)
             self.assertTrue(all(lo <= n[2] <= hi for n in notes), (pid, sorted({n[2] for n in notes}), lo, hi))
+
+
+def swelling_tone(freq, dur, swell_s=1.5, wander_db=1.0, sr=SR):
+    """A section-like tone: a main voice with three quieter, slightly detuned ones that swell in and wander in level a few dB,
+    with no repeating period."""
+    t = np.arange(int(dur * sr)) / sr
+    env = np.minimum(1.0, t / swell_s) ** 2 * 10.0 ** (wander_db * np.sin(2 * np.pi * 0.35 * t) / 20.0)
+    x = sum(a * np.sin(2 * np.pi * freq * (1 + d) * t + p) for a, d, p in ((1.0, 0.0, 0.0), (0.12, 0.003, 1.3), (0.12, -0.004, 2.1), (0.08, 0.007, 4.0)))
+    return (0.1 * env * x / 1.32).astype(np.float32)
+
+
+class LongLoopTests(unittest.TestCase):
+    """Long crossfaded loops and swell skipping, for string sections and pads that have no repeating period."""
+
+    def test_finds_a_long_loop_past_the_swell_with_a_small_level_step(self):
+        x = swelling_tone(220.0, 9.0)
+        found = find_long_loop(x, SR)
+        self.assertIsNotNone(found)
+        length = found["end"] - found["start"]
+        self.assertGreaterEqual(length / SR, 1.2)
+        self.assertEqual(found["xfade"], int(0.35 * length))
+        self.assertLessEqual(found["end"], len(x))
+        self.assertGreater(found["start"] - found["xfade"], int(0.8 * SR))      # the crossfade's head stays out of the swell
+        head = x[found["start"] - found["xfade"]:found["start"]]
+        tail = x[found["end"] - found["xfade"]:found["end"]]
+        self.assertLess(abs(rms_db(head) - rms_db(tail)), 3.0)
+
+    def test_no_long_loop_in_a_clip_that_is_all_swell(self):
+        self.assertIsNone(find_long_loop(swelling_tone(220.0, 2.0), SR))
+
+    def test_swell_start_is_where_the_level_reaches_the_steady_level(self):
+        start = find_swell_start(swelling_tone(220.0, 9.0, wander_db=0.0), SR)
+        self.assertGreater(start, 0.9)
+        self.assertLess(start, 1.5)
+        self.assertLess(find_swell_start(swelling_tone(220.0, 4.0, swell_s=0.01, wander_db=0.0), SR), 0.1)
+
+    def test_automap_long_loop_and_swell_skip_options(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            datasets = base / "datasets"
+            pack = datasets / "clean" / "longpack" / "Str" / "sus"
+            pack.mkdir(parents=True)
+            for name, midi in (("A2", 57), ("C3", 60), ("E3", 64)):
+                sf.write(pack / f"Str_sus_{name}_v1.wav", swelling_tone(midi_hz(midi), 9.0), SR)
+            inv = base / "inventory"
+            inventory.process_pack("clean", "longpack", str(datasets / "clean" / "longpack"), str(inv), str(base / "reports"), 1, True)
+
+            def zones(**opts):
+                return build_pitched_zones(str(datasets), "clean", "longpack", str(inv), {"include": "Str/sus/", **opts})
+
+            plain, _ = zones(loop="long")
+            self.assertEqual(len(plain), 3)
+            for z in plain:
+                start, end, xf = z["loop"]
+                self.assertGreaterEqual(end - start, 1.2)
+                self.assertGreater(start - xf, 0.8)
+                self.assertLess(z.get("st", 0.0), 0.5)
+            skipped, _ = zones(loop="long", swell_skip_db=6.0)
+            plain_st = {round(z["root"]): z.get("st", 0.0) for z in plain}
+            for z in skipped:
+                self.assertGreater(z["st"], 0.8)
+                self.assertLess(z["st"], 1.5)
+                self.assertGreater(z["st"], plain_st[round(z["root"])] + 0.6)
+            custom, _ = zones(loop="long", loop_lengths_s=[1.2])
+            for z in custom:
+                self.assertAlmostEqual(z["loop"][1] - z["loop"][0], 1.2, places=2)
+
+
+def _manifest_range(by_id, pid):
+    """Lowest and highest key a patch answers to, following stacks down to their layers."""
+    p = by_id[pid]
+    if p.get("stack"):
+        spans = [_manifest_range(by_id, layer["patch"]) for layer in p["stack"]]
+        return min(s[0] for s in spans), max(s[1] for s in spans)
+    return min(z["lk"] for z in p["zones"]), max(z["hk"] for z in p["zones"])
+
+
+class StringsVsco2Tests(unittest.TestCase):
+    """The genre string sets built from VSCO 2 CE (CC0): long looped sustains, hidden helper layers, the all-in-one part."""
+
+    VISIBLE = {
+        "rnb": ["cellos", "violins", "harp", "pad_warm", "pad_air", "ensemble", "pizzicato"],
+        "trap": ["cellos", "harp", "pad_deep", "pad_air", "ensemble", "tremolo", "staccato"],
+        "drill": ["cellos", "violins", "pad_deep", "ensemble", "tremolo", "staccato"],
+        "amapiano": ["violins", "harp", "pad_air", "pad_warm", "ensemble", "pizzicato", "staccato"],
+        "afrobeat": ["cellos", "violins", "pad_warm", "ensemble", "pizzicato", "staccato"]}
+    ALL_IN_ONE = {"rnb": (6, "strings.pad_warm"), "trap": (6, "strings.tremolo"), "drill": (6, "strings.tremolo"),
+                  "amapiano": (8, "strings.pad_air"), "afrobeat": (6, "strings.pad_warm")}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.root = ROOT / "generated-instruments"
+        cls.insts = {g: Instrument.load(str(cls.root / g / "strings" / "instrument.json")) for g in cls.VISIBLE}
+        cls.eng = Engine(cls.insts["rnb"], str(ROOT / "datasets"), sr=SR)
+
+    def test_clean_tier_with_the_expected_visible_sounds(self):
+        for g, inst in self.insts.items():
+            m = inst.manifest
+            self.assertTrue(m["distributable"], g)
+            self.assertEqual({c["pack"] for c in m["credits"]}, {"vsco2ce"}, g)
+            self.assertEqual(m["default_patch"], "ensemble", g)
+            self.assertEqual([p["id"] for p in m["patches"] if not p.get("hidden")], self.VISIBLE[g], g)
+
+    def test_helper_layers_are_hidden_and_every_stack_layer_exists(self):
+        for g, inst in self.insts.items():
+            by_id = {p["id"]: p for p in inst.manifest["patches"]}
+            used = {layer["patch"] for p in by_id.values() for layer in p.get("stack", [])}
+            hidden = {pid for pid, p in by_id.items() if p.get("hidden")}
+            self.assertGreaterEqual(len(hidden), 2, g)
+            self.assertTrue(hidden <= used, (g, hidden - used))
+            self.assertFalse(used - set(by_id), g)
+            self.assertFalse(hidden & set(self.VISIBLE[g]), g)
+
+    def test_held_notes_sustain_steadily_without_pulsing_at_the_loop(self):
+        for pid, key in (("violins", 64), ("cellos", 48), ("pad_warm", 60), ("ensemble", 60)):
+            audio, _ = self.eng.render([Note(0.0, 8.0, key, 100)], patch=pid, tail_s=0.5, peak_limit=1e9)
+            mono = audio.mean(axis=1)
+            levels = [rms_db(mono[int(t * SR):int((t + 0.5) * SR)]) for t in np.arange(2.0, 7.0, 0.5)]
+            self.assertLess(max(levels) - min(levels), 5.5, (pid, [round(v, 1) for v in levels]))      # natural wander plus the seam of the loop
+
+    def test_sustained_levels_are_close_to_each_other_and_not_hot(self):
+        levels = {}
+        for pid in ("violins", "cellos", "pad_warm", "pad_air", "ensemble"):
+            audio, _ = self.eng.render([Note(0.0, 4.0, 60, 100)], patch=pid, tail_s=0.5, peak_limit=1e9)
+            mono = audio.mean(axis=1)
+            levels[pid] = rms_db(mono[int(1.5 * SR):int(3.5 * SR)])
+            self.assertLess(float(np.max(np.abs(audio))), 0.5, pid)       # one note stays well below full scale
+        self.assertLess(max(levels.values()) - min(levels.values()), 6.0, levels)
+        self.assertLess(max(levels.values()), -26.0, levels)
+
+    def test_plucked_patches_die_away(self):
+        for pid in ("harp", "pizzicato"):
+            audio, _ = self.eng.render([Note(0.0, 0.5, 60, 100)], patch=pid, tail_s=3.0, peak_limit=1e9)
+            mono = audio.mean(axis=1)
+            self.assertLess(rms_db(mono[int(2.0 * SR):int(3.0 * SR)]), rms_db(mono[int(0.02 * SR):int(0.22 * SR)]) - 15.0, pid)
+
+    def test_plays_in_tune_where_the_detector_locks_on(self):
+        for pid, keys in (("violins", (57, 62, 64, 69, 76)), ("cellos", (40, 45, 48, 52, 57))):
+            found = 0
+            for key in keys:
+                audio, _ = self.eng.render([Note(0.0, 2.0, key, 100)], patch=pid, tail_s=0.2, peak_limit=1e9)
+                res = detect_pitch(audio.mean(axis=1)[int(0.5 * SR):int(1.5 * SR)], SR, int(0.05 * SR))
+                if res.get("pitched"):
+                    found += 1
+                    self.assertLess(abs(res["pitch_midi"] - key) * 100, 35.0, (pid, key, res))
+            self.assertGreaterEqual(found, 2, pid)
+
+    def test_demo_strings_stay_inside_the_patch_ranges(self):
+        import demo_afrobeats
+        import demo_amapiano
+        import demo_rnb
+        import demo_trapdrill
+        demos = {"rnb": ("pad_warm", demo_rnb.strings()), "amapiano": ("pad_air", demo_amapiano.strings()),
+                 "afrobeat": ("pad_warm", demo_afrobeats.strings(demo_afrobeats.lcg(1)))}
+        for style in ("trap", "drill"):
+            demos[style] = ("tremolo", dict(demo_trapdrill.build(style)[1])["strings"])
+        for g, (pid, notes) in demos.items():
+            by_id = {p["id"]: p for p in self.insts[g].manifest["patches"]}
+            lo, hi = _manifest_range(by_id, pid)
+            self.assertGreater(len(notes), 0, g)
+            self.assertTrue(all(lo <= n[2] <= hi for n in notes), (g, pid, sorted({n[2] for n in notes}), lo, hi))
+            self.assertTrue(all(n[0] >= -0.01 for n in notes), g)
+
+    def test_every_all_in_one_has_a_strings_part_on_its_own_channel(self):
+        for g, (channel, patch) in self.ALL_IN_ONE.items():
+            path = self.root / g / "all-in-one" / "instrument.private.json"
+            if not path.exists():
+                self.skipTest("the private all-in-ones are not built here")
+            with open(path, encoding="utf-8") as f:
+                parts = {p["name"]: p for p in json.load(f)["parts"]}
+            self.assertEqual((parts["Strings"]["channel"], parts["Strings"]["patch"]), (channel, patch), g)
+            self.assertEqual(len({p["channel"] for p in parts.values()}), len(parts), g)
 
 
 if __name__ == "__main__":

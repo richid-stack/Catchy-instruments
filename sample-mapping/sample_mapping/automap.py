@@ -16,7 +16,7 @@ import collections
 import os
 import re
 
-from .zones import _num, assign_round_robins, auto_loop, load_records, set_layer_levels
+from .zones import _num, assign_round_robins, auto_loop, load_records, set_layer_levels, swell_start
 
 NOTE_RE = (r"(?P<note>[A-G][#b]?)(?P<oct>-?\d+)_v(?P<vel>\d+)(?:_(?:rr)?(?P<rr>\d+))?")
 _PITCH_CLASS = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
@@ -25,7 +25,10 @@ DEFAULTS = {
     "include": None,        # regex on the pack-relative path (required): which samples form this patch
     "exclude": None,
     "name_regex": NOTE_RE,  # must define groups note, oct, vel and optionally rr
-    "loop": "none",         # "stable": loop the steadiest stretch of each sample; "auto": loop at the end of the file; "none"
+    "loop": "none",         # "stable": loop the steadiest stretch of each sample; "auto": loop at the end of the file;
+                            # "long": a long crossfaded loop in the steadiest stretch (string sections, pads); "none"
+    "loop_lengths_s": [2.5, 1.8, 1.2],   # "long" loops: loop lengths to try, longest first (the crossfade is a third of the loop)
+    "swell_skip_db": None,  # start each sample where it comes within this many dB of its steady level (skips a slow swell)
     "one_shot": False,      # play each sample to its end whatever the key does (staccato stabs)
     "key_span": 3,          # keys covered beyond the lowest and highest sampled notes
     "trim_lead": True,
@@ -135,6 +138,7 @@ def build_pitched_zones(datasets_root, tier, pack_id, inventory_dir, options=Non
         return low, high
 
     loops, loop_cache, zones = collections.Counter(), {}, []
+    swell_cache = {}
     for (key, vid), members in sorted(by_cell.items()):
         members.sort(key=lambda i: (i["rr"] or 0, i["path"]))
         for pos, i in enumerate(members, start=1):
@@ -145,11 +149,17 @@ def build_pitched_zones(datasets_root, tier, pack_id, inventory_dir, options=Non
                     "g": 0.0, "st": 0.0, "_seq": (pos, len(members)), "_rand": (0.0, 1.0)}
             if opts["trim_lead"] and rec.get("lead_s", 0.0) > 0.004:
                 zone["st"] = round(rec["lead_s"] - 0.002, 4)
+            if opts["swell_skip_db"] is not None and not opts["one_shot"]:
+                if i["path"] not in swell_cache:
+                    swell_cache[i["path"]] = swell_start(pack_dir, i["path"], float(opts["swell_skip_db"]))
+                if swell_cache[i["path"]] > 0.1:
+                    zone["st"] = max(zone["st"], round(swell_cache[i["path"]] - 0.05, 4))
             if opts["one_shot"]:
                 zone["os"] = 1
             elif opts["loop"] != "none":
                 if i["path"] not in loop_cache:
-                    loop_cache[i["path"]] = auto_loop(pack_dir, i["path"], i["root"], sustained_region=opts["loop"] == "stable")
+                    long_loop = tuple(opts["loop_lengths_s"]) if opts["loop"] == "long" else None
+                    loop_cache[i["path"]] = auto_loop(pack_dir, i["path"], i["root"], sustained_region=opts["loop"] == "stable", long_loop=long_loop)
                 if loop_cache[i["path"]]:
                     zone["loop"] = loop_cache[i["path"]]
                     loops["found"] += 1

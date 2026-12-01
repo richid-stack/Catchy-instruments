@@ -28,7 +28,7 @@ sys.path.insert(0, os.path.join(_HERE, "..", "..", "analysis"))
 from audioinv.link import AudioIndex  # noqa: E402
 from audioinv.sfzparse import cc_active, parse_sfz, read_bank_defines  # noqa: E402
 
-from .looping import find_loop  # noqa: E402
+from .looping import find_long_loop, find_loop, find_swell_start  # noqa: E402
 
 DEFAULTS = {
     "sw_last": None,          # keep only regions for this keyswitch (plus regions with none)
@@ -68,8 +68,10 @@ def _percentile(values, q):
     return values[min(len(values) - 1, int(q * len(values)))]
 
 
-def auto_loop(pack_dir, rel, f0_pitch, sustained_region=False):
-    """Decode a sample and look for loop points. Returns [start, end, xfade] in seconds or None."""
+def auto_loop(pack_dir, rel, f0_pitch, sustained_region=False, long_loop=None):
+    """Decode a sample and look for loop points. Returns [start, end, xfade] in seconds or None.
+
+    long_loop=(longest_s, ...) asks for a long crossfaded loop (loop lengths to try, longest first) (ensembles and pads) instead of a pitch-period loop."""
     try:
         with sf.SoundFile(os.path.join(pack_dir, rel)) as f:
             sr = int(f.samplerate)
@@ -78,10 +80,24 @@ def auto_loop(pack_dir, rel, f0_pitch, sustained_region=False):
         return None
     mono = data.mean(axis=1)
     f0 = 440.0 * 2.0 ** ((f0_pitch - 69.0) / 12.0)
-    found = find_loop(mono, sr, f0, stable_region=sustained_region)
+    if long_loop:
+        found = find_long_loop(mono, sr, lengths_s=tuple(long_loop))
+    else:
+        found = find_loop(mono, sr, f0, stable_region=sustained_region)
     if not found:
         return None
     return [round(found["start"] / sr, 4), round(found["end"] / sr, 4), round(found["xfade"] / sr, 4)]
+
+
+def swell_start(pack_dir, rel, within_db):
+    """Seconds into a sample where it first reaches within within_db of its steady level, or 0.0 if it cannot be read."""
+    try:
+        with sf.SoundFile(os.path.join(pack_dir, rel)) as f:
+            sr = int(f.samplerate)
+            data = f.read(min(int(f.frames), 30 * sr), dtype="float32", always_2d=True)
+    except Exception:
+        return 0.0
+    return find_swell_start(data.mean(axis=1), sr, within_db)
 
 
 def assign_round_robins(zones):

@@ -9,8 +9,8 @@ sparse syncopated kick, the snare on beat 3 and the triplet hat rolls come from 
 140 bpm in F minor (Fm Db Ab Eb, two bars each); drill is 136 bpm in C# minor (C#m A E B), where the 808 notes overlap so a patch with glide
 slides, and the last kick of a bar slides up a fourth. Over them: a keys chord, a pad, a bell melody and a flute answer.
 
-Writes drums.mid, 808.mid, keys.mid, pad.mid, bell.mid, lead.mid, guitar.mid and band.mid (drums channel 10, 808 1, keys 2, pad 3, bell 4, lead 5,
-guitar 6). The guitar picks the chord tones in a dotted 3-3-2 pattern from bar 9, answering the bell.
+Writes drums.mid, 808.mid, keys.mid, pad.mid, bell.mid, lead.mid, guitar.mid, strings.mid and band.mid (drums channel 10, 808 1, keys 2, pad 3, bell 4, lead 5,
+guitar 6, strings 7). The strings play tremolo chords from bar 9, and the guitar picks the chord tones in a dotted 3-3-2 pattern from bar 9, answering the bell.
 """
 import argparse
 import os
@@ -25,7 +25,7 @@ from grooves import groove_hits, lcg  # noqa: E402
 from trap_grooves import DRILL_GROOVES, TRAP_GROOVES  # noqa: E402
 
 BARS = 16
-CHANNELS = {"drums": 9, "808": 0, "keys": 1, "pad": 2, "bell": 3, "lead": 4, "guitar": 5}
+CHANNELS = {"drums": 9, "808": 0, "keys": 1, "pad": 2, "bell": 3, "lead": 4, "guitar": 5, "strings": 6}
 
 STYLES = {
     "trap": {
@@ -152,13 +152,18 @@ def _guitar(rnd, style, cfg):
     return out
 
 
+def _strings(rnd, style, cfg):
+    """Tremolo strings holding the pad chords, two bars at a time, from bar 9."""
+    return [(bar * 4.0, 7.8, key, 62) for bar in range(8, BARS, 2) for key in cfg["pad"][(bar // 2) % 4]]
+
+
 def build(style):
     cfg = STYLES[style]
     rnd = lcg(11)
     kicks = _trap_kicks(rnd) if style == "trap" else None                                          # the drums and the 808 share one list of kicks
     return cfg, [("drums", _drums(rnd, style, kicks)), ("808", _808(rnd, style, cfg, kicks)), ("keys", _keys(rnd, style, cfg)),
                  ("pad", _pad(rnd, style, cfg)), ("bell", _bell(rnd, style, cfg)), ("lead", _lead(rnd, style, cfg)),
-                 ("guitar", _guitar(rnd, style, cfg))]
+                 ("guitar", _guitar(rnd, style, cfg)), ("strings", _strings(rnd, style, cfg))]
 
 
 def main():

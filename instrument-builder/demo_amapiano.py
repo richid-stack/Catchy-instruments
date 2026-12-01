@@ -5,7 +5,8 @@
 
 Writes drums.mid (Amapiano Drums keys), log.mid (log drum riff that slides into each next bar), bass.mid (sub bass),
 keys.mid (piano stabs and runs), rhodes.mid (held chords), bells.mid (a high line that joins in the second half), guitar.mid (picked chord tones in the second half),
-flute.mid (a hook over the second half) and sax.mid (a low answer in the last two bars).
+flute.mid (a hook over the second half) sax.mid (a low answer in the last two bars)
+and strings.mid (an airy string pad holding each chord from the third bar).
 band.mid has them all on separate MIDI channels (drums on 10), for an all-in-one instrument's parts.
 The chords are Am9, Fmaj7, Dm9 and E7 for two bars each cycle of four, played twice.
 """
@@ -30,7 +31,7 @@ SWING = 0.06                                   # every second sixteenth lands th
 def _swung(i):
     return i * 0.25 + (SWING if i % 2 else 0.0)
 
-CHANNELS = {'drums': 9, 'log': 1, 'bass': 0, 'keys': 2, 'rhodes': 3, 'bells': 4, 'guitar': 5, 'flute': 6, 'sax': 7}                  # band.mid: one MIDI channel per instrument (drums on channel 10), for an all-in-one's parts
+CHANNELS = {'drums': 9, 'log': 1, 'bass': 0, 'keys': 2, 'rhodes': 3, 'bells': 4, 'guitar': 5, 'flute': 6, 'sax': 7, 'strings': 8}                  # band.mid: one MIDI channel per instrument (drums on channel 10), for an all-in-one's parts
 
 
 def drums():
@@ -158,13 +159,18 @@ def sax():
     return out
 
 
+def strings():
+    """Each chord held for the whole bar by the strings, from the third bar; a note below the pad's lowest key goes up an octave."""
+    return [(bar * 4.0, 3.9, key + 12 if key < 52 else key, 56) for bar in range(2, BARS) for key in CHORDS[bar % 4]]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out-dir", required=True)
     args = ap.parse_args()
     os.makedirs(args.out_dir, exist_ok=True)
     band = []
-    for name, fn in (("drums", drums), ("log", log_drum), ("bass", sub), ("keys", keys), ("rhodes", rhodes), ("bells", bells), ("guitar", guitar), ("flute", flute), ("sax", sax)):
+    for name, fn in (("drums", drums), ("log", log_drum), ("bass", sub), ("keys", keys), ("rhodes", rhodes), ("bells", bells), ("guitar", guitar), ("flute", flute), ("sax", sax), ("strings", strings)):
         notes = fn()
         path = os.path.join(args.out_dir, f"{name}.mid")
         write_midi(path, notes, bpm=BPM)

@@ -1,7 +1,7 @@
 {
  "name": "Trap All-in-One",
  "genre": "trap",
- "description": "The whole trap set in one instrument: drums, 808s and melodic keys, bells, pads, flutes, plucks, synths and guitars from real one-shot recordings. Every patch is here, named by instrument, and the parts play a full band from one MIDI file: channel 10 drums, 1 808, 2 keys, 3 pad, 4 bell, 5 lead, 6 guitar.",
+ "description": "The whole trap set in one instrument: drums, 808s and melodic keys, bells, pads, flutes, plucks, synths and guitars from real one-shot recordings. Every patch is here, named by instrument, and the parts play a full band from one MIDI file: channel 10 drums, 1 808, 2 keys, 3 pad, 4 bell, 5 lead, 6 guitar. Strings play tremolo strings on channel 7.",
  "default_part": "Drums",
  "instruments": [
   {
@@ -74,6 +74,19 @@
      "part": "clean",
      "demo": "demo/guitar.mid",
      "target_lufs": -27.0
+    }
+   ]
+  },
+  {
+   "dir": "strings",
+   "label": "Strings",
+   "parts": [
+    {
+     "name": "Strings",
+     "channel": 6,
+     "part": "tremolo",
+     "demo": "demo/strings.mid",
+     "target_lufs": -28.0
     }
    ]
   }

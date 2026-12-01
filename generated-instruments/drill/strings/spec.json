@@ -1,0 +1,1066 @@
+{
+ "name": "Drill Strings (VSCO 2 CE)",
+ "genre": "drill",
+ "type": "strings",
+ "description": "Drill strings made from the VSCO 2 CE orchestral sections (CC0): violins, cellos, ensemble, short articulations, harp and slow pads, each note looped with a long crossfade so held chords sustain. Cold and tense: thinner lows, treble eased off, no chorus, a tight dotted-eighth echo and a dark hall. Echoes are a dotted eighth at 136 bpm.",
+ "default_patch": "ensemble",
+ "match_loudness": true,
+ "target_rms_db": -24.0,
+ "max_trim_db": 24,
+ "patches": [
+  {
+   "id": "basses",
+   "name": "Basses",
+   "note": "Contrabass, vibrato sustain (VSCO 2 CE), looped.",
+   "source": {
+    "pack": "vsco2ce",
+    "mode": "pitched",
+    "options": {
+     "include": "Strings/Solo Contrabass/SusVib/",
+     "loop": "long",
+     "swell_skip_db": 6.0
+    }
+   },
+   "voice": {
+    "attack_s": 0.15,
+    "release_s": 0.6,
+    "highpass_hz": 70,
+    "dynamic_range_db": 24
+   },
+   "balance": {
+    "keys": [
+     30,
+     57
+    ],
+    "max_db": 12,
+    "strength": 0.9,
+    "window_s": 0.5,
+    "passes": 3
+   },
+   "measure": {
+    "keys": [
+     32,
+     54,
+     4
+    ],
+    "dur": 0.9,
+    "window_s": 0.8
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 100
+      },
+      {
+       "type": "low_shelf",
+       "freq": 200,
+       "gain_db": -1.0,
+       "slope": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 350,
+       "gain_db": -2.0,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 3500,
+       "gain_db": -3.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 6500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 3,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.35
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -27,
+     "ratio": 2.0,
+     "attack_ms": 20,
+     "release_ms": 160,
+     "knee_db": 8
+    },
+    {
+     "type": "delay",
+     "time_ms": 331,
+     "feedback": 0.34,
+     "mix": 0.12,
+     "lowpass_hz": 2400,
+     "highpass_hz": 280
+    },
+    {
+     "type": "reverb",
+     "decay_s": 3.0,
+     "predelay_ms": 22,
+     "damping": 0.6,
+     "mix": 0.35,
+     "low_cut_hz": 260,
+     "high_cut_hz": 7500,
+     "width": 1.0
+    }
+   ],
+   "hidden": true,
+   "target_rms_db": -32.0
+  },
+  {
+   "id": "cellos",
+   "name": "Cellos",
+   "note": "Cello section, vibrato sustain (VSCO 2 CE), looped.",
+   "source": {
+    "pack": "vsco2ce",
+    "mode": "pitched",
+    "options": {
+     "include": "Strings/Cello Section/susvib/",
+     "loop": "long",
+     "swell_skip_db": 6.0
+    }
+   },
+   "voice": {
+    "attack_s": 0.14,
+    "release_s": 0.6,
+    "highpass_hz": 70,
+    "dynamic_range_db": 24
+   },
+   "balance": {
+    "keys": [
+     38,
+     74
+    ],
+    "max_db": 12,
+    "strength": 0.9,
+    "window_s": 0.5,
+    "passes": 3
+   },
+   "measure": {
+    "keys": [
+     40,
+     70,
+     4
+    ],
+    "dur": 0.9,
+    "window_s": 0.8
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 100
+      },
+      {
+       "type": "low_shelf",
+       "freq": 200,
+       "gain_db": -1.0,
+       "slope": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 350,
+       "gain_db": -2.0,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 3500,
+       "gain_db": -3.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 6500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 3,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.35
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -27,
+     "ratio": 2.0,
+     "attack_ms": 20,
+     "release_ms": 160,
+     "knee_db": 8
+    },
+    {
+     "type": "delay",
+     "time_ms": 331,
+     "feedback": 0.34,
+     "mix": 0.12,
+     "lowpass_hz": 2400,
+     "highpass_hz": 280
+    },
+    {
+     "type": "reverb",
+     "decay_s": 3.0,
+     "predelay_ms": 22,
+     "damping": 0.6,
+     "mix": 0.35,
+     "low_cut_hz": 260,
+     "high_cut_hz": 7500,
+     "width": 1.0
+    }
+   ],
+   "target_rms_db": -32.0
+  },
+  {
+   "id": "violas",
+   "name": "Violas",
+   "note": "Viola section, vibrato sustain (VSCO 2 CE), looped.",
+   "source": {
+    "pack": "vsco2ce",
+    "mode": "pitched",
+    "options": {
+     "include": "Strings/Viola Section/susvib/",
+     "loop": "long",
+     "swell_skip_db": 6.0
+    }
+   },
+   "voice": {
+    "attack_s": 0.12,
+    "release_s": 0.5,
+    "highpass_hz": 70,
+    "dynamic_range_db": 24
+   },
+   "balance": {
+    "keys": [
+     48,
+     84
+    ],
+    "max_db": 12,
+    "strength": 0.9,
+    "window_s": 0.5,
+    "passes": 3
+   },
+   "measure": {
+    "keys": [
+     52,
+     80,
+     4
+    ],
+    "dur": 0.9,
+    "window_s": 0.8
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 100
+      },
+      {
+       "type": "low_shelf",
+       "freq": 200,
+       "gain_db": -1.0,
+       "slope": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 350,
+       "gain_db": -2.0,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 3500,
+       "gain_db": -3.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 6500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 3,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.35
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -27,
+     "ratio": 2.0,
+     "attack_ms": 20,
+     "release_ms": 160,
+     "knee_db": 8
+    },
+    {
+     "type": "delay",
+     "time_ms": 331,
+     "feedback": 0.34,
+     "mix": 0.12,
+     "lowpass_hz": 2400,
+     "highpass_hz": 280
+    },
+    {
+     "type": "reverb",
+     "decay_s": 3.0,
+     "predelay_ms": 22,
+     "damping": 0.6,
+     "mix": 0.35,
+     "low_cut_hz": 260,
+     "high_cut_hz": 7500,
+     "width": 1.0
+    }
+   ],
+   "hidden": true,
+   "target_rms_db": -32.0
+  },
+  {
+   "id": "violins",
+   "name": "Violins",
+   "note": "Violin section, vibrato sustain (VSCO 2 CE), looped in the steadiest part of each note.",
+   "source": {
+    "pack": "vsco2ce",
+    "mode": "pitched",
+    "options": {
+     "include": "Strings/Violin Section/susVib/",
+     "loop": "long",
+     "swell_skip_db": 6.0
+    }
+   },
+   "voice": {
+    "attack_s": 0.12,
+    "release_s": 0.5,
+    "highpass_hz": 70,
+    "dynamic_range_db": 24
+   },
+   "balance": {
+    "keys": [
+     48,
+     84
+    ],
+    "max_db": 12,
+    "strength": 0.9,
+    "window_s": 0.5,
+    "passes": 3
+   },
+   "measure": {
+    "keys": [
+     55,
+     81,
+     4
+    ],
+    "dur": 0.9,
+    "window_s": 0.8
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 100
+      },
+      {
+       "type": "low_shelf",
+       "freq": 200,
+       "gain_db": -1.0,
+       "slope": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 350,
+       "gain_db": -2.0,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 3500,
+       "gain_db": -3.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 6500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 3,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.35
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -27,
+     "ratio": 2.0,
+     "attack_ms": 20,
+     "release_ms": 160,
+     "knee_db": 8
+    },
+    {
+     "type": "delay",
+     "time_ms": 331,
+     "feedback": 0.34,
+     "mix": 0.12,
+     "lowpass_hz": 2400,
+     "highpass_hz": 280
+    },
+    {
+     "type": "reverb",
+     "decay_s": 3.0,
+     "predelay_ms": 22,
+     "damping": 0.6,
+     "mix": 0.35,
+     "low_cut_hz": 260,
+     "high_cut_hz": 7500,
+     "width": 1.0
+    }
+   ],
+   "target_rms_db": -32.0
+  },
+  {
+   "id": "violin_trem",
+   "name": "Violin Tremolo",
+   "note": "Violin section tremolo (VSCO 2 CE), looped.",
+   "source": {
+    "pack": "vsco2ce",
+    "mode": "pitched",
+    "options": {
+     "include": "Strings/Violin Section/Trem/",
+     "loop": "long"
+    }
+   },
+   "voice": {
+    "attack_s": 0.08,
+    "release_s": 0.5,
+    "highpass_hz": 70,
+    "dynamic_range_db": 24
+   },
+   "balance": {
+    "keys": [
+     48,
+     84
+    ],
+    "max_db": 12,
+    "strength": 0.9,
+    "window_s": 0.5,
+    "passes": 3
+   },
+   "measure": {
+    "keys": [
+     55,
+     81,
+     4
+    ],
+    "dur": 0.9,
+    "window_s": 0.8
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 100
+      },
+      {
+       "type": "low_shelf",
+       "freq": 200,
+       "gain_db": -1.0,
+       "slope": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 350,
+       "gain_db": -2.0,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 3500,
+       "gain_db": -3.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 6500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 3,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.35
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -27,
+     "ratio": 2.0,
+     "attack_ms": 20,
+     "release_ms": 160,
+     "knee_db": 8
+    },
+    {
+     "type": "delay",
+     "time_ms": 331,
+     "feedback": 0.34,
+     "mix": 0.12,
+     "lowpass_hz": 2400,
+     "highpass_hz": 280
+    },
+    {
+     "type": "reverb",
+     "decay_s": 3.0,
+     "predelay_ms": 22,
+     "damping": 0.6,
+     "mix": 0.35,
+     "low_cut_hz": 260,
+     "high_cut_hz": 7500,
+     "width": 1.0
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "id": "cello_trem",
+   "name": "Cello Tremolo",
+   "note": "Cello section tremolo (VSCO 2 CE), looped.",
+   "source": {
+    "pack": "vsco2ce",
+    "mode": "pitched",
+    "options": {
+     "include": "Strings/Cello Section/trem/",
+     "loop": "long"
+    }
+   },
+   "voice": {
+    "attack_s": 0.08,
+    "release_s": 0.5,
+    "highpass_hz": 70,
+    "dynamic_range_db": 24
+   },
+   "balance": {
+    "keys": [
+     34,
+     74
+    ],
+    "max_db": 12,
+    "strength": 0.9,
+    "window_s": 0.5,
+    "passes": 3
+   },
+   "measure": {
+    "keys": [
+     40,
+     70,
+     4
+    ],
+    "dur": 0.9,
+    "window_s": 0.8
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 100
+      },
+      {
+       "type": "low_shelf",
+       "freq": 200,
+       "gain_db": -1.0,
+       "slope": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 350,
+       "gain_db": -2.0,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 3500,
+       "gain_db": -3.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 6500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 3,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.35
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -27,
+     "ratio": 2.0,
+     "attack_ms": 20,
+     "release_ms": 160,
+     "knee_db": 8
+    },
+    {
+     "type": "delay",
+     "time_ms": 331,
+     "feedback": 0.34,
+     "mix": 0.12,
+     "lowpass_hz": 2400,
+     "highpass_hz": 280
+    },
+    {
+     "type": "reverb",
+     "decay_s": 3.0,
+     "predelay_ms": 22,
+     "damping": 0.6,
+     "mix": 0.35,
+     "low_cut_hz": 260,
+     "high_cut_hz": 7500,
+     "width": 1.0
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "id": "violin_stac",
+   "name": "Violin Staccato",
+   "note": "Violin section staccato (VSCO 2 CE). Each press plays the whole recorded note.",
+   "source": {
+    "pack": "vsco2ce",
+    "mode": "pitched",
+    "options": {
+     "include": "Strings/Violin Section/Spic/",
+     "one_shot": true
+    }
+   },
+   "voice": {
+    "attack_s": 0.002,
+    "release_s": 0.1,
+    "highpass_hz": 70,
+    "dynamic_range_db": 24
+   },
+   "balance": {
+    "keys": [
+     48,
+     84
+    ],
+    "max_db": 12,
+    "strength": 0.9,
+    "window_s": 0.5,
+    "passes": 3
+   },
+   "measure": {
+    "keys": [
+     55,
+     81,
+     4
+    ],
+    "dur": 0.9,
+    "window_s": 0.8
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 100
+      },
+      {
+       "type": "low_shelf",
+       "freq": 200,
+       "gain_db": -1.0,
+       "slope": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 350,
+       "gain_db": -2.0,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 3500,
+       "gain_db": -3.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 6500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 3,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.35
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -27,
+     "ratio": 2.0,
+     "attack_ms": 20,
+     "release_ms": 160,
+     "knee_db": 8
+    },
+    {
+     "type": "delay",
+     "time_ms": 331,
+     "feedback": 0.34,
+     "mix": 0.12,
+     "lowpass_hz": 2400,
+     "highpass_hz": 280
+    },
+    {
+     "type": "reverb",
+     "decay_s": 3.0,
+     "predelay_ms": 22,
+     "damping": 0.6,
+     "mix": 0.35,
+     "low_cut_hz": 260,
+     "high_cut_hz": 7500,
+     "width": 1.0
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "id": "cello_stac",
+   "name": "Cello Staccato",
+   "note": "Cello section staccato (VSCO 2 CE). Each press plays the whole recorded note.",
+   "source": {
+    "pack": "vsco2ce",
+    "mode": "pitched",
+    "options": {
+     "include": "Strings/Cello Section/spic/",
+     "one_shot": true
+    }
+   },
+   "voice": {
+    "attack_s": 0.002,
+    "release_s": 0.1,
+    "highpass_hz": 70,
+    "dynamic_range_db": 24
+   },
+   "balance": {
+    "keys": [
+     34,
+     74
+    ],
+    "max_db": 12,
+    "strength": 0.9,
+    "window_s": 0.5,
+    "passes": 3
+   },
+   "measure": {
+    "keys": [
+     40,
+     70,
+     4
+    ],
+    "dur": 0.9,
+    "window_s": 0.8
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 100
+      },
+      {
+       "type": "low_shelf",
+       "freq": 200,
+       "gain_db": -1.0,
+       "slope": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 350,
+       "gain_db": -2.0,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 3500,
+       "gain_db": -3.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 6500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 3,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.35
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -27,
+     "ratio": 2.0,
+     "attack_ms": 20,
+     "release_ms": 160,
+     "knee_db": 8
+    },
+    {
+     "type": "delay",
+     "time_ms": 331,
+     "feedback": 0.34,
+     "mix": 0.12,
+     "lowpass_hz": 2400,
+     "highpass_hz": 280
+    },
+    {
+     "type": "reverb",
+     "decay_s": 3.0,
+     "predelay_ms": 22,
+     "damping": 0.6,
+     "mix": 0.35,
+     "low_cut_hz": 260,
+     "high_cut_hz": 7500,
+     "width": 1.0
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "id": "pad_deep",
+   "name": "Deep Pad",
+   "note": "Cellos with a slow bloom and a long tail: a dark, low bed.",
+   "source": {
+    "pack": "vsco2ce",
+    "mode": "pitched",
+    "options": {
+     "include": "Strings/Cello Section/susvib/",
+     "loop": "long",
+     "swell_skip_db": 6.0
+    }
+   },
+   "voice": {
+    "attack_s": 0.9,
+    "release_s": 2.8,
+    "highpass_hz": 90,
+    "dynamic_range_db": 18
+   },
+   "balance": {
+    "keys": [
+     38,
+     74
+    ],
+    "max_db": 12,
+    "strength": 0.9,
+    "window_s": 0.5,
+    "passes": 3
+   },
+   "measure": {
+    "keys": [
+     40,
+     70,
+     4
+    ],
+    "dur": 0.9,
+    "window_s": 0.8
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 100
+      },
+      {
+       "type": "low_shelf",
+       "freq": 200,
+       "gain_db": -1.0,
+       "slope": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 350,
+       "gain_db": -2.0,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 3500,
+       "gain_db": -3.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 6500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 3,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.35
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -27,
+     "ratio": 2.0,
+     "attack_ms": 20,
+     "release_ms": 160,
+     "knee_db": 8
+    },
+    {
+     "type": "delay",
+     "time_ms": 331,
+     "feedback": 0.34,
+     "mix": 0.17,
+     "lowpass_hz": 2400,
+     "highpass_hz": 280
+    },
+    {
+     "type": "reverb",
+     "decay_s": 4.05,
+     "predelay_ms": 22,
+     "damping": 0.6,
+     "mix": 0.47,
+     "low_cut_hz": 260,
+     "high_cut_hz": 7500,
+     "width": 1.0
+    }
+   ],
+   "target_rms_db": -32.0
+  },
+  {
+   "id": "ensemble",
+   "name": "String Ensemble",
+   "note": "Basses, cellos, violas and violins together: play a chord and the section spreads across the keyboard.",
+   "stack": [
+    {
+     "patch": "basses",
+     "transpose": 0,
+     "gain_db": -5.0
+    },
+    {
+     "patch": "cellos",
+     "transpose": 0,
+     "gain_db": -1.5
+    },
+    {
+     "patch": "violas",
+     "transpose": 0,
+     "gain_db": -2.5
+    },
+    {
+     "patch": "violins",
+     "transpose": 0,
+     "gain_db": 0.0
+    }
+   ],
+   "voice": {},
+   "measure": {
+    "keys": [
+     40,
+     76,
+     4
+    ],
+    "dur": 0.9,
+    "window_s": 0.8
+   },
+   "target_rms_db": -32.0
+  },
+  {
+   "id": "tremolo",
+   "name": "Tremolo Strings",
+   "note": "Violins and cellos tremolo: tense and cinematic.",
+   "stack": [
+    {
+     "patch": "violin_trem",
+     "transpose": 0,
+     "gain_db": 0.0
+    },
+    {
+     "patch": "cello_trem",
+     "transpose": 0,
+     "gain_db": -1.5
+    }
+   ],
+   "voice": {},
+   "measure": {
+    "keys": [
+     40,
+     76,
+     4
+    ],
+    "dur": 0.9,
+    "window_s": 0.8
+   },
+   "target_rms_db": -32.0
+  },
+  {
+   "id": "staccato",
+   "name": "Staccato Strings",
+   "note": "Violins and cellos, short and sharp.",
+   "stack": [
+    {
+     "patch": "violin_stac",
+     "transpose": 0,
+     "gain_db": 0.0
+    },
+    {
+     "patch": "cello_stac",
+     "transpose": 0,
+     "gain_db": -1.0
+    }
+   ],
+   "voice": {},
+   "measure": {
+    "keys": [
+     40,
+     76,
+     4
+    ],
+    "dur": 0.3,
+    "window_s": 0.5
+   }
+  }
+ ]
+}

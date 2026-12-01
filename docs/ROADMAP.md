@@ -1,6 +1,6 @@
 # Roadmap: from working instruments to Kontakt-level products
 
-Status as of 30 November 2026. This is the honest list of what is done, what is not, and which tools the later engineering uses.
+Status as of 1 December 2026. This is the honest list of what is done, what is not, and which tools the later engineering uses.
 Licence notes marked "verify" were not confirmed; check them before shipping anything.
 
 ## 1. Where we are, and why it is not ready
@@ -88,7 +88,26 @@ mappings, tags and artwork so one data-driven UI serves every instrument.
 Planned screens: instrument and preset browser with genre tags; main page with keyboard (key range and velocity zones shown),
 four to six macro knobs; mixer page for the all-in-one parts; effects page; settings page.
 
-## 5. Vocals (later)
+An interactive mock-up exists as a Design artifact (Play, Browser, Mixer and Effects screens, built from the real patch names, key ranges,
+velocity layers and effect settings). Each instrument has a photo slot behind the controls that switches with the selected patch; the
+photos come from the user. Still to design: a Generate screen (section 5) and the library level above instruments (named libraries).
+
+## 5. Live generation and MIDI export (later)
+
+Live generation is possible in three levels. (a) Rule and data driven generators inside the plugin: a chord progression in the chosen
+key and genre, a bass line that follows it, and drum patterns from the groove data we already use for the demos. They are fast,
+deterministic with a seed, need no network and run on the UI thread, so they are safe in a plugin. (b) A library of curated phrases per
+genre, searchable and transposable, built offline (with AI help if wanted) and shipped with the plugin. (c) Live calls to an AI model:
+possible as a "Generate" button that returns a MIDI clip, but never on the audio thread, and it needs a network connection, so it is
+the last to build.
+
+MIDI export to FL Studio: its manual says a MIDI file can be dropped on the Channel Rack or the Piano roll, and an "Import MIDI data"
+dialog offers "Create one channel per track" (a channel per MIDI channel, up to 16), so the multi-channel `band.mid` files we already
+write import as a full band today. A plugin can offer the same from its own window as a draggable MIDI clip (JUCE supports dragging
+files out of a plugin window); whether FL Studio accepts that drop from inside a plugin window still needs testing in FL, and a
+"Save MIDI" button is the fallback. A plugin cannot write notes into the Piano roll directly.
+
+## 6. Vocals (later)
 
 Two routes: playable vocal chops and phrases cut from vocal packs, which uses the same pipeline; or a trained voice model from the
 user's own recordings, which is a separate project with its own data, consent and quality work.

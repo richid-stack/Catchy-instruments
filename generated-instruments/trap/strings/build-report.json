@@ -1,0 +1,410 @@
+{
+ "patches": {
+  "basses": {
+   "pack": "vsco2ce",
+   "mode": "pitched",
+   "include": "Strings/Solo Contrabass/SusVib/",
+   "samples_matched": 26,
+   "zones": 26,
+   "skipped": {},
+   "keys": [
+    27,
+    62
+   ],
+   "sampled_notes": 13,
+   "velocity_layers": 2,
+   "round_robin_groups": 0,
+   "layered_groups_left_stacked": 0,
+   "roots_from_name": 1,
+   "pack_octave": 1,
+   "loops": {
+    "found": 26
+   },
+   "layer_levels_db_below_loudest": {
+    "1-64": -15.7,
+    "65-127": 0.0
+   },
+   "key_balance": {
+    "before_spread_db": 16.6,
+    "after_spread_db": 1.0,
+    "max_correction_db": 10.6
+   },
+   "measured_rms_db_before_trim": -39.72,
+   "auto_gain_db": 7.72
+  },
+  "cellos": {
+   "pack": "vsco2ce",
+   "mode": "pitched",
+   "include": "Strings/Cello Section/susvib/",
+   "samples_matched": 27,
+   "zones": 27,
+   "skipped": {},
+   "keys": [
+    33,
+    80
+   ],
+   "sampled_notes": 13,
+   "velocity_layers": 2,
+   "round_robin_groups": 1,
+   "layered_groups_left_stacked": 0,
+   "roots_from_name": 1,
+   "pack_octave": 1,
+   "loops": {
+    "found": 27
+   },
+   "layer_levels_db_below_loudest": {
+    "1-64": -23.9,
+    "65-127": 0.0
+   },
+   "key_balance": {
+    "before_spread_db": 7.8,
+    "after_spread_db": 1.2,
+    "max_correction_db": 4.6
+   },
+   "measured_rms_db_before_trim": -27.63,
+   "auto_gain_db": -4.37
+  },
+  "violas": {
+   "pack": "vsco2ce",
+   "mode": "pitched",
+   "include": "Strings/Viola Section/susvib/",
+   "samples_matched": 26,
+   "zones": 26,
+   "skipped": {},
+   "keys": [
+    45,
+    89
+   ],
+   "sampled_notes": 13,
+   "velocity_layers": 2,
+   "round_robin_groups": 0,
+   "layered_groups_left_stacked": 0,
+   "roots_from_name": 0,
+   "pack_octave": 1,
+   "loops": {
+    "found": 26
+   },
+   "layer_levels_db_below_loudest": {
+    "1-64": -25.4,
+    "65-127": 0.0
+   },
+   "key_balance": {
+    "before_spread_db": 5.3,
+    "after_spread_db": 0.6,
+    "max_correction_db": 2.6
+   },
+   "measured_rms_db_before_trim": -28.49,
+   "auto_gain_db": -3.51
+  },
+  "violins": {
+   "pack": "vsco2ce",
+   "mode": "pitched",
+   "include": "Strings/Violin Section/susVib/",
+   "samples_matched": 22,
+   "zones": 22,
+   "skipped": {},
+   "keys": [
+    52,
+    89
+   ],
+   "sampled_notes": 11,
+   "velocity_layers": 2,
+   "round_robin_groups": 0,
+   "layered_groups_left_stacked": 0,
+   "roots_from_name": 1,
+   "pack_octave": 1,
+   "loops": {
+    "found": 22
+   },
+   "layer_levels_db_below_loudest": {
+    "1-64": -15.0,
+    "65-127": 0.0
+   },
+   "key_balance": {
+    "before_spread_db": 9.2,
+    "after_spread_db": 2.1,
+    "max_correction_db": 6.0
+   },
+   "measured_rms_db_before_trim": -40.82,
+   "auto_gain_db": 8.82
+  },
+  "violin_trem": {
+   "pack": "vsco2ce",
+   "mode": "pitched",
+   "include": "Strings/Violin Section/Trem/",
+   "samples_matched": 21,
+   "zones": 21,
+   "skipped": {},
+   "keys": [
+    52,
+    89
+   ],
+   "sampled_notes": 11,
+   "velocity_layers": 2,
+   "round_robin_groups": 0,
+   "layered_groups_left_stacked": 0,
+   "roots_from_name": 4,
+   "pack_octave": 1,
+   "loops": {
+    "found": 21
+   },
+   "layer_levels_db_below_loudest": {
+    "1-64": -20.3,
+    "65-127": 0.0
+   },
+   "key_balance": {
+    "before_spread_db": 21.0,
+    "after_spread_db": 1.1,
+    "max_correction_db": 12
+   },
+   "measured_rms_db_before_trim": -31.04,
+   "auto_gain_db": 7.04
+  },
+  "cello_trem": {
+   "pack": "vsco2ce",
+   "mode": "pitched",
+   "include": "Strings/Cello Section/trem/",
+   "samples_matched": 25,
+   "zones": 25,
+   "skipped": {},
+   "keys": [
+    33,
+    80
+   ],
+   "sampled_notes": 13,
+   "velocity_layers": 2,
+   "round_robin_groups": 0,
+   "layered_groups_left_stacked": 0,
+   "roots_from_name": 3,
+   "pack_octave": 1,
+   "loops": {
+    "found": 22,
+    "failed": 3
+   },
+   "layer_levels_db_below_loudest": {
+    "65-127": 0.0,
+    "1-64": -29.9
+   },
+   "key_balance": {
+    "before_spread_db": 6.3,
+    "after_spread_db": 1.6,
+    "max_correction_db": 2.8
+   },
+   "measured_rms_db_before_trim": -27.66,
+   "auto_gain_db": 3.66
+  },
+  "violin_stac": {
+   "pack": "vsco2ce",
+   "mode": "pitched",
+   "include": "Strings/Violin Section/Spic/",
+   "samples_matched": 44,
+   "zones": 44,
+   "skipped": {},
+   "keys": [
+    52,
+    89
+   ],
+   "sampled_notes": 11,
+   "velocity_layers": 2,
+   "round_robin_groups": 21,
+   "layered_groups_left_stacked": 0,
+   "roots_from_name": 5,
+   "pack_octave": 1,
+   "loops": {},
+   "layer_levels_db_below_loudest": {
+    "1-64": -11.4,
+    "65-127": 0.0
+   },
+   "key_balance": {
+    "before_spread_db": 8.2,
+    "after_spread_db": 2.1,
+    "max_correction_db": 4.6
+   },
+   "measured_rms_db_before_trim": -37.38,
+   "auto_gain_db": 13.38
+  },
+  "cello_stac": {
+   "pack": "vsco2ce",
+   "mode": "pitched",
+   "include": "Strings/Cello Section/spic/",
+   "samples_matched": 52,
+   "zones": 52,
+   "skipped": {},
+   "keys": [
+    33,
+    80
+   ],
+   "sampled_notes": 13,
+   "velocity_layers": 2,
+   "round_robin_groups": 26,
+   "layered_groups_left_stacked": 0,
+   "roots_from_name": 2,
+   "pack_octave": 1,
+   "loops": {},
+   "layer_levels_db_below_loudest": {
+    "1-64": -11.1,
+    "65-127": 0.0
+   },
+   "key_balance": {
+    "before_spread_db": 7.7,
+    "after_spread_db": 1.1,
+    "max_correction_db": 3.6
+   },
+   "measured_rms_db_before_trim": -34.34,
+   "auto_gain_db": 10.34
+  },
+  "harp": {
+   "pack": "vsco2ce",
+   "mode": "pitched",
+   "include": "Strings/Harp/",
+   "samples_matched": 20,
+   "zones": 20,
+   "skipped": {
+    "no reliable pitch": 3
+   },
+   "keys": [
+    25,
+    104
+   ],
+   "sampled_notes": 20,
+   "velocity_layers": 1,
+   "round_robin_groups": 0,
+   "layered_groups_left_stacked": 0,
+   "roots_from_name": 0,
+   "pack_octave": 0,
+   "loops": {},
+   "layer_levels_db_below_loudest": {
+    "1-127": 0.0
+   },
+   "key_balance": {
+    "before_spread_db": 19.4,
+    "after_spread_db": 1.7,
+    "max_correction_db": 9.7
+   },
+   "measured_rms_db_before_trim": -46.35,
+   "auto_gain_db": 22.35
+  },
+  "pad_deep": {
+   "pack": "vsco2ce",
+   "mode": "pitched",
+   "include": "Strings/Cello Section/susvib/",
+   "samples_matched": 27,
+   "zones": 27,
+   "skipped": {},
+   "keys": [
+    33,
+    80
+   ],
+   "sampled_notes": 13,
+   "velocity_layers": 2,
+   "round_robin_groups": 1,
+   "layered_groups_left_stacked": 0,
+   "roots_from_name": 1,
+   "pack_octave": 1,
+   "loops": {
+    "found": 27
+   },
+   "layer_levels_db_below_loudest": {
+    "1-64": -23.9,
+    "65-127": 0.0
+   },
+   "key_balance": {
+    "before_spread_db": 8.5,
+    "after_spread_db": 2.6,
+    "max_correction_db": 4.6
+   },
+   "measured_rms_db_before_trim": -28.69,
+   "auto_gain_db": -3.31
+  },
+  "pad_air": {
+   "pack": "vsco2ce",
+   "mode": "pitched",
+   "include": "Strings/Violin Section/susVib/",
+   "samples_matched": 22,
+   "zones": 22,
+   "skipped": {},
+   "keys": [
+    52,
+    89
+   ],
+   "sampled_notes": 11,
+   "velocity_layers": 2,
+   "round_robin_groups": 0,
+   "layered_groups_left_stacked": 0,
+   "roots_from_name": 1,
+   "pack_octave": 1,
+   "loops": {
+    "found": 22
+   },
+   "layer_levels_db_below_loudest": {
+    "1-64": -15.0,
+    "65-127": 0.0
+   },
+   "key_balance": {
+    "before_spread_db": 14.4,
+    "after_spread_db": 11.1,
+    "max_correction_db": 5.0
+   },
+   "measured_rms_db_before_trim": -41.55,
+   "auto_gain_db": 9.55
+  },
+  "ensemble": {
+   "stack": [
+    {
+     "patch": "basses",
+     "transpose": 0,
+     "gain_db": -5.0
+    },
+    {
+     "patch": "cellos",
+     "transpose": 0,
+     "gain_db": -1.5
+    },
+    {
+     "patch": "violas",
+     "transpose": 0,
+     "gain_db": -2.5
+    },
+    {
+     "patch": "violins",
+     "transpose": 0,
+     "gain_db": 0.0
+    }
+   ],
+   "measured_rms_db_before_trim": -27.36,
+   "auto_gain_db": -4.64
+  },
+  "tremolo": {
+   "stack": [
+    {
+     "patch": "violin_trem",
+     "transpose": 0,
+     "gain_db": 0.0
+    },
+    {
+     "patch": "cello_trem",
+     "transpose": 0,
+     "gain_db": -1.5
+    }
+   ],
+   "measured_rms_db_before_trim": -21.44,
+   "auto_gain_db": -10.56
+  },
+  "staccato": {
+   "stack": [
+    {
+     "patch": "violin_stac",
+     "transpose": 0,
+     "gain_db": 0.0
+    },
+    {
+     "patch": "cello_stac",
+     "transpose": 0,
+     "gain_db": -1.0
+    }
+   ],
+   "measured_rms_db_before_trim": -19.51,
+   "auto_gain_db": -4.49
+  }
+ }
+}

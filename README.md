@@ -107,6 +107,17 @@ played parts in the Tane Voyage stems with `sample-mapping/harvest_loops.py`, so
 (`instrument.private.json`, built with `--allow-private`). `instrument-builder/demo_rnb.py` writes an eight-bar groove at
 68 bpm, including a fingerpicked guitar part and a vibes line.
 
+**Strings (VSCO 2 CE, CC0).** `generated-instruments/shared/strings` is the base set: violin, viola, cello and bass sections (vibrato
+sustain, staccato, pizzicato, tremolo) and a harp. Each genre has its own voicing in `<genre>/strings` (warmer and slower for R&B and
+Afrobeat, an airy pad for amapiano, dark tremolo and staccato for trap and drill), each with its own pads cloned from the same
+sources. The real section samples are 9 to 15 seconds long with a slow swell and level wander, so the automapper has two options for
+them: `loop: "long"` cuts a 1.2 to 2.5 second loop with a long equal-power crossfade inside the steady part (`find_long_loop`,
+`loop_lengths_s` sets the lengths), and `swell_skip_db` starts each sample where it reaches its steady level, so a key press has an
+attack instead of a two-second fade-in. Helper layers (basses, violas, the single-section pizzicato and staccato) are `hidden: true`:
+they feed the stacks (String Ensemble, Pizzicato, Staccato, Tremolo) and stay out of the sound list. A patch can set its own
+`target_rms_db`; sustained strings and pads sit at -32 instead of the usual -24, because a held chord is far louder than a pluck
+at the same note level. Every genre's all-in-one has a Strings part (channel 7, or 9 for amapiano).
+
 **Drum kits with velocity layers.** A kit slot can set `layers`: the softest hits of the matching files go to the lowest
 velocity layer and the loudest to the highest, each layer with its own round robins and the same level, so velocity changes
 the sound as well as the loudness. `generated-instruments/afrobeat/drums` uses it on a kick, snares, toms, agogo bells, congas,
