@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Browser</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#12100E}
+a{color:inherit;text-decoration:none}
+a:hover{color:#F1E9DF}
+button{font-family:inherit;cursor:pointer}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #F1E9DF;outline-offset:2px}
+input::placeholder{color:#A39689}
+</style>
+</helmet>
+<div style="width:1200px;height:760px;box-sizing:border-box;background:#12100E;color:#F1E9DF;font-family:'Inter',system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;border:1px solid #2F2923;border-radius:14px">
+
+  <header style="height:60px;flex:none;box-sizing:border-box;padding:0 20px;display:flex;align-items:center;gap:20px;background:#171412;border-bottom:1px solid #2A2521">
+    <div style="display:flex;align-items:center;gap:10px">
+      <svg width="30" height="30" viewBox="0 0 30 30" role="img" aria-label="Catchy Instruments logo">
+        <rect width="30" height="30" rx="8" fill="{{accent}}"></rect>
+        <rect x="7" y="12" width="3.4" height="8" rx="1.7" fill="#12100E"></rect>
+        <rect x="13.3" y="7" width="3.4" height="16" rx="1.7" fill="#12100E"></rect>
+        <rect x="19.6" y="10" width="3.4" height="11" rx="1.7" fill="#12100E"></rect>
+      </svg>
+      <div style="display:flex;flex-direction:column;line-height:1.1">
+        <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px">Catchy</span>
+        <span style="font-size:11px;letter-spacing:.14em;color:#A39689">INSTRUMENTS</span>
+      </div>
+    </div>
+    <nav aria-label="Pages" style="display:flex;gap:4px;margin-left:16px">
+      <a href="Main.dc.html" style="height:44px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;font-size:14px;font-weight:500;color:#A39689;border-bottom:2px solid transparent">Play</a>
+      <a href="Browser.dc.html" aria-current="page" style="height:44px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;font-size:14px;font-weight:500;color:#F1E9DF;border-bottom:2px solid {{accent}}">Browser</a>
+      <a href="Mixer.dc.html" style="height:44px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;font-size:14px;font-weight:500;color:#A39689;border-bottom:2px solid transparent">Mixer</a>
+      <a href="Effects.dc.html" style="height:44px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;font-size:14px;font-weight:500;color:#A39689;border-bottom:2px solid transparent">Effects</a>
+      <a href="Generate.dc.html" style="height:44px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;font-size:14px;font-weight:500;color:#A39689;border-bottom:2px solid transparent">Generate</a>
+    </nav>
+    <div style="flex:1"></div>
+    <label style="display:flex;align-items:center;gap:10px;height:40px;box-sizing:border-box;padding:0 14px;border-radius:20px;background:#1B1816;border:1px solid #3A332D;width:320px">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#A39689" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"></circle><path d="m10.5 10.5 3 3"></path></svg>
+      <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search instruments</span>
+      <input type="search" value="{{query}}" onInput="{{setQuery}}" placeholder="Search instruments" style="flex:1;min-width:0;background:transparent;border:0;outline-offset:6px;color:#F1E9DF;font-family:inherit;font-size:14px">
+    </label>
+  </header>
+
+  <div style="flex:1;min-height:0;display:flex">
+
+    <aside style="width:240px;flex:none;box-sizing:border-box;padding:20px 16px;border-right:1px solid #2A2521;background:#14110F;display:flex;flex-direction:column;gap:22px;overflow:hidden">
+      <div>
+        <h2 style="margin:0 0 8px 8px;font-size:11px;letter-spacing:.14em;font-weight:500;color:#A39689">GENRE</h2>
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <sc-for list="{{genres}}" as="g" hint-placeholder-count="6">
+            <button onClick="{{g.pick}}" aria-pressed="{{g.pressed}}" style="height:40px;box-sizing:border-box;padding:0 10px;display:flex;align-items:center;gap:10px;border:0;border-radius:8px;background:{{g.bg}};color:#F1E9DF;text-align:left;font-size:14px">
+              <span style="width:8px;height:8px;border-radius:50%;background:{{g.dot}};flex:none"></span>
+              <span style="flex:1;font-weight:500">{{g.name}}</span>
+              <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#A39689">{{g.count}}</span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+      <div>
+        <h2 style="margin:0 0 8px 8px;font-size:11px;letter-spacing:.14em;font-weight:500;color:#A39689">TYPE</h2>
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <sc-for list="{{types}}" as="t" hint-placeholder-count="9">
+            <button onClick="{{t.pick}}" aria-pressed="{{t.pressed}}" style="height:36px;box-sizing:border-box;padding:0 10px;display:flex;align-items:center;border:0;border-radius:8px;background:{{t.bg}};color:#F1E9DF;text-align:left;font-size:14px;font-weight:500">{{t.name}}</button>
+          </sc-for>
+        </div>
+      </div>
+    </aside>
+
+    <main style="flex:1;min-width:0;box-sizing:border-box;padding:20px 24px 0;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:26px">Instruments</h1>
+        <span style="font-size:12px;color:#A39689">Showing {{shown}} of {{total}}</span>
+      </div>
+      <div style="flex:1;min-height:0;overflow-y:auto;padding:2px 4px 24px 2px">
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
+          <sc-for list="{{cards}}" as="c" hint-placeholder-count="9">
+            <button onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="height:112px;box-sizing:border-box;padding:14px 14px 12px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;border:2px solid {{c.border}};border-radius:12px;background:#1B1816;color:#F1E9DF;text-align:left">
+              <span style="display:flex;align-items:center;gap:8px;font-size:12px;color:#A39689"><span style="width:8px;height:8px;border-radius:50%;background:{{c.dot}}"></span>{{c.genre}}</span>
+              <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:17px;line-height:1.2">{{c.name}}</span>
+              <span style="margin-top:auto;width:100%;display:flex;justify-content:space-between;font-size:12px;color:#A39689"><span>{{c.type}}</span><span style="font-family:'JetBrains Mono',monospace">{{c.count}} patches</span></span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </main>
+
+    <aside style="width:300px;flex:none;box-sizing:border-box;padding:22px 20px;border-left:1px solid #2A2521;background:#14110F;display:flex;flex-direction:column;gap:14px">
+      <h2 style="margin:0;font-size:11px;letter-spacing:.14em;font-weight:500;color:#A39689">SELECTED</h2>
+      <sc-if value="{{hasSel}}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#A39689"><span style="width:8px;height:8px;border-radius:50%;background:{{sel.dot}}"></span>{{sel.genre}}</div>
+            <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:26px;line-height:1.15;margin-top:4px">{{sel.name}}</div>
+          </div>
+          <dl style="margin:0;display:flex;flex-direction:column;gap:12px">
+            <div><dt style="font-size:12px;color:#A39689">Type</dt><dd style="margin:2px 0 0;font-size:14px">{{sel.type}}</dd></div>
+            <div><dt style="font-size:12px;color:#A39689">Patches</dt><dd style="margin:2px 0 0;font-size:14px">{{sel.count}}</dd></div>
+            <div><dt style="font-size:12px;color:#A39689">Samples</dt><dd style="margin:2px 0 0;font-size:14px">{{sel.tier}}</dd></div>
+          </dl>
+          <a href="Main.dc.html" style="height:44px;display:flex;align-items:center;justify-content:center;border-radius:22px;background:{{accent}};color:#12100E;font-size:14px;font-weight:600">Load in Play</a>
+        </div>
+      </sc-if>
+      <sc-if value="{{noSel}}" hint-placeholder-val="{{ false }}">
+        <p style="margin:0;font-size:13px;line-height:1.5;color:#A39689">Nothing matches this search. Clear the filters to see every instrument.</p>
+      </sc-if>
+      <p style="margin:auto 0 0;font-size:12px;line-height:1.5;color:#A39689">Private means research samples that stay on this machine. They are never part of a release build.</p>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#E27396","options":["#E27396","#E8A33D","#58C4A6","#8F7CF0"]},"$preview":{"width":1200,"height":760}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { genre: 'All', type: 'All', query: '', sel: 'R&B|Strings' };
+  }
+
+  renderVals() {
+    const accent = this.props.accent ?? '#E27396';
+    const st = this.state;
+    const self = this;
+
+    const GENRES = [['Afrobeat', '#E8A33D'], ['R&B', '#E27396'], ['Trap', '#8F7CF0'], ['Drill', '#6FA8E8'], ['Amapiano', '#58C4A6']];
+    const dotOf = (g) => (GENRES.find((x) => x[0] === g) || [0, '#A39689'])[1];
+
+    // genre, name, type, visible patches, private samples
+    const D = [
+      ['Afrobeat', 'All-in-One', 'All-in-One', 34, true],
+      ['Afrobeat', 'Bass', 'Bass & 808', 9, false],
+      ['Afrobeat', 'Drums', 'Drums', 2, true],
+      ['Afrobeat', 'Live Drums', 'Drums', 2, false],
+      ['Afrobeat', 'Guitar', 'Guitar', 4, false],
+      ['Afrobeat', 'Guitar (Loop Harvest)', 'Guitar', 7, true],
+      ['Afrobeat', 'Horns', 'Winds & Horns', 6, false],
+      ['Afrobeat', 'Piano', 'Keys', 4, false],
+      ['R&B', 'All-in-One', 'All-in-One', 29, true],
+      ['R&B', '808', 'Bass & 808', 8, true],
+      ['R&B', 'Bass', 'Bass & 808', 6, false],
+      ['R&B', 'Drums', 'Drums', 4, true],
+      ['R&B', 'Guitar', 'Guitar', 3, true],
+      ['R&B', 'Keys', 'Keys', 5, false],
+      ['R&B', 'Studio Keys & Leads', 'Keys', 3, true],
+      ['R&B', 'Strings', 'Strings', 7, false],
+      ['Trap', 'All-in-One', 'All-in-One', 37, true],
+      ['Trap', '808', 'Bass & 808', 11, true],
+      ['Trap', 'Drums', 'Drums', 2, true],
+      ['Trap', 'Guitar', 'Guitar', 4, true],
+      ['Trap', 'Keys & Melodies', 'Keys', 20, true],
+      ['Trap', 'Strings', 'Strings', 7, false],
+      ['Drill', 'All-in-One', 'All-in-One', 34, true],
+      ['Drill', '808', 'Bass & 808', 7, true],
+      ['Drill', 'Drums', 'Drums', 1, true],
+      ['Drill', 'Guitar', 'Guitar', 4, true],
+      ['Drill', 'Keys & Melodies', 'Keys', 22, true],
+      ['Drill', 'Strings', 'Strings', 6, false],
+      ['Amapiano', 'All-in-One', 'All-in-One', 22, true],
+      ['Amapiano', 'Bass', 'Bass & 808', 6, true],
+      ['Amapiano', 'Drums', 'Drums', 2, true],
+      ['Amapiano', 'Guitar', 'Guitar', 3, true],
+      ['Amapiano', 'Keys', 'Keys', 4, false],
+      ['Amapiano', 'Log Drum', 'Percussion', 3, true],
+      ['Amapiano', 'Winds', 'Winds & Horns', 4, true],
+      ['Amapiano', 'Strings', 'Strings', 7, false]
+    ].map((r) => ({ genre: r[0], name: r[1], type: r[2], count: r[3], priv: r[4], key: r[0] + '|' + r[1] }));
+
+    const q = st.query.trim().toLowerCase();
+    const matches = (d, ignoreGenre, ignoreType) =>
+      (ignoreGenre || st.genre === 'All' || d.genre === st.genre) &&
+      (ignoreType || st.type === 'All' || d.type === st.type) &&
+      (q === '' || (d.genre + ' ' + d.name + ' ' + d.type).toLowerCase().includes(q));
+
+    const shownList = D.filter((d) => matches(d, false, false));
+    const sel = shownList.find((d) => d.key === st.sel) || shownList[0] || null;
+
+    const genres = [{ name: 'All genres', value: 'All', dot: '#A39689' }].concat(GENRES.map((g) => ({ name: g[0], value: g[0], dot: g[1] }))).map((g) => ({
+      name: g.name, dot: g.dot,
+      count: D.filter((d) => matches(d, true, false) && (g.value === 'All' || d.genre === g.value)).length,
+      pressed: st.genre === g.value,
+      bg: st.genre === g.value ? '#2A2521' : 'transparent',
+      pick: () => self.setState({ genre: g.value })
+    }));
+
+    const TYPES = ['All', 'All-in-One', 'Drums', 'Bass & 808', 'Keys', 'Guitar', 'Strings', 'Winds & Horns', 'Percussion'];
+    const types = TYPES.map((t) => ({
+      name: t === 'All' ? 'All types' : t,
+      pressed: st.type === t,
+      bg: st.type === t ? '#2A2521' : 'transparent',
+      pick: () => self.setState({ type: t })
+    }));
+
+    const cards = shownList.map((d) => ({
+      genre: d.genre, name: d.name, type: d.type, count: d.count, dot: dotOf(d.genre),
+      pressed: !!sel && sel.key === d.key,
+      border: sel && sel.key === d.key ? accent : 'transparent',
+      pick: () => self.setState({ sel: d.key })
+    }));
+
+    return {
+      accent, genres, types, cards,
+      query: st.query,
+      setQuery: (e) => self.setState({ query: e.target.value }),
+      shown: shownList.length, total: D.length,
+      hasSel: !!sel, noSel: !sel,
+      sel: sel ? { genre: sel.genre, name: sel.name, type: sel.type, count: sel.count, dot: dotOf(sel.genre), tier: sel.priv ? 'Private research samples' : 'Clean-tier samples' } : { genre: '', name: '', type: '', count: 0, dot: '#A39689', tier: '' }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mixer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#12100E}
+a{color:inherit;text-decoration:none}
+a:hover{color:#F1E9DF}
+button{font-family:inherit;cursor:pointer}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #F1E9DF;outline-offset:2px}
+input.rng{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;cursor:pointer}
+input.rng::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#3A332D}
+input.rng::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#F1E9DF;border:0;margin-top:-5px}
+input.rng::-moz-range-track{height:4px;border-radius:2px;background:#3A332D}
+input.rng::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#F1E9DF;border:0}
+input.fader{writing-mode:vertical-lr;direction:rtl;width:32px;height:270px;margin:0;cursor:pointer}
+</style>
+</helmet>
+<div style="width:1200px;height:760px;box-sizing:border-box;background:#12100E;color:#F1E9DF;font-family:'Inter',system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;border:1px solid #2F2923;border-radius:14px">
+
+  <header style="height:60px;flex:none;box-sizing:border-box;padding:0 20px;display:flex;align-items:center;gap:20px;background:#171412;border-bottom:1px solid #2A2521">
+    <div style="display:flex;align-items:center;gap:10px">
+      <svg width="30" height="30" viewBox="0 0 30 30" role="img" aria-label="Catchy Instruments logo">
+        <rect width="30" height="30" rx="8" fill="{{accent}}"></rect>
+        <rect x="7" y="12" width="3.4" height="8" rx="1.7" fill="#12100E"></rect>
+        <rect x="13.3" y="7" width="3.4" height="16" rx="1.7" fill="#12100E"></rect>
+        <rect x="19.6" y="10" width="3.4" height="11" rx="1.7" fill="#12100E"></rect>
+      </svg>
+      <div style="display:flex;flex-direction:column;line-height:1.1">
+        <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px">Catchy</span>
+        <span style="font-size:11px;letter-spacing:.14em;color:#A39689">INSTRUMENTS</span>
+      </div>
+    </div>
+    <nav aria-label="Pages" style="display:flex;gap:4px;margin-left:16px">
+      <a href="Main.dc.html" style="height:44px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;font-size:14px;font-weight:500;color:#A39689;border-bottom:2px solid transparent">Play</a>
+      <a href="Browser.dc.html" style="height:44px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;font-size:14px;font-weight:500;color:#A39689;border-bottom:2px solid transparent">Browser</a>
+      <a href="Mixer.dc.html" aria-current="page" style="height:44px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;font-size:14px;font-weight:500;color:#F1E9DF;border-bottom:2px solid {{accent}}">Mixer</a>
+      <a href="Effects.dc.html" style="height:44px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;font-size:14px;font-weight:500;color:#A39689;border-bottom:2px solid transparent">Effects</a>
+      <a href="Generate.dc.html" style="height:44px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;font-size:14px;font-weight:500;color:#A39689;border-bottom:2px solid transparent">Generate</a>
+    </nav>
+    <div style="flex:1"></div>
+    <span style="height:28px;padding:0 12px;display:flex;align-items:center;border-radius:14px;background:#2A2521;font-size:12px;font-weight:500">R&amp;B All-in-One</span>
+  </header>
+
+  <div style="flex:1;min-height:0;box-sizing:border-box;padding:20px 24px 22px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:26px">Mixer</h1>
+      <span style="font-size:12px;color:#A39689">8 parts, one per MIDI channel</span>
+    </div>
+
+    <div style="flex:1;min-height:0;display:flex;gap:10px">
+      <sc-for list="{{strips}}" as="s" hint-placeholder-count="8">
+        <section aria-label="{{s.name}} channel strip" style="flex:1;min-width:0;box-sizing:border-box;padding:12px 10px 10px;border-radius:12px;background:#1B1816;display:flex;flex-direction:column;align-items:center;gap:8px;opacity:{{s.op}}">
+          <div style="width:100%;text-align:center">
+            <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:17px">{{s.name}}</div>
+            <div style="font-size:11px;color:#A39689;margin-top:2px">Channel {{s.channel}}</div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#A39689;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{s.patch}}</div>
+          </div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:13px;height:20px">{{s.db}}</div>
+          <input class="fader" type="range" min="0" max="100" value="{{s.level}}" onInput="{{s.setLevel}}" aria-label="{{s.name}} level" style="accent-color:{{accent}}">
+          <div style="width:100%">
+            <input class="rng" type="range" min="-100" max="100" value="{{s.pan}}" onInput="{{s.setPan}}" aria-label="{{s.name}} pan">
+            <div style="text-align:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:#A39689">{{s.panText}}</div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button onClick="{{s.toggleMute}}" aria-pressed="{{s.muted}}" aria-label="Mute {{s.name}}" style="width:44px;height:36px;border-radius:8px;border:1px solid #3A332D;background:{{s.muteBg}};color:{{s.muteFg}};font-weight:600;font-size:13px">M</button>
+            <button onClick="{{s.toggleSolo}}" aria-pressed="{{s.soloed}}" aria-label="Solo {{s.name}}" style="width:44px;height:36px;border-radius:8px;border:1px solid #3A332D;background:{{s.soloBg}};color:{{s.soloFg}};font-weight:600;font-size:13px">S</button>
+          </div>
+        </section>
+      </sc-for>
+
+      <section aria-label="Master channel strip" style="width:150px;flex:none;box-sizing:border-box;padding:12px 10px 10px;border-radius:12px;background:#231F1C;display:flex;flex-direction:column;align-items:center;gap:8px">
+        <div style="width:100%;text-align:center">
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:17px">Master</div>
+          <div style="font-size:11px;color:#A39689;margin-top:2px">Limiter on</div>
+          <div style="font-size:11px;color:#A39689;margin-top:2px">Stereo out</div>
+        </div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:13px;height:20px">{{masterDb}}</div>
+        <input class="fader" type="range" min="0" max="100" value="{{master}}" onInput="{{setMaster}}" aria-label="Master level" style="accent-color:{{accent}}">
+        <div style="width:100%;font-size:11px;line-height:1.4;color:#A39689;text-align:center">All parts are summed here before the limiter.</div>
+      </section>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#E27396","options":["#E27396","#E8A33D","#58C4A6","#8F7CF0"]},"$preview":{"width":1200,"height":760}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      master: 80,
+      levels: { '808': 80, Bass: 80, Rhodes: 80, Lead: 80, Guitar: 80, Vibes: 80, Strings: 80, Drums: 80 },
+      pans: { '808': 0, Bass: 0, Rhodes: 0, Lead: 0, Guitar: 0, Vibes: 0, Strings: 0, Drums: 0 },
+      muted: {},
+      solo: {}
+    };
+  }
+
+  dbText(v) {
+    if (v <= 0) return '-inf dB';
+    const d = 20 * Math.log10(v / 80);
+    return (d >= 0 ? '+' : '') + d.toFixed(1) + ' dB';
+  }
+
+  renderVals() {
+    const accent = this.props.accent ?? '#E27396';
+    const st = this.state;
+    const self = this;
+
+    // name, MIDI channel as shown to the player, patch id in the manifest
+    const PARTS = [
+      ['808', 1, '808.flawless'],
+      ['Bass', 2, 'bass.finger_slide'],
+      ['Rhodes', 3, 'keys.rhodes'],
+      ['Lead', 4, 'keys.pianet_dream'],
+      ['Guitar', 5, 'guitar.silk_clean'],
+      ['Vibes', 6, 'studio.vibes'],
+      ['Strings', 7, 'strings.pad_warm'],
+      ['Drums', 10, 'drums.kit']
+    ];
+    const anySolo = Object.keys(st.solo).some((k) => st.solo[k]);
+
+    const strips = PARTS.map((p) => {
+      const name = p[0];
+      const muted = !!st.muted[name];
+      const soloed = !!st.solo[name];
+      const silent = muted || (anySolo && !soloed);
+      const pan = st.pans[name];
+      return {
+        name, channel: p[1], patch: p[2],
+        level: st.levels[name], db: this.dbText(st.levels[name]), pan,
+        panText: pan === 0 ? 'Center' : (pan < 0 ? 'Left ' + Math.abs(pan) : 'Right ' + pan),
+        muted, soloed, op: silent ? 0.5 : 1,
+        muteBg: muted ? accent : '#231F1C', muteFg: muted ? '#12100E' : '#F1E9DF',
+        soloBg: soloed ? accent : '#231F1C', soloFg: soloed ? '#12100E' : '#F1E9DF',
+        setLevel: (e) => self.setState({ levels: Object.assign({}, self.state.levels, { [name]: Number(e.target.value) }) }),
+        setPan: (e) => self.setState({ pans: Object.assign({}, self.state.pans, { [name]: Number(e.target.value) }) }),
+        toggleMute: () => self.setState({ muted: Object.assign({}, self.state.muted, { [name]: !self.state.muted[name] }) }),
+        toggleSolo: () => self.setState({ solo: Object.assign({}, self.state.solo, { [name]: !self.state.solo[name] }) })
+      };
+    });
+
+    return {
+      accent, strips,
+      master: st.master, masterDb: this.dbText(st.master),
+      setMaster: (e) => self.setState({ master: Number(e.target.value) })
+    };
+  }
+}
+</script>
+</body>
+</html>

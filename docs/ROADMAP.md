@@ -94,12 +94,17 @@ photos come from the user. Still to design: a Generate screen (section 5) and th
 
 ## 5. Live generation and MIDI export (later)
 
-Live generation is possible in three levels. (a) Rule and data driven generators inside the plugin: a chord progression in the chosen
-key and genre, a bass line that follows it, and drum patterns from the groove data we already use for the demos. They are fast,
-deterministic with a seed, need no network and run on the UI thread, so they are safe in a plugin. (b) A library of curated phrases per
-genre, searchable and transposable, built offline (with AI help if wanted) and shipped with the plugin. (c) Live calls to an AI model:
-possible as a "Generate" button that returns a MIDI clip, but never on the audio thread, and it needs a network connection, so it is
-the last to build.
+Live generation comes in three levels, and all three are planned, in this order because each one builds on the one before.
+
+1. **Rule and data driven generators inside the plugin.** A chord progression in the chosen key and genre, a bass line that
+   follows it, and drum patterns from the groove data we already use for the demos. Fast, deterministic with a seed, no network,
+   safe in a plugin. The first version is a Python reference in this repo that writes MIDI per part, tested against the same
+   checks as the demos (notes in range, bass on the kick, fills at section ends); it is then ported to C++ for the plugin.
+2. **A phrase library per genre.** The parts of the library songs (see `LIBRARIES.md`) cut into tagged phrases (key, tempo, mood,
+   part), searchable and transposable, shipped with the plugin. Works offline.
+3. **Live calls to an AI model.** A "Generate" button that sends the request (genre, key, tempo, mood, which parts) and plays the
+   MIDI that comes back. Never on the audio thread. It needs a network connection and an account that pays for the calls, so
+   whose key or subscription it uses is a decision for the owner. Levels 1 and 2 are the offline fallback.
 
 MIDI export to FL Studio: its manual says a MIDI file can be dropped on the Channel Rack or the Piano roll, and an "Import MIDI data"
 dialog offers "Create one channel per track" (a channel per MIDI channel, up to 16), so the multi-channel `band.mid` files we already
@@ -111,3 +116,20 @@ files out of a plugin window); whether FL Studio accepts that drop from inside a
 
 Two routes: playable vocal chops and phrases cut from vocal packs, which uses the same pipeline; or a trained voice model from the
 user's own recordings, which is a separate project with its own data, consent and quality work.
+
+## 7. Standalone player
+
+The same JUCE code builds a standalone app and a VST3, so the standalone is not a separate project. It opens the computer's
+audio output, takes notes from any connected MIDI keyboard or controller, and has a song player that plays the library songs:
+either the MIDI through the instruments live (so the player can mute a part and play it themselves) or the stems and the full
+mix. Plans for it, in order:
+
+1. The sampler engine in C++ (the Python engine is offline and is the reference to test against, sample for sample).
+2. A standalone with the Play, Browser and Mixer screens and a MIDI keyboard input.
+3. The song player and the Generate screen.
+4. The VST3 from the same code.
+
+Windows and Mac builds come from GitHub Actions (the Pamplejuce template in section 2 does this), so a build can be downloaded
+without setting up a C++ toolchain. Sound can only be judged on the owner's machine; this sandbox can compile and run the
+non-audio tests but has no audio device.
+

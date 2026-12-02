@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Play</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#12100E}
+a{color:inherit;text-decoration:none}
+a:hover{color:#F1E9DF}
+button{font-family:inherit;cursor:pointer}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #F1E9DF;outline-offset:2px}
+input.rng{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;cursor:pointer}
+input.rng::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#3A332D}
+input.rng::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#F1E9DF;border:0;margin-top:-5px}
+input.rng::-moz-range-track{height:4px;border-radius:2px;background:#3A332D}
+input.rng::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#F1E9DF;border:0}
+</style>
+</helmet>
+<div style="width:1200px;height:760px;box-sizing:border-box;background:#12100E;color:#F1E9DF;font-family:'Inter',system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;border:1px solid #2F2923;border-radius:14px">
+
+  <header style="height:60px;flex:none;box-sizing:border-box;padding:0 20px;display:flex;align-items:center;gap:20px;background:#171412;border-bottom:1px solid #2A2521">
+    <div style="display:flex;align-items:center;gap:10px">
+      <svg width="30" height="30" viewBox="0 0 30 30" role="img" aria-label="Catchy Instruments logo">
+        <rect width="30" height="30" rx="8" fill="{{accent}}"></rect>
+        <rect x="7" y="12" width="3.4" height="8" rx="1.7" fill="#12100E"></rect>
+        <rect x="13.3" y="7" width="3.4" height="16" rx="1.7" fill="#12100E"></rect>
+        <rect x="19.6" y="10" width="3.4" height="11" rx="1.7" fill="#12100E"></rect>
+      </svg>
+      <div style="display:flex;flex-direction:column;line-height:1.1">
+        <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px">Catchy</span>
+        <span style="font-size:11px;letter-spacing:.14em;color:#A39689">INSTRUMENTS</span>
+      </div>
+    </div>
+    <nav aria-label="Pages" style="display:flex;gap:4px;margin-left:16px">
+      <a href="Main.dc.html" aria-current="page" style="height:44px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;font-size:14px;font-weight:500;color:#F1E9DF;border-bottom:2px solid {{accent}}">Play</a>
+      <a href="Browser.dc.html" style="height:44px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;font-size:14px;font-weight:500;color:#A39689;border-bottom:2px solid transparent">Browser</a>
+      <a href="Mixer.dc.html" style="height:44px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;font-size:14px;font-weight:500;color:#A39689;border-bottom:2px solid transparent">Mixer</a>
+      <a href="Effects.dc.html" style="height:44px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;font-size:14px;font-weight:500;color:#A39689;border-bottom:2px solid transparent">Effects</a>
+      <a href="Generate.dc.html" style="height:44px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;font-size:14px;font-weight:500;color:#A39689;border-bottom:2px solid transparent">Generate</a>
+    </nav>
+    <div style="flex:1"></div>
+    <span style="height:28px;padding:0 12px;display:flex;align-items:center;border-radius:14px;background:#2A2521;font-size:12px;font-weight:500">R&amp;B</span>
+    <label style="display:flex;align-items:center;gap:10px;font-size:12px;color:#A39689">
+      Master
+      <input class="rng" type="range" min="0" max="100" value="{{master}}" onInput="{{setMaster}}" style="width:120px" aria-label="Master volume">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#F1E9DF;width:28px;text-align:right">{{master}}</span>
+    </label>
+  </header>
+
+  <div style="flex:1;min-height:0;display:flex">
+
+    <aside style="width:264px;flex:none;box-sizing:border-box;padding:20px 16px;border-right:1px solid #2A2521;display:flex;flex-direction:column;gap:14px;background:#14110F">
+      <div>
+        <div style="font-size:11px;letter-spacing:.14em;color:#A39689">INSTRUMENT</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;margin-top:4px">R&amp;B Strings</div>
+        <div style="font-size:12px;color:#A39689;margin-top:2px">VSCO 2 CE, CC0 samples</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <sc-for list="{{patches}}" as="p" hint-placeholder-count="7">
+          <button onClick="{{p.select}}" aria-pressed="{{p.pressed}}" style="height:46px;box-sizing:border-box;padding:0 12px;display:flex;align-items:center;gap:10px;border:0;border-radius:10px;background:{{p.bg}};color:#F1E9DF;text-align:left">
+            <span style="width:8px;height:8px;border-radius:50%;background:{{p.dot}};flex:none"></span>
+            <span style="flex:1;font-size:14px;font-weight:500">{{p.name}}</span>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#A39689">{{p.tag}}</span>
+          </button>
+        </sc-for>
+      </div>
+      <div style="margin-top:auto;font-size:12px;line-height:1.5;color:#A39689">4 helper layers (basses, violas, violin and cello pizzicato) feed the stacks and stay hidden from this list.</div>
+    </aside>
+
+    <main style="flex:1;min-width:0;box-sizing:border-box;padding:20px 26px;display:flex;flex-direction:column;gap:16px;position:relative;isolation:isolate">
+      <div aria-hidden="true" style="position:absolute;left:0;right:0;top:0;height:300px;z-index:-1;overflow:hidden">
+        <sc-if value="{{hasPhoto}}" hint-placeholder-val="{{ false }}">
+          <img src="{{photoUrl}}" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover">
+        </sc-if>
+        <sc-if value="{{noPhoto}}" hint-placeholder-val="{{ true }}">
+          <div style="position:absolute;left:14px;right:14px;top:10px;bottom:6px;border:1.5px dashed #3A332D;border-radius:14px"></div>
+        </sc-if>
+        <div style="position:absolute;left:0;top:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(18,16,14,0.4) 0%,rgba(18,16,14,0.78) 70%,#12100E 100%)"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div style="flex:1;min-width:0">
+          <div style="font-size:11px;letter-spacing:.14em;color:#A39689">PATCH {{position}} OF 7 · {{photoNote}}</div>
+          <h1 style="margin:2px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:32px;line-height:1.1">{{cur.name}}</h1>
+          <p style="margin:4px 0 0;font-size:13px;color:#A39689">{{cur.desc}}</p>
+        </div>
+        <button onClick="{{prev}}" aria-label="Previous patch" style="width:44px;height:44px;border-radius:22px;border:1px solid #3A332D;background:#1B1816;color:#F1E9DF;display:flex;align-items:center;justify-content:center">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#F1E9DF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3 5 9l6 6"></path></svg>
+        </button>
+        <button onClick="{{next}}" aria-label="Next patch" style="width:44px;height:44px;border-radius:22px;border:1px solid #3A332D;background:#1B1816;color:#F1E9DF;display:flex;align-items:center;justify-content:center">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#F1E9DF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 3 6 6-6 6"></path></svg>
+        </button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px">
+        <sc-for list="{{macros}}" as="m" hint-placeholder-count="7">
+          <div style="display:flex;flex-direction:column;align-items:center;padding:10px 8px 4px;background:rgba(27,24,22,0.84);backdrop-filter:blur(8px);border-radius:12px">
+            <svg width="72" height="72" viewBox="0 0 80 80" role="img" aria-label="{{m.label}} {{m.value}}">
+              <path d="{{m.track}}" fill="none" stroke="#3A332D" stroke-width="5" stroke-linecap="round"></path>
+              <path d="{{m.fill}}" fill="none" stroke="{{accent}}" stroke-width="5" stroke-linecap="round"></path>
+              <circle cx="40" cy="40" r="25" fill="#2A2420"></circle>
+              <line x1="{{m.x1}}" y1="{{m.y1}}" x2="{{m.x2}}" y2="{{m.y2}}" stroke="#F1E9DF" stroke-width="3" stroke-linecap="round"></line>
+            </svg>
+            <span style="font-size:13px;font-weight:500;margin-top:2px">{{m.label}}</span>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#A39689">{{m.value}}</span>
+            <input class="rng" type="range" min="0" max="100" value="{{m.value}}" onInput="{{m.set}}" aria-label="{{m.label}}">
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="display:flex;gap:14px;flex:1;min-height:0">
+        <section style="flex:1;min-width:0;background:#1B1816;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <h2 style="margin:0;font-size:13px;font-weight:600">Tone response</h2>
+            <span style="font-size:11px;color:#A39689">Tone, Warmth, Drive</span>
+          </div>
+          <svg viewBox="0 0 280 104" width="100%" role="img" aria-label="Frequency response of the tone macros">
+            <line x1="0" y1="52" x2="280" y2="52" stroke="#3A332D" stroke-width="1"></line>
+            <line x1="{{curve.x100}}" y1="0" x2="{{curve.x100}}" y2="104" stroke="#2A2521" stroke-width="1"></line>
+            <line x1="{{curve.x1k}}" y1="0" x2="{{curve.x1k}}" y2="104" stroke="#2A2521" stroke-width="1"></line>
+            <line x1="{{curve.x10k}}" y1="0" x2="{{curve.x10k}}" y2="104" stroke="#2A2521" stroke-width="1"></line>
+            <path d="{{curve.area}}" fill="{{accent}}" fill-opacity="0.18"></path>
+            <path d="{{curve.line}}" fill="none" stroke="{{accent}}" stroke-width="2" stroke-linejoin="round"></path>
+            <text x="{{curve.x100}}" y="100" font-size="11" font-family="JetBrains Mono, monospace" fill="#A39689" text-anchor="middle">100</text>
+            <text x="{{curve.x1k}}" y="100" font-size="11" font-family="JetBrains Mono, monospace" fill="#A39689" text-anchor="middle">1k</text>
+            <text x="{{curve.x10k}}" y="100" font-size="11" font-family="JetBrains Mono, monospace" fill="#A39689" text-anchor="middle">10k</text>
+          </svg>
+        </section>
+        <section style="flex:1;min-width:0;background:#1B1816;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <h2 style="margin:0;font-size:13px;font-weight:600">Envelope</h2>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#A39689">attack {{env.attack}} · release {{env.release}}</span>
+          </div>
+          <svg viewBox="0 0 280 104" width="100%" role="img" aria-label="Attack and release shape">
+            <line x1="0" y1="94" x2="280" y2="94" stroke="#3A332D" stroke-width="1"></line>
+            <path d="{{env.area}}" fill="{{accent}}" fill-opacity="0.18"></path>
+            <path d="{{env.line}}" fill="none" stroke="{{accent}}" stroke-width="2" stroke-linejoin="round"></path>
+          </svg>
+        </section>
+      </div>
+    </main>
+
+    <aside style="width:264px;flex:none;box-sizing:border-box;padding:20px 18px;border-left:1px solid #2A2521;display:flex;flex-direction:column;gap:14px;background:#14110F">
+      <h2 style="margin:0;font-size:11px;letter-spacing:.14em;font-weight:500;color:#A39689">DETAILS</h2>
+      <dl style="margin:0;display:flex;flex-direction:column;gap:12px">
+        <sc-for list="{{details}}" as="d" hint-placeholder-count="5">
+          <div>
+            <dt style="font-size:12px;color:#A39689">{{d.k}}</dt>
+            <dd style="margin:2px 0 0;font-size:14px;line-height:1.4">{{d.v}}</dd>
+          </div>
+        </sc-for>
+      </dl>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:auto">
+        <sc-for list="{{tags}}" as="t" hint-placeholder-count="3">
+          <span style="height:26px;padding:0 10px;display:flex;align-items:center;border-radius:13px;background:#2A2521;font-size:12px">{{t}}</span>
+        </sc-for>
+      </div>
+    </aside>
+  </div>
+
+  <footer style="height:220px;flex:none;box-sizing:border-box;padding:12px 24px 16px;border-top:1px solid #2A2521;background:#171412;display:flex;flex-direction:column;gap:6px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:#A39689">
+      <span>Zones: top row velocity 65 to 127, bottom row velocity 1 to 64</span>
+      <span style="font-family:'JetBrains Mono',monospace;color:#F1E9DF">{{played}}</span>
+    </div>
+    <div style="position:relative;height:38px;border-radius:6px;background:#1B1816">
+      <sc-for list="{{zones}}" as="z" hint-placeholder-count="6">
+        <div style="position:absolute;left:{{z.left}}%;width:{{z.w}}%;top:{{z.top}}px;height:16px;border-radius:3px;background:{{accent}};opacity:{{z.op}}"></div>
+      </sc-for>
+    </div>
+    <div style="position:relative;height:120px">
+      <sc-for list="{{whites}}" as="k" hint-placeholder-count="30">
+        <button onClick="{{k.press}}" aria-label="{{k.label}}" style="position:absolute;top:0;left:{{k.left}}%;width:2%;height:100%;box-sizing:border-box;padding:0 0 6px;border:0;border-radius:0 0 4px 4px;background:{{k.bg}};box-shadow:inset -1px 0 0 #8E8377;display:flex;align-items:flex-end;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:10px;color:{{k.fg}}">{{k.text}}</button>
+      </sc-for>
+      <sc-for list="{{blacks}}" as="k" hint-placeholder-count="20">
+        <button onClick="{{k.press}}" aria-label="{{k.label}}" style="position:absolute;top:0;left:{{k.left}}%;width:1.2%;height:62%;box-sizing:border-box;padding:0;border:1px solid #4A423B;border-top:0;border-radius:0 0 3px 3px;background:{{k.bg}}"></button>
+      </sc-for>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#E27396","options":["#E27396","#E8A33D","#58C4A6","#8F7CF0"]},"$preview":{"width":1200,"height":760}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      patchId: 'violins',
+      note: null,
+      master: 80,
+      macros: { tone: 50, space: 45, warmth: 50, attack: 50, release: 50, width: 70, drive: 15 }
+    };
+  }
+
+  noteName(n) {
+    const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    return NAMES[n % 12] + (Math.floor(n / 12) - 1);
+  }
+
+  renderVals() {
+    const accent = this.props.accent ?? '#E27396';
+    const st = this.state;
+    const self = this;
+
+    const P = [
+      { id: 'cellos', name: 'Cellos', tag: 'Sustain', desc: 'Cello section, long looped sustain with vibrato.', attack: 0.14, release: 0.6, lo: 33, hi: 80, bands: [[[1, 64], [[33, 80]]], [[65, 127], [[33, 80]]]], layers: '' },
+      { id: 'violins', name: 'Violins', tag: 'Sustain', desc: 'Violin section, long looped sustain with vibrato.', attack: 0.12, release: 0.5, lo: 52, hi: 89, bands: [[[1, 64], [[52, 89]]], [[65, 127], [[52, 89]]]], layers: '' },
+      { id: 'harp', name: 'Harp', tag: 'Plucked', desc: 'Concert harp, one velocity layer across the whole range.', attack: 0.002, release: 1.6, lo: 25, hi: 104, bands: [[[1, 127], [[25, 104]]]], layers: '' },
+      { id: 'pad_warm', name: 'Warm Pad', tag: 'Pad', desc: 'Slow string pad with a long swell and a long tail.', attack: 0.9, release: 2.8, lo: 45, hi: 89, bands: [[[1, 64], [[45, 89]]], [[65, 127], [[45, 89]]]], layers: '' },
+      { id: 'pad_air', name: 'Air Pad', tag: 'Pad', desc: 'Higher, lighter string pad for open chords.', attack: 0.9, release: 2.8, lo: 52, hi: 89, bands: [[[1, 64], [[52, 89]]], [[65, 127], [[52, 89]]]], layers: '' },
+      { id: 'ensemble', name: 'String Ensemble', tag: 'Stack x4', desc: 'Basses, cellos, violas and violins played together.', attack: 0.002, release: 0.3, lo: 27, hi: 89, bands: [[[1, 64], [[27, 89]]], [[65, 127], [[27, 89]]]], layers: 'Basses, Cellos, Violas, Violins' },
+      { id: 'pizzicato', name: 'Pizzicato Strings', tag: 'Stack x2', desc: 'Violin and cello pizzicato layered for short plucked chords.', attack: 0.002, release: 0.3, lo: 25, hi: 86, bands: [[[1, 64], [[25, 58], [60, 80]]], [[65, 127], [[25, 37], [40, 86]]]], layers: 'Violin pizzicato, Cello pizzicato' }
+    ];
+    // one photo per patch goes here as an uploaded image address; empty until the photos arrive
+    const photos = { cellos: '', violins: '', harp: '', pad_warm: '', pad_air: '', ensemble: '', pizzicato: '' };
+    const idx = Math.max(0, P.findIndex((p) => p.id === st.patchId));
+    const cur = P[idx];
+
+    // keyboard, C1 (24) to C8 (108): 50 white keys, each 2% wide
+    const BLACK = [1, 3, 6, 8, 10];
+    let wi = 0;
+    const x0 = {}, x1 = {};
+    const whites = [], blacks = [];
+    for (let n = 24; n <= 108; n++) {
+      const pc = n % 12;
+      const inR = n >= cur.lo && n <= cur.hi;
+      const on = st.note === n;
+      const label = this.noteName(n) + ', MIDI ' + n;
+      const press = () => this.setState({ note: n });
+      if (BLACK.includes(pc)) {
+        const l = wi * 2 - 0.6;
+        x0[n] = l; x1[n] = l + 1.2;
+        blacks.push({ label, left: l, press, bg: on ? accent : (inR ? '#2E2824' : '#1B1714') });
+      } else {
+        x0[n] = wi * 2; x1[n] = wi * 2 + 2;
+        const isC = pc === 0;
+        whites.push({
+          label, left: wi * 2, press,
+          bg: on ? accent : (inR ? '#EFE6DA' : '#5E564E'),
+          fg: inR && !on ? '#4A4139' : (on ? '#12100E' : '#E6DCCF'),
+          text: isC ? this.noteName(n) : ''
+        });
+        wi++;
+      }
+    }
+
+    const zones = [];
+    cur.bands.forEach((b) => {
+      const lv = b[0][0], hv = b[0][1];
+      b[1].forEach((run) => {
+        const left = x0[run[0]];
+        const w = x1[run[1]] - x0[run[0]];
+        if (hv >= 65) zones.push({ left, w, top: 2, op: 1 });
+        if (lv <= 64) zones.push({ left, w, top: 20, op: 0.5 });
+      });
+    });
+
+    // macros and knobs
+    const MACROS = [['tone', 'Tone'], ['space', 'Space'], ['warmth', 'Warmth'], ['attack', 'Attack'], ['release', 'Release'], ['width', 'Width'], ['drive', 'Drive']];
+    const pt = (r, a) => {
+      const t = a * Math.PI / 180;
+      return [40 + r * Math.sin(t), 40 - r * Math.cos(t)];
+    };
+    const arc = (a0, a1) => {
+      const s = pt(33, a0), e = pt(33, a1);
+      const large = (a1 - a0) > 180 ? 1 : 0;
+      return 'M' + s[0].toFixed(2) + ' ' + s[1].toFixed(2) + ' A33 33 0 ' + large + ' 1 ' + e[0].toFixed(2) + ' ' + e[1].toFixed(2);
+    };
+    const macros = MACROS.map((pair) => {
+      const k = pair[0];
+      const v = st.macros[k];
+      const a1 = -135 + 270 * v / 100;
+      const p1 = pt(9, a1), p2 = pt(22, a1);
+      return {
+        label: pair[1], value: v,
+        track: arc(-135, 135), fill: arc(-135, Math.max(a1, -134.5)),
+        x1: p1[0].toFixed(2), y1: p1[1].toFixed(2), x2: p2[0].toFixed(2), y2: p2[1].toFixed(2),
+        set: (e) => self.setState({ macros: Object.assign({}, self.state.macros, { [k]: Number(e.target.value) }) })
+      };
+    });
+
+    // tone response curve
+    const W = 280, H = 104;
+    const lf0 = Math.log10(30), lf1 = Math.log10(16000);
+    const sig = (x) => 1 / (1 + Math.exp(-x));
+    const tone = (st.macros.tone - 50) / 50, warm = (st.macros.warmth - 50) / 50, drive = st.macros.drive / 100;
+    const pts = [];
+    for (let i = 0; i <= 80; i++) {
+      const lf = lf0 + (lf1 - lf0) * i / 80;
+      const g = tone * 8 * sig((lf - Math.log10(3000)) * 5)
+        + warm * 5 * (1 - sig((lf - Math.log10(250)) * 5))
+        - warm * 3 * sig((lf - Math.log10(6000)) * 5)
+        + drive * 3 * Math.exp(-Math.pow((lf - Math.log10(1200)) / 0.3, 2));
+      pts.push([W * i / 80, H / 2 - g / 12 * (H / 2 - 14)]);
+    }
+    const line = 'M' + pts.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L');
+    const fx = (f) => (W * (Math.log10(f) - lf0) / (lf1 - lf0)).toFixed(1);
+    const curve = { line, area: line + ' L' + W + ' ' + (H / 2) + ' L0 ' + (H / 2) + ' Z', x100: fx(100), x1k: fx(1000), x10k: fx(10000) };
+
+    // envelope
+    const aF = Math.pow(2, (st.macros.attack - 50) / 50 * 2);
+    const rF = Math.pow(2, (st.macros.release - 50) / 50 * 2);
+    const A = Math.min(6, Math.max(0.001, cur.attack * aF));
+    const R = Math.min(8, Math.max(0.01, cur.release * rF));
+    const T = A + 1.2 + R;
+    const xa = Math.max(A / T * W, 2), xh = (A + 1.2) / T * W;
+    const base = H - 10;
+    const envLine = 'M0 ' + base + ' L' + xa.toFixed(1) + ' 14 L' + xh.toFixed(1) + ' 14 C' + (xh + (W - xh) * 0.4).toFixed(1) + ' 14 ' + (xh + (W - xh) * 0.55).toFixed(1) + ' ' + base + ' ' + W + ' ' + base;
+    const env = {
+      line: envLine, area: envLine + ' L0 ' + base + ' Z',
+      attack: A.toFixed(A < 0.01 ? 3 : 2) + ' s', release: R.toFixed(2) + ' s'
+    };
+
+    // details
+    const bandText = cur.bands.length === 1 ? '1 layer (1 to 127)' : '2 layers (1 to 64, 65 to 127)';
+    const details = [
+      { k: 'Key range', v: this.noteName(cur.lo) + ' to ' + this.noteName(cur.hi) + ' (MIDI ' + cur.lo + ' to ' + cur.hi + ')' },
+      { k: 'Velocity', v: bandText },
+      { k: 'Base attack and release', v: cur.attack + ' s, ' + cur.release + ' s' }
+    ];
+    if (cur.layers) details.push({ k: 'Layers', v: cur.layers });
+    details.push({ k: 'Source', v: 'VSCO 2 CE (CC0)' });
+
+    const tags = ['R&B', 'Strings', cur.tag];
+
+    const patches = P.map((p) => ({
+      name: p.name, tag: p.tag,
+      pressed: p.id === cur.id,
+      bg: p.id === cur.id ? '#2A2521' : 'transparent',
+      dot: p.id === cur.id ? accent : '#4A423B',
+      select: () => self.setState({ patchId: p.id })
+    }));
+
+    let played = 'Click a key to see it against the zones';
+    if (st.note !== null) {
+      played = this.noteName(st.note) + ', MIDI ' + st.note + (st.note >= cur.lo && st.note <= cur.hi ? ', inside the range' : ', outside the range');
+    }
+
+    return {
+      hasPhoto: !!photos[cur.id], noPhoto: !photos[cur.id], photoUrl: photos[cur.id] || '',
+      photoNote: photos[cur.id] ? 'photo of the ' + cur.name : 'photo slot empty',
+      accent, cur, position: idx + 1, patches, macros, curve, env, details, tags, zones, whites, blacks, played,
+      master: st.master,
+      setMaster: (e) => self.setState({ master: Number(e.target.value) }),
+      prev: () => self.setState({ patchId: P[(idx + P.length - 1) % P.length].id }),
+      next: () => self.setState({ patchId: P[(idx + 1) % P.length].id })
+    };
+  }
+}
+</script>
+</body>
+</html>

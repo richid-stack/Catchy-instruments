@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Generate</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#12100E}
+a{color:inherit;text-decoration:none}
+a:hover{color:#F1E9DF}
+button,select{font-family:inherit;cursor:pointer}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #F1E9DF;outline-offset:2px}
+input.rng{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;cursor:pointer}
+input.rng::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#3A332D}
+input.rng::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#F1E9DF;border:0;margin-top:-5px}
+input.rng::-moz-range-track{height:4px;border-radius:2px;background:#3A332D}
+input.rng::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#F1E9DF;border:0}
+</style>
+</helmet>
+<div style="width:1200px;height:760px;box-sizing:border-box;background:#12100E;color:#F1E9DF;font-family:'Inter',system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;border:1px solid #2F2923;border-radius:14px">
+
+  <header style="height:60px;flex:none;box-sizing:border-box;padding:0 20px;display:flex;align-items:center;gap:20px;background:#171412;border-bottom:1px solid #2A2521">
+    <div style="display:flex;align-items:center;gap:10px">
+      <svg width="30" height="30" viewBox="0 0 30 30" role="img" aria-label="Catchy Instruments logo">
+        <rect width="30" height="30" rx="8" fill="{{accent}}"></rect>
+        <rect x="7" y="12" width="3.4" height="8" rx="1.7" fill="#12100E"></rect>
+        <rect x="13.3" y="7" width="3.4" height="16" rx="1.7" fill="#12100E"></rect>
+        <rect x="19.6" y="10" width="3.4" height="11" rx="1.7" fill="#12100E"></rect>
+      </svg>
+      <div style="display:flex;flex-direction:column;line-height:1.1">
+        <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px">Catchy</span>
+        <span style="font-size:11px;letter-spacing:.14em;color:#A39689">INSTRUMENTS</span>
+      </div>
+    </div>
+    <nav aria-label="Pages" style="display:flex;gap:4px;margin-left:16px">
+      <a href="Main.dc.html" style="height:44px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;font-size:14px;font-weight:500;color:#A39689;border-bottom:2px solid transparent">Play</a>
+      <a href="Browser.dc.html" style="height:44px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;font-size:14px;font-weight:500;color:#A39689;border-bottom:2px solid transparent">Browser</a>
+      <a href="Mixer.dc.html" style="height:44px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;font-size:14px;font-weight:500;color:#A39689;border-bottom:2px solid transparent">Mixer</a>
+      <a href="Effects.dc.html" style="height:44px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;font-size:14px;font-weight:500;color:#A39689;border-bottom:2px solid transparent">Effects</a>
+      <a href="Generate.dc.html" aria-current="page" style="height:44px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;font-size:14px;font-weight:500;color:#F1E9DF;border-bottom:2px solid {{accent}}">Generate</a>
+    </nav>
+    <div style="flex:1"></div>
+    <span style="height:28px;padding:0 12px;display:flex;align-items:center;border-radius:14px;background:#2A2521;font-size:12px;font-weight:500">{{genreName}} All-in-One</span>
+  </header>
+
+  <div style="flex:1;min-height:0;display:flex">
+
+    <aside style="width:280px;flex:none;box-sizing:border-box;padding:20px 16px;border-right:1px solid #2A2521;background:#14110F;display:flex;flex-direction:column;gap:16px">
+      <div>
+        <h2 style="margin:0 0 8px 8px;font-size:11px;letter-spacing:.14em;font-weight:500;color:#A39689">GENRE</h2>
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <sc-for list="{{genres}}" as="g" hint-placeholder-count="5">
+            <button onClick="{{g.pick}}" aria-pressed="{{g.pressed}}" style="height:42px;box-sizing:border-box;padding:0 10px;display:flex;align-items:center;gap:10px;border:0;border-radius:8px;background:{{g.bg}};color:#F1E9DF;text-align:left;font-size:14px">
+              <span style="width:8px;height:8px;border-radius:50%;background:{{g.dot}};flex:none"></span>
+              <span style="flex:1;font-weight:500">{{g.name}}</span>
+              <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#A39689">{{g.bpm}} bpm</span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+      <label style="display:block;padding:0 8px">
+        <span style="display:flex;justify-content:space-between;font-size:13px"><span>Density</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#A39689">{{density}}</span></span>
+        <input class="rng" type="range" min="0" max="100" value="{{density}}" onInput="{{setDensity}}" aria-label="Density">
+      </label>
+      <label style="display:block;padding:0 8px">
+        <span style="display:flex;justify-content:space-between;font-size:13px"><span>Swing</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#A39689">{{swing}}</span></span>
+        <input class="rng" type="range" min="0" max="100" value="{{swing}}" onInput="{{setSwing}}" aria-label="Swing">
+      </label>
+      <div style="padding:0 8px;margin-top:auto;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;font-size:13px"><span>Seed</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#A39689">{{seed}}</span></div>
+        <button onClick="{{regenerate}}" style="height:44px;border-radius:22px;border:0;background:{{accent}};color:#12100E;font-size:14px;font-weight:600">Generate new clip</button>
+        <p style="margin:0;font-size:12px;line-height:1.5;color:#A39689">The same seed always gives the same clip, so a good one can be found again.</p>
+      </div>
+    </aside>
+
+    <main style="flex:1;min-width:0;box-sizing:border-box;padding:20px 22px;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:26px">Generate</h1>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#A39689">{{summary}}</span>
+      </div>
+
+      <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
+        <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#A39689">Key
+          <select value="{{root}}" onChange="{{setRoot}}" style="height:40px;width:84px;box-sizing:border-box;padding:0 10px;border-radius:10px;border:1px solid #3A332D;background:#1B1816;color:#F1E9DF;font-size:14px;color-scheme:dark">
+            <sc-for list="{{keyOptions}}" as="o" hint-placeholder-count="12"><option value="{{o.v}}">{{o.t}}</option></sc-for>
+          </select>
+        </label>
+        <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#A39689">Progression
+          <select value="{{prog}}" onChange="{{setProg}}" style="height:40px;width:200px;box-sizing:border-box;padding:0 10px;border-radius:10px;border:1px solid #3A332D;background:#1B1816;color:#F1E9DF;font-size:14px;color-scheme:dark">
+            <sc-for list="{{progOptions}}" as="o" hint-placeholder-count="4"><option value="{{o.v}}">{{o.t}}</option></sc-for>
+          </select>
+        </label>
+        <div style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#A39689">Scale
+          <div style="display:flex;gap:2px;padding:3px;border-radius:12px;background:#1B1816">
+            <sc-for list="{{scales}}" as="s" hint-placeholder-count="4">
+              <button onClick="{{s.pick}}" aria-pressed="{{s.pressed}}" style="height:34px;padding:0 10px;border:0;border-radius:9px;background:{{s.bg}};color:{{s.fg}};font-size:13px;font-weight:500">{{s.name}}</button>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
+        <div style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#A39689">Chords
+          <div style="display:flex;gap:2px;padding:3px;border-radius:12px;background:#1B1816">
+            <sc-for list="{{exts}}" as="s" hint-placeholder-count="3">
+              <button onClick="{{s.pick}}" aria-pressed="{{s.pressed}}" style="height:34px;padding:0 10px;border:0;border-radius:9px;background:{{s.bg}};color:{{s.fg}};font-size:13px;font-weight:500">{{s.name}}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#A39689">Length
+          <div style="display:flex;gap:2px;padding:3px;border-radius:12px;background:#1B1816">
+            <sc-for list="{{barOptions}}" as="s" hint-placeholder-count="2">
+              <button onClick="{{s.pick}}" aria-pressed="{{s.pressed}}" style="height:34px;padding:0 10px;border:0;border-radius:9px;background:{{s.bg}};color:{{s.fg}};font-size:13px;font-weight:500">{{s.name}}</button>
+            </sc-for>
+          </div>
+        </div>
+        <label style="flex:1;min-width:150px;display:flex;flex-direction:column;font-size:12px;color:#A39689">
+          <span style="display:flex;justify-content:space-between"><span>Tempo</span><span style="font-family:'JetBrains Mono',monospace;color:#F1E9DF">{{bpm}} bpm</span></span>
+          <input class="rng" type="range" min="60" max="160" value="{{bpm}}" onInput="{{setBpm}}" aria-label="Tempo">
+        </label>
+      </div>
+
+      <section style="background:#1B1816;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:#A39689">
+          <h2 style="margin:0;font-size:13px;font-weight:600;color:#F1E9DF">Clip</h2>
+          <span>Chords in the accent colour, bass in grey, melody in white</span>
+        </div>
+        <svg viewBox="0 0 580 270" width="100%" role="img" aria-label="Piano roll of the generated clip">
+          <sc-for list="{{roll.grid}}" as="g" hint-placeholder-count="12">
+            <line x1="{{g.x1}}" y1="{{g.y1}}" x2="{{g.x2}}" y2="{{g.y2}}" stroke="{{g.c}}" stroke-width="1"></line>
+          </sc-for>
+          <sc-for list="{{roll.labels}}" as="l" hint-placeholder-count="12">
+            <text x="{{l.x}}" y="{{l.y}}" font-size="11" font-family="JetBrains Mono, monospace" fill="#A39689" text-anchor="{{l.anchor}}">{{l.t}}</text>
+          </sc-for>
+          <sc-for list="{{roll.notes}}" as="n" hint-placeholder-count="60">
+            <rect x="{{n.x}}" y="{{n.y}}" width="{{n.w}}" height="{{n.h}}" rx="1.5" fill="{{n.fill}}" fill-opacity="{{n.op}}"></rect>
+          </sc-for>
+        </svg>
+      </section>
+
+      <section style="background:#1B1816;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:4px">
+        <h2 style="margin:0;font-size:13px;font-weight:600">Drums</h2>
+        <svg viewBox="0 0 580 66" width="100%" role="img" aria-label="Drum pattern of the generated clip">
+          <sc-for list="{{drums.labels}}" as="l" hint-placeholder-count="3">
+            <text x="0" y="{{l.y}}" font-size="11" font-family="JetBrains Mono, monospace" fill="#A39689">{{l.t}}</text>
+          </sc-for>
+          <sc-for list="{{drums.bars}}" as="b" hint-placeholder-count="8">
+            <line x1="{{b}}" y1="0" x2="{{b}}" y2="66" stroke="#3A332D" stroke-width="1"></line>
+          </sc-for>
+          <sc-for list="{{drums.hits}}" as="h" hint-placeholder-count="80">
+            <rect x="{{h.x}}" y="{{h.y}}" width="{{h.w}}" height="{{h.h}}" rx="1.5" fill="{{h.fill}}" fill-opacity="{{h.op}}"></rect>
+          </sc-for>
+        </svg>
+      </section>
+    </main>
+
+    <aside style="width:296px;flex:none;box-sizing:border-box;padding:20px 18px;border-left:1px solid #2A2521;background:#14110F;display:flex;flex-direction:column;gap:12px">
+      <h2 style="margin:0;font-size:11px;letter-spacing:.14em;font-weight:500;color:#A39689">PARTS</h2>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <sc-for list="{{parts}}" as="p" hint-placeholder-count="4">
+          <button onClick="{{p.toggle}}" aria-pressed="{{p.on}}" style="height:48px;box-sizing:border-box;padding:0 12px;display:flex;align-items:center;gap:10px;border:1px solid #3A332D;border-radius:10px;background:{{p.bg}};color:#F1E9DF;text-align:left;opacity:{{p.op}}">
+            <span style="width:10px;height:10px;border-radius:3px;background:{{p.swatch}};flex:none"></span>
+            <span style="flex:1;display:flex;flex-direction:column;line-height:1.25"><span style="font-size:14px;font-weight:500">{{p.label}}</span><span style="font-size:12px;color:#A39689">{{p.instrument}}</span></span>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#A39689">{{p.channel}}</span>
+          </button>
+        </sc-for>
+      </div>
+
+      <h2 style="margin:6px 0 0;font-size:11px;letter-spacing:.14em;font-weight:500;color:#A39689">EXPORT</h2>
+      <div style="display:flex;gap:2px;padding:3px;border-radius:12px;background:#1B1816">
+        <sc-for list="{{modes}}" as="s" hint-placeholder-count="2">
+          <button onClick="{{s.pick}}" aria-pressed="{{s.pressed}}" style="flex:1;height:34px;padding:0 6px;border:0;border-radius:9px;background:{{s.bg}};color:{{s.fg}};font-size:12px;font-weight:500">{{s.name}}</button>
+        </sc-for>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;box-sizing:border-box;padding:12px;border-radius:12px;border:1.5px dashed #4A423B;background:#1B1816">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="{{accent}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h10l6 6v18H9z"></path><path d="M19 4v6h6"></path><path d="M13 21h6M13 17h6"></path></svg>
+        <div style="min-width:0">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{fileName}}</div>
+          <div style="font-size:12px;color:#A39689;margin-top:2px">{{noteCount}} notes, drag into your DAW</div>
+        </div>
+      </div>
+      <button style="height:44px;border-radius:22px;border:1px solid #3A332D;background:#231F1C;color:#F1E9DF;font-size:14px;font-weight:600">Save MIDI file</button>
+      <p style="margin:0;font-size:12px;line-height:1.5;color:#A39689">In FL Studio, drop the file on the Channel Rack and choose Create one channel per track, or drop it on the Piano roll.</p>
+      <button onClick="{{toggleLive}}" aria-pressed="{{live}}" style="margin-top:auto;height:48px;box-sizing:border-box;padding:0 14px;display:flex;align-items:center;gap:10px;border:1px solid #3A332D;border-radius:12px;background:{{liveBg}};color:{{liveFg}};text-align:left;font-size:13px;font-weight:600">
+        <span style="width:10px;height:10px;border-radius:50%;background:{{liveDot}};flex:none"></span>
+        <span style="flex:1">{{liveText}}</span>
+      </button>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#E27396","options":["#E27396","#E8A33D","#58C4A6","#8F7CF0"]},"$preview":{"width":1200,"height":760}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      genre: 'rnb', root: 5, scale: 'minor', prog: 0, ext: '9ths', bars: 4, bpm: 68,
+      density: 50, swing: 0, seed: 7,
+      on: { chords: true, bass: true, melody: true, drums: true },
+      mode: 'channels', live: false
+    };
+  }
+
+  // each genre starts from the key, tempo and chords of its demo groove
+  genreData() {
+    return {
+      afrobeat: { name: 'Afrobeat', dot: '#E8A33D', root: 7, scale: 'major', prog: 0, ext: 'triads', bpm: 104, swing: 0, halfTime: false,
+        parts: { chords: ['Keys', 3], bass: ['Bass', 1], melody: ['Melody', 6], drums: ['Drums', 10] } },
+      rnb: { name: 'R&B', dot: '#E27396', root: 5, scale: 'minor', prog: 0, ext: '9ths', bpm: 68, swing: 0, halfTime: false,
+        parts: { chords: ['Rhodes', 3], bass: ['Bass', 2], melody: ['Lead', 4], drums: ['Drums', 10] } },
+      trap: { name: 'Trap', dot: '#8F7CF0', root: 5, scale: 'minor', prog: 0, ext: 'triads', bpm: 140, swing: 0, halfTime: true,
+        parts: { chords: ['Keys', 2], bass: ['808', 1], melody: ['Lead', 5], drums: ['Drums', 10] } },
+      drill: { name: 'Drill', dot: '#6FA8E8', root: 1, scale: 'minor', prog: 0, ext: 'triads', bpm: 136, swing: 0, halfTime: true,
+        parts: { chords: ['Keys', 2], bass: ['808', 1], melody: ['Lead', 5], drums: ['Drums', 10] } },
+      amapiano: { name: 'Amapiano', dot: '#58C4A6', root: 9, scale: 'minor', prog: 2, ext: '9ths', bpm: 112, swing: 24, halfTime: false,
+        parts: { chords: ['Piano', 3], bass: ['Bass', 1], melody: ['Flute', 7], drums: ['Drums', 10] } }
+    };
+  }
+
+  scaleData() {
+    return {
+      minor: { name: 'Minor', iv: [0, 2, 3, 5, 7, 8, 10], progs: [['i, VI, III, VII', [0, 5, 2, 6]], ['i, iv, VII, III', [0, 3, 6, 2]], ['i, VI, iv, v', [0, 5, 3, 4]], ['i, v, VI, iv', [0, 4, 5, 3]]] },
+      major: { name: 'Major', iv: [0, 2, 4, 5, 7, 9, 11], progs: [['I, V, vi, IV', [0, 4, 5, 3]], ['I, vi, IV, V', [0, 5, 3, 4]], ['ii, V, I, vi', [1, 4, 0, 5]], ['I, IV, vi, V', [0, 3, 5, 4]]] },
+      dorian: { name: 'Dorian', iv: [0, 2, 3, 5, 7, 9, 10], progs: [['i, IV, i, VII', [0, 3, 0, 6]], ['i, ii, III, IV', [0, 1, 2, 3]], ['i, VII, IV, i', [0, 6, 3, 0]], ['i, IV, v, i', [0, 3, 4, 0]]] },
+      mixolydian: { name: 'Mixolydian', iv: [0, 2, 4, 5, 7, 9, 10], progs: [['I, bVII, IV, I', [0, 6, 3, 0]], ['I, IV, v, I', [0, 3, 4, 0]], ['I, v, bVII, IV', [0, 4, 6, 3]], ['I, ii, IV, I', [0, 1, 3, 0]]] }
+    };
+  }
+
+  setGenre(id) {
+    const d = this.genreData()[id];
+    this.setState({ genre: id, root: d.root, scale: d.scale, prog: d.prog, ext: d.ext, bpm: d.bpm, swing: d.swing, seed: 7 });
+  }
+
+  prng(seed) {
+    let a = (seed * 2654435761) >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  renderVals() {
+    const accent = this.props.accent ?? '#E27396';
+    const st = this.state;
+    const self = this;
+    const G = this.genreData();
+    const SC = this.scaleData();
+    const g = G[st.genre];
+    const scale = SC[st.scale];
+    const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    const dens = st.density / 100;
+    const rnd = this.prng(st.seed * 31 + Object.keys(G).indexOf(st.genre) + 1);
+    const prog = scale.progs[Math.min(st.prog, 3)][1];
+    const deg = (d) => 12 * Math.floor(d / 7) + scale.iv[((d % 7) + 7) % 7];
+    const late = (start) => (Math.abs((start % 1) - 0.5) < 0.01 ? st.swing / 100 * 0.17 : 0);
+
+    const chords = [], bass = [], melody = [];
+    const nTones = st.ext === 'triads' ? 3 : (st.ext === '7ths' ? 4 : 5);
+    const melRoot = 60 + (st.root > 6 ? st.root - 12 : st.root);
+    let cur = 9;
+    for (let bar = 0; bar < st.bars; bar++) {
+      const t0 = bar * 4;
+      const d = prog[bar % 4];
+      const pitches = [];
+      for (let i = 0; i < nTones; i++) {
+        let p = 48 + st.root + deg(d + 2 * i);
+        while (p > 74) p -= 12;
+        pitches.push(p);
+      }
+      let hits;
+      if (dens < 0.34) hits = [[0, 3.9]];
+      else if (dens < 0.67) hits = [[0, 1.9], [2, 1.9]];
+      else hits = [[0, 1.4], [1.5, 1.4], [3, 0.9]];
+      hits.forEach((h) => pitches.forEach((p) => chords.push({ s: t0 + h[0] + late(h[0]), d: h[1], p })));
+
+      const bp = 36 + ((st.root + deg(d)) % 12);
+      let bh;
+      if (dens < 0.34) bh = [[0, 3.8, 0]];
+      else if (dens < 0.67) bh = [[0, 1.4, 0], [2, 0.9, 0], [3, 0.9, 7]];
+      else bh = [0, 1, 1.5, 2, 3, 3.5].map((s, i) => [s, 0.45, [0, 12, 0, 7, 0, 12][i]]);
+      bh.forEach((h) => bass.push({ s: t0 + h[0] + late(h[0]), d: h[1], p: bp + h[2] }));
+
+      const count = 2 + Math.round(dens * 6);
+      const slots = [];
+      while (slots.length < count) {
+        const s = Math.floor(rnd() * 8) / 2;
+        if (!slots.includes(s)) slots.push(s);
+      }
+      slots.sort((a, b) => a - b);
+      slots.forEach((s, i) => {
+        cur = Math.max(7, Math.min(13, cur + Math.round((rnd() - 0.5) * 4)));
+        const next = i + 1 < slots.length ? slots[i + 1] : 4;
+        melody.push({ s: t0 + s + late(s), d: Math.max(0.4, Math.min(1.5, next - s - 0.1)), p: melRoot + deg(cur) });
+      });
+    }
+
+    // piano roll, 580 x 270: pitch 33 to 90, bars across 40 to 572
+    const X0 = 40, X1 = 572, Y0 = 4, Y1 = 250, LO = 33, HI = 90;
+    const beats = st.bars * 4;
+    const px = (b) => X0 + b / beats * (X1 - X0);
+    const py = (p) => Y0 + (HI - p) / (HI - LO + 1) * (Y1 - Y0);
+    const rowH = (Y1 - Y0) / (HI - LO + 1);
+    const on = st.on;
+    const notes = [];
+    const put = (list, fill, op) => list.forEach((n) => notes.push({ x: px(n.s).toFixed(1), y: py(n.p).toFixed(1), w: Math.max(2, (px(n.s + n.d) - px(n.s)) - 1).toFixed(1), h: Math.max(2, rowH - 0.8).toFixed(1), fill, op }));
+    if (on.bass) put(bass, '#8E8377', 1);
+    if (on.chords) put(chords, accent, 0.85);
+    if (on.melody) put(melody, '#F1E9DF', 1);
+    const grid = [], labels = [];
+    [36, 48, 60, 72, 84].forEach((p) => {
+      grid.push({ x1: X0, y1: py(p) + rowH, x2: X1, y2: py(p) + rowH, c: '#2A2521' });
+      labels.push({ x: 34, y: py(p) + rowH - 1, t: 'C' + (Math.floor(p / 12) - 1), anchor: 'end' });
+    });
+    for (let b = 0; b <= st.bars; b++) {
+      grid.push({ x1: px(b * 4), y1: Y0, x2: px(b * 4), y2: Y1, c: '#4A423B' });
+      if (b < st.bars) labels.push({ x: px(b * 4) + 4, y: 266, t: String(b + 1), anchor: 'start' });
+    }
+    for (let b = 0; b < beats; b++) if (b % 4) grid.push({ x1: px(b), y1: Y0, x2: px(b), y2: Y1, c: '#2A2521' });
+
+    // drums, 580 x 66: three rows, sixteen steps a bar
+    const hits = [];
+    const rowsY = { kick: 40, snare: 20, hat: 2 };
+    const dpx = (step) => X0 + step / (st.bars * 16) * (X1 - X0);
+    const sw = (X1 - X0) / (st.bars * 16);
+    let drumCount = 0;
+    const add = (row, step, op) => { drumCount++; hits.push({ x: dpx(step).toFixed(1), y: rowsY[row], w: Math.max(2, sw - 1).toFixed(1), h: 16, fill: row === 'hat' ? '#8E8377' : (row === 'snare' ? '#F1E9DF' : accent), op }); };
+    for (let bar = 0; bar < st.bars; bar++) {
+      const o = bar * 16;
+      add('kick', o, 1);
+      [6, 10, 11, 14].forEach((s) => { if (rnd() < dens * 0.8) add('kick', o + s, 0.8); });
+      if (g.halfTime) add('snare', o + 8, 1); else { add('snare', o + 4, 1); add('snare', o + 12, 1); }
+      for (let s = 0; s < 16; s += (dens > 0.67 ? 1 : 2)) add('hat', o + s, s % 4 === 0 ? 0.9 : 0.55);
+    }
+    const drums = { hits, labels: [{ y: 52, t: 'Kick' }, { y: 32, t: 'Snare' }, { y: 14, t: 'Hat' }], bars: [] };
+    for (let b = 0; b <= st.bars; b++) drums.bars.push(dpx(b * 16).toFixed(1));
+
+    const swatch = { chords: accent, bass: '#8E8377', melody: '#F1E9DF', drums: '#A39689' };
+    const labelOf = { chords: 'Chords', bass: 'Bass', melody: 'Melody', drums: 'Drums' };
+    const parts = ['chords', 'bass', 'melody', 'drums'].map((k) => ({
+      label: labelOf[k], instrument: g.parts[k][0],
+      channel: st.mode === 'channels' ? 'Ch ' + g.parts[k][1] : 'Ch 1',
+      on: !!on[k], op: on[k] ? 1 : 0.55, bg: on[k] ? '#231F1C' : 'transparent', swatch: swatch[k],
+      toggle: () => self.setState({ on: Object.assign({}, self.state.on, { [k]: !self.state.on[k] }) })
+    }));
+
+    const noteCount = (on.chords ? chords.length : 0) + (on.bass ? bass.length : 0) + (on.melody ? melody.length : 0) + (on.drums ? drumCount : 0);
+    const keyName = NAMES[st.root] + (st.scale === 'minor' ? 'm' : '');
+    const seg = (items, current, fn) => items.map((it) => ({ name: it[1], pressed: it[0] === current, bg: it[0] === current ? accent : 'transparent', fg: it[0] === current ? '#12100E' : '#F1E9DF', pick: () => fn(it[0]) }));
+
+    return {
+      accent, genreName: g.name, density: st.density, swing: st.swing, seed: st.seed, bpm: st.bpm, root: st.root, prog: st.prog,
+      genres: Object.keys(G).map((id) => ({ name: G[id].name, dot: G[id].dot, bpm: G[id].bpm, pressed: id === st.genre, bg: id === st.genre ? '#2A2521' : 'transparent', pick: () => self.setGenre(id) })),
+      keyOptions: NAMES.map((n, i) => ({ v: i, t: n })),
+      progOptions: scale.progs.map((p, i) => ({ v: i, t: p[0] })),
+      scales: seg(Object.keys(SC).map((k) => [k, SC[k].name]), st.scale, (k) => self.setState({ scale: k, prog: 0 })),
+      exts: seg([['triads', 'Triads'], ['7ths', '7ths'], ['9ths', '9ths']], st.ext, (k) => self.setState({ ext: k })),
+      barOptions: seg([[4, '4 bars'], [8, '8 bars']], st.bars, (k) => self.setState({ bars: k })),
+      modes: seg([['channels', 'One channel per part'], ['single', 'Single channel']], st.mode, (k) => self.setState({ mode: k })),
+      roll: { notes, grid, labels }, drums, parts, noteCount,
+      summary: keyName + ', ' + st.bpm + ' bpm, ' + st.bars + ' bars',
+      fileName: g.name.toLowerCase().replace('&', '') + '-' + keyName.toLowerCase().replace('#', 's') + '-' + st.bpm + 'bpm-' + st.bars + 'bars.mid',
+      setDensity: (e) => self.setState({ density: Number(e.target.value) }),
+      setSwing: (e) => self.setState({ swing: Number(e.target.value) }),
+      setBpm: (e) => self.setState({ bpm: Number(e.target.value) }),
+      setRoot: (e) => self.setState({ root: Number(e.target.value) }),
+      setProg: (e) => self.setState({ prog: Number(e.target.value) }),
+      regenerate: () => self.setState({ seed: (st.seed * 7919 + 13) % 10000 }),
+      live: st.live, toggleLive: () => self.setState({ live: !self.state.live }),
+      liveBg: st.live ? accent : '#231F1C', liveFg: st.live ? '#12100E' : '#F1E9DF', liveDot: st.live ? '#12100E' : '#A39689',
+      liveText: st.live ? 'Live: writing the next bar ahead' : 'Live mode is off'
+    };
+  }
+}
+</script>
+</body>
+</html>

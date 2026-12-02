@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Effects</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#12100E}
+a{color:inherit;text-decoration:none}
+a:hover{color:#F1E9DF}
+button{font-family:inherit;cursor:pointer}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #F1E9DF;outline-offset:2px}
+input.rng{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;cursor:pointer}
+input.rng::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#3A332D}
+input.rng::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#F1E9DF;border:0;margin-top:-5px}
+input.rng::-moz-range-track{height:4px;border-radius:2px;background:#3A332D}
+input.rng::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#F1E9DF;border:0}
+</style>
+</helmet>
+<div style="width:1200px;height:760px;box-sizing:border-box;background:#12100E;color:#F1E9DF;font-family:'Inter',system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;border:1px solid #2F2923;border-radius:14px">
+
+  <header style="height:60px;flex:none;box-sizing:border-box;padding:0 20px;display:flex;align-items:center;gap:20px;background:#171412;border-bottom:1px solid #2A2521">
+    <div style="display:flex;align-items:center;gap:10px">
+      <svg width="30" height="30" viewBox="0 0 30 30" role="img" aria-label="Catchy Instruments logo">
+        <rect width="30" height="30" rx="8" fill="{{accent}}"></rect>
+        <rect x="7" y="12" width="3.4" height="8" rx="1.7" fill="#12100E"></rect>
+        <rect x="13.3" y="7" width="3.4" height="16" rx="1.7" fill="#12100E"></rect>
+        <rect x="19.6" y="10" width="3.4" height="11" rx="1.7" fill="#12100E"></rect>
+      </svg>
+      <div style="display:flex;flex-direction:column;line-height:1.1">
+        <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px">Catchy</span>
+        <span style="font-size:11px;letter-spacing:.14em;color:#A39689">INSTRUMENTS</span>
+      </div>
+    </div>
+    <nav aria-label="Pages" style="display:flex;gap:4px;margin-left:16px">
+      <a href="Main.dc.html" style="height:44px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;font-size:14px;font-weight:500;color:#A39689;border-bottom:2px solid transparent">Play</a>
+      <a href="Browser.dc.html" style="height:44px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;font-size:14px;font-weight:500;color:#A39689;border-bottom:2px solid transparent">Browser</a>
+      <a href="Mixer.dc.html" style="height:44px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;font-size:14px;font-weight:500;color:#A39689;border-bottom:2px solid transparent">Mixer</a>
+      <a href="Effects.dc.html" aria-current="page" style="height:44px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;font-size:14px;font-weight:500;color:#F1E9DF;border-bottom:2px solid {{accent}}">Effects</a>
+      <a href="Generate.dc.html" style="height:44px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;font-size:14px;font-weight:500;color:#A39689;border-bottom:2px solid transparent">Generate</a>
+    </nav>
+    <div style="flex:1"></div>
+    <span style="height:28px;padding:0 12px;display:flex;align-items:center;border-radius:14px;background:#2A2521;font-size:12px;font-weight:500">R&amp;B Strings, Violins</span>
+  </header>
+
+  <div style="flex:1;min-height:0;box-sizing:border-box;padding:20px 24px 22px;display:flex;flex-direction:column;gap:16px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:26px">Effects</h1>
+      <span style="font-size:12px;color:#A39689">Signal runs left to right: EQ, saturation, compressor, chorus, delay, reverb</span>
+    </div>
+
+    <div style="display:flex;align-items:stretch">
+      <sc-for list="{{tiles}}" as="t" hint-placeholder-count="6">
+        <div style="display:flex;align-items:center;flex:1;min-width:0">
+          <div style="flex:1;min-width:0;box-sizing:border-box;border:2px solid {{t.border}};border-radius:12px;background:#1B1816;display:flex;flex-direction:column;opacity:{{t.op}}">
+            <button onClick="{{t.select}}" aria-pressed="{{t.pressed}}" aria-label="Edit {{t.name}}" style="flex:1;box-sizing:border-box;padding:12px 12px 6px;border:0;background:transparent;color:#F1E9DF;text-align:left;display:flex;flex-direction:column;gap:4px;border-radius:10px 10px 0 0">
+              <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:16px">{{t.name}}</span>
+              <span style="font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.4;color:#A39689">{{t.summary}}</span>
+            </button>
+            <button onClick="{{t.toggle}}" aria-pressed="{{t.bypassed}}" aria-label="Bypass {{t.name}}" style="height:36px;margin:0 10px 10px;border-radius:8px;border:1px solid #3A332D;background:{{t.bypassBg}};color:{{t.bypassFg}};font-size:12px;font-weight:600">{{t.bypassText}}</button>
+          </div>
+          <sc-if value="{{t.arrow}}" hint-placeholder-val="{{ true }}">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#A39689" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m9 6 6 6-6 6"></path></svg>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="flex:1;min-height:0;display:flex;gap:16px">
+      <section style="width:470px;flex:none;box-sizing:border-box;padding:18px 20px;border-radius:12px;background:#1B1816;display:flex;flex-direction:column;gap:6px">
+        <h2 style="margin:0 0 6px;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px">{{modName}}</h2>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;row-gap:4px">
+          <sc-for list="{{params}}" as="p" hint-placeholder-count="6">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:13px"><span>{{p.label}}</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#A39689">{{p.text}}</span></div>
+              <input class="rng" type="range" min="{{p.min}}" max="{{p.max}}" step="{{p.step}}" value="{{p.value}}" onInput="{{p.set}}" aria-label="{{p.label}}">
+            </div>
+          </sc-for>
+        </div>
+      </section>
+
+      <section style="flex:1;min-width:0;box-sizing:border-box;padding:18px 20px;border-radius:12px;background:#1B1816;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline">
+          <h2 style="margin:0;font-size:13px;font-weight:600">{{viz.title}}</h2>
+          <span style="font-size:11px;color:#A39689">{{viz.caption}}</span>
+        </div>
+        <svg viewBox="0 0 480 220" width="100%" role="img" aria-label="{{viz.title}}">
+          <rect x="36" y="14" width="432" height="182" fill="none" stroke="#2A2521"></rect>
+          <sc-for list="{{viz.grid}}" as="g" hint-placeholder-count="4">
+            <line x1="{{g.x1}}" y1="{{g.y1}}" x2="{{g.x2}}" y2="{{g.y2}}" stroke="#2A2521" stroke-width="1"></line>
+          </sc-for>
+          <path d="{{viz.ref}}" fill="none" stroke="#4A423B" stroke-width="1.5" stroke-dasharray="4 4"></path>
+          <path d="{{viz.area}}" fill="{{accent}}" fill-opacity="0.18"></path>
+          <path d="{{viz.line}}" fill="none" stroke="{{accent}}" stroke-width="2.5" stroke-linejoin="round"></path>
+          <sc-for list="{{viz.bars}}" as="b" hint-placeholder-count="6">
+            <rect x="{{b.x}}" y="{{b.y}}" width="{{b.w}}" height="{{b.h}}" rx="2" fill="{{accent}}" fill-opacity="{{b.op}}"></rect>
+          </sc-for>
+          <sc-for list="{{viz.labels}}" as="l" hint-placeholder-count="5">
+            <text x="{{l.x}}" y="{{l.y}}" font-size="11" font-family="JetBrains Mono, monospace" fill="#A39689" text-anchor="{{l.anchor}}">{{l.t}}</text>
+          </sc-for>
+        </svg>
+      </section>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#E27396","options":["#E27396","#E8A33D","#58C4A6","#8F7CF0"]},"$preview":{"width":1200,"height":760}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const vals = {};
+    this.mods().forEach((m) => {
+      vals[m.id] = {};
+      m.params.forEach((p) => { vals[m.id][p.k] = p.def; });
+    });
+    this.state = { sel: 'eq', bypass: {}, vals };
+  }
+
+  // settings of the R&B Strings "Violins" patch, as built into its manifest
+  mods() {
+    return [
+      { id: 'eq', name: 'EQ', params: [
+        { k: 'hp', label: 'High-pass', min: 20, max: 300, step: 1, unit: 'hz', def: 80 },
+        { k: 'ls', label: 'Low shelf, 200 Hz', min: -6, max: 6, step: 0.1, unit: 'db', def: 1.5 },
+        { k: 'pk', label: 'Peak, 380 Hz', min: -6, max: 6, step: 0.1, unit: 'db', def: -1.5 },
+        { k: 'hs', label: 'High shelf, 4.5 kHz', min: -6, max: 6, step: 0.1, unit: 'db', def: -2 },
+        { k: 'lp', label: 'Low-pass', min: 4000, max: 16000, step: 100, unit: 'hz', def: 9500 }
+      ] },
+      { id: 'sat', name: 'Saturation', params: [
+        { k: 'drive', label: 'Drive', min: 0, max: 12, step: 0.5, unit: 'db', def: 3 },
+        { k: 'ref', label: 'Reference level', min: -24, max: 0, step: 1, unit: 'db', def: -14 },
+        { k: 'bias', label: 'Bias', min: 0, max: 0.3, step: 0.01, unit: 'num', def: 0.08 },
+        { k: 'mix', label: 'Mix', min: 0, max: 100, step: 1, unit: 'pct', def: 30 }
+      ] },
+      { id: 'comp', name: 'Compressor', params: [
+        { k: 'thr', label: 'Threshold', min: -48, max: 0, step: 1, unit: 'db', def: -27 },
+        { k: 'ratio', label: 'Ratio', min: 1, max: 10, step: 0.1, unit: 'ratio', def: 2 },
+        { k: 'att', label: 'Attack', min: 1, max: 100, step: 1, unit: 'ms', def: 20 },
+        { k: 'rel', label: 'Release', min: 20, max: 500, step: 5, unit: 'ms', def: 160 },
+        { k: 'knee', label: 'Knee', min: 0, max: 24, step: 1, unit: 'db', def: 8 }
+      ] },
+      { id: 'chorus', name: 'Chorus', params: [
+        { k: 'rate', label: 'Rate', min: 0.05, max: 2, step: 0.01, unit: 'hzf', def: 0.28 },
+        { k: 'depth', label: 'Depth', min: 0, max: 8, step: 0.1, unit: 'ms', def: 3.5 },
+        { k: 'delay', label: 'Delay', min: 5, max: 30, step: 0.5, unit: 'ms', def: 15 },
+        { k: 'mix', label: 'Mix', min: 0, max: 100, step: 1, unit: 'pct', def: 25 },
+        { k: 'voices', label: 'Voices', min: 1, max: 4, step: 1, unit: 'int', def: 2 }
+      ] },
+      { id: 'delay', name: 'Delay', params: [
+        { k: 'time', label: 'Time', min: 50, max: 1000, step: 1, unit: 'ms', def: 662 },
+        { k: 'fb', label: 'Feedback', min: 0, max: 90, step: 1, unit: 'pct', def: 30 },
+        { k: 'mix', label: 'Mix', min: 0, max: 100, step: 1, unit: 'pct', def: 10 },
+        { k: 'lp', label: 'Low-pass', min: 500, max: 12000, step: 100, unit: 'hz', def: 2800 },
+        { k: 'hp', label: 'High-pass', min: 20, max: 1000, step: 10, unit: 'hz', def: 280 }
+      ] },
+      { id: 'reverb', name: 'Reverb', params: [
+        { k: 'decay', label: 'Decay', min: 0.2, max: 8, step: 0.1, unit: 's', def: 2.8 },
+        { k: 'pre', label: 'Pre-delay', min: 0, max: 100, step: 1, unit: 'ms', def: 24 },
+        { k: 'damp', label: 'Damping', min: 0, max: 100, step: 1, unit: 'pct', def: 55 },
+        { k: 'mix', label: 'Mix', min: 0, max: 100, step: 1, unit: 'pct', def: 35 },
+        { k: 'lcut', label: 'Low cut', min: 20, max: 600, step: 10, unit: 'hz', def: 260 },
+        { k: 'hcut', label: 'High cut', min: 2000, max: 16000, step: 100, unit: 'hz', def: 9000 },
+        { k: 'width', label: 'Width', min: 0, max: 100, step: 1, unit: 'pct', def: 100 }
+      ] }
+    ];
+  }
+
+  fmt(v, unit) {
+    if (unit === 'hz') return v >= 1000 ? (v / 1000).toFixed(1) + ' kHz' : Math.round(v) + ' Hz';
+    if (unit === 'hzf') return v.toFixed(2) + ' Hz';
+    if (unit === 'db') return (v > 0 ? '+' : '') + v.toFixed(1) + ' dB';
+    if (unit === 'ms') return (v % 1 === 0 ? v : v.toFixed(1)) + ' ms';
+    if (unit === 's') return v.toFixed(1) + ' s';
+    if (unit === 'pct') return Math.round(v) + '%';
+    if (unit === 'ratio') return v.toFixed(1) + ':1';
+    if (unit === 'int') return String(Math.round(v));
+    return v.toFixed(2);
+  }
+
+  renderVals() {
+    const accent = this.props.accent ?? '#E27396';
+    const st = this.state;
+    const self = this;
+    const mods = this.mods();
+    const cur = mods.find((m) => m.id === st.sel) || mods[0];
+    const V = st.vals;
+    const f = (id, k, unit) => this.fmt(V[id][k], unit);
+
+    const summaries = {
+      eq: 'HP ' + f('eq', 'hp', 'hz') + ', LP ' + f('eq', 'lp', 'hz'),
+      sat: 'Drive ' + f('sat', 'drive', 'db') + ', mix ' + f('sat', 'mix', 'pct'),
+      comp: f('comp', 'ratio', 'ratio') + ' above ' + f('comp', 'thr', 'db'),
+      chorus: f('chorus', 'rate', 'hzf') + ', mix ' + f('chorus', 'mix', 'pct'),
+      delay: f('delay', 'time', 'ms') + ', feedback ' + f('delay', 'fb', 'pct'),
+      reverb: f('reverb', 'decay', 's') + ', mix ' + f('reverb', 'mix', 'pct')
+    };
+
+    const tiles = mods.map((m, i) => {
+      const off = !!st.bypass[m.id];
+      return {
+        name: m.name, summary: summaries[m.id],
+        border: m.id === cur.id ? accent : 'transparent',
+        op: off ? 0.55 : 1, pressed: m.id === cur.id, bypassed: off,
+        bypassText: off ? 'Bypassed' : 'On',
+        bypassBg: off ? '#231F1C' : accent, bypassFg: off ? '#F1E9DF' : '#12100E',
+        arrow: i < mods.length - 1,
+        select: () => self.setState({ sel: m.id }),
+        toggle: () => self.setState({ bypass: Object.assign({}, self.state.bypass, { [m.id]: !self.state.bypass[m.id] }) })
+      };
+    });
+
+    const params = cur.params.map((p) => ({
+      label: p.label, min: p.min, max: p.max, step: p.step, value: V[cur.id][p.k],
+      text: this.fmt(V[cur.id][p.k], p.unit),
+      set: (e) => {
+        const next = Object.assign({}, self.state.vals[cur.id], { [p.k]: Number(e.target.value) });
+        self.setState({ vals: Object.assign({}, self.state.vals, { [cur.id]: next }) });
+      }
+    }));
+
+    // plot box: x 36 to 468, y 14 to 196
+    const X0 = 36, X1 = 468, Y0 = 14, Y1 = 196, MID = 105;
+    const path = (pts) => 'M' + pts.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L');
+    const sig = (x) => 1 / (1 + Math.exp(-x));
+    const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+    const c = V[cur.id];
+    const viz = { title: '', caption: '', line: '', area: '', ref: '', bars: [], labels: [], grid: [] };
+
+    if (cur.id === 'eq') {
+      const a = Math.log10(20), b = Math.log10(20000);
+      const xOf = (hz) => X0 + (Math.log10(hz) - a) / (b - a) * (X1 - X0);
+      const pts = [];
+      for (let i = 0; i <= 120; i++) {
+        const lf = a + (b - a) * i / 120, hz = Math.pow(10, lf);
+        let g = -10 * Math.log10(1 + Math.pow(c.hp / hz, 4));
+        g += -10 * Math.log10(1 + Math.pow(hz / c.lp, 4));
+        g += c.ls * (1 - sig((lf - Math.log10(200)) * 3));
+        g += c.hs * sig((lf - Math.log10(4500)) * 3);
+        g += c.pk * Math.exp(-Math.pow((lf - Math.log10(380)) / 0.39, 2));
+        pts.push([X0 + (X1 - X0) * i / 120, MID - clamp(g, -9, 9) / 9 * 91]);
+      }
+      viz.title = 'EQ curve';
+      viz.caption = 'Level in dB over frequency';
+      viz.line = path(pts);
+      viz.area = path(pts) + ' L' + X1 + ' ' + MID + ' L' + X0 + ' ' + MID + ' Z';
+      viz.grid = [{ x1: X0, y1: MID, x2: X1, y2: MID }].concat([100, 1000, 10000].map((hz) => ({ x1: xOf(hz), y1: Y0, x2: xOf(hz), y2: Y1 })));
+      viz.labels = [{ x: xOf(100), y: 212, t: '100', anchor: 'middle' }, { x: xOf(1000), y: 212, t: '1k', anchor: 'middle' }, { x: xOf(10000), y: 212, t: '10k', anchor: 'middle' }, { x: 30, y: MID + 4, t: '0', anchor: 'end' }];
+    } else if (cur.id === 'sat') {
+      const g = Math.pow(10, c.drive / 20), mix = c.mix / 100;
+      const pts = [], ref = [];
+      for (let i = 0; i <= 80; i++) {
+        const x = -1 + 2 * i / 80;
+        const wet = Math.tanh(g * x + c.bias) - Math.tanh(c.bias);
+        const y = (1 - mix) * x + mix * wet;
+        pts.push([X0 + (X1 - X0) * i / 80, MID - clamp(y, -1.2, 1.2) / 1.2 * 91]);
+      }
+      ref.push([X0, MID + 91 / 1.2], [X1, MID - 91 / 1.2]);
+      viz.title = 'Transfer curve';
+      viz.caption = 'Output against input, Mix applied';
+      viz.line = path(pts);
+      viz.ref = path(ref);
+      viz.grid = [{ x1: X0, y1: MID, x2: X1, y2: MID }, { x1: (X0 + X1) / 2, y1: Y0, x2: (X0 + X1) / 2, y2: Y1 }];
+      viz.labels = [{ x: X0, y: 212, t: 'in -1', anchor: 'start' }, { x: X1, y: 212, t: 'in +1', anchor: 'end' }];
+    } else if (cur.id === 'comp') {
+      const T = c.thr, R = c.ratio, K = Math.max(c.knee, 0.01);
+      const out = (x) => {
+        if (2 * (x - T) < -K) return x;
+        if (2 * Math.abs(x - T) <= K) return x + (1 / R - 1) * Math.pow(x - T + K / 2, 2) / (2 * K);
+        return T + (x - T) / R;
+      };
+      const xo = (d) => X0 + (d + 60) / 60 * (X1 - X0);
+      const yo = (d) => Y1 - (d + 60) / 60 * (Y1 - Y0);
+      const pts = [];
+      for (let i = 0; i <= 120; i++) { const x = -60 + 60 * i / 120; pts.push([xo(x), yo(clamp(out(x), -60, 0))]); }
+      viz.title = 'Transfer curve';
+      viz.caption = 'Output dB against input dB';
+      viz.line = path(pts);
+      viz.ref = path([[xo(-60), yo(-60)], [xo(0), yo(0)]]);
+      viz.grid = [{ x1: xo(T), y1: Y0, x2: xo(T), y2: Y1 }];
+      viz.labels = [{ x: xo(-60), y: 212, t: '-60', anchor: 'start' }, { x: xo(0), y: 212, t: '0 dB in', anchor: 'end' }, { x: xo(T), y: 212, t: 'threshold', anchor: 'middle' }];
+    } else if (cur.id === 'chorus') {
+      const pts = [];
+      for (let i = 0; i <= 200; i++) {
+        const t = 4 * i / 200;
+        const ms = c.delay + c.depth * Math.sin(2 * Math.PI * c.rate * t);
+        pts.push([X0 + (X1 - X0) * i / 200, Y1 - clamp(ms, 0, 40) / 40 * (Y1 - Y0)]);
+      }
+      viz.title = 'Delay modulation';
+      viz.caption = 'Delay time over four seconds';
+      viz.line = path(pts);
+      viz.grid = [{ x1: X0, y1: Y1 - c.delay / 40 * (Y1 - Y0), x2: X1, y2: Y1 - c.delay / 40 * (Y1 - Y0) }];
+      viz.labels = [{ x: X0, y: 212, t: '0 s', anchor: 'start' }, { x: (X0 + X1) / 2, y: 212, t: '2 s', anchor: 'middle' }, { x: X1, y: 212, t: '4 s', anchor: 'end' }, { x: 30, y: Y0 + 4, t: '40 ms', anchor: 'end' }];
+    } else if (cur.id === 'delay') {
+      const fb = c.fb / 100;
+      const slot = (X1 - X0) / 7;
+      viz.title = 'Echoes';
+      viz.caption = 'Each repeat is quieter by the Feedback amount';
+      viz.bars.push({ x: X0 + 6, y: Y0 + 8, w: 14, h: Y1 - Y0 - 8, op: 0.45 });
+      for (let n = 1; n <= 6; n++) {
+        const h = Math.max(2, Math.pow(fb, n - 1) * (Y1 - Y0 - 8));
+        viz.bars.push({ x: X0 + 6 + n * slot * 0.98, y: Y1 - h, w: 14, h, op: 1 });
+      }
+      viz.labels = [{ x: X0 + 6, y: 212, t: 'dry', anchor: 'start' }, { x: X0 + 6 + slot * 0.98, y: 212, t: Math.round(c.time) + ' ms', anchor: 'start' }, { x: X0 + 6 + 2 * slot * 0.98, y: 212, t: Math.round(2 * c.time) + ' ms', anchor: 'start' }];
+    } else {
+      const TMAX = 9;
+      const xt = (s) => X0 + clamp(s, 0, TMAX) / TMAX * (X1 - X0);
+      const pre = c.pre / 1000;
+      const pts = [[xt(0), Y0 + 8], [xt(pre), Y0 + 8], [xt(pre + c.decay), Y1]];
+      viz.title = 'Decay';
+      viz.caption = 'Level falling to -60 dB over the decay time';
+      viz.line = path(pts);
+      viz.area = path(pts) + ' L' + X1 + ' ' + Y1 + ' L' + X0 + ' ' + Y1 + ' Z';
+      viz.grid = [3, 6].map((s) => ({ x1: xt(s), y1: Y0, x2: xt(s), y2: Y1 }));
+      viz.labels = [{ x: X0, y: 212, t: '0 s', anchor: 'start' }, { x: xt(3), y: 212, t: '3 s', anchor: 'middle' }, { x: xt(6), y: 212, t: '6 s', anchor: 'middle' }, { x: X1, y: 212, t: '9 s', anchor: 'end' }, { x: X1 - 4, y: Y1 - 6, t: '-60 dB', anchor: 'end' }];
+    }
+
+    return { accent, tiles, params, modName: cur.name, viz };
+  }
+}
+</script>
+</body>
+</html>

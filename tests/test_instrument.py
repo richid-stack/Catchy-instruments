@@ -1181,6 +1181,49 @@ class FxTests(unittest.TestCase):
         quiet_in, quiet_out = rms_db(sig[int(1.5 * SR):]), rms_db(out[int(1.5 * SR):])
         self.assertAlmostEqual(quiet_out, quiet_in, delta=0.3)                       # untouched below it
 
+    def test_tremolo_swings_the_level_and_auto_pan_swings_the_ears_against_each_other(self):
+        sig = self._stereo(self._sine(300, 0.3, 2.0))
+        env = lambda a, ch: np.abs(a[:, ch]).reshape(-1, 441).max(axis=1)  # noqa: E731  (10 ms peaks)
+        trem = fxmod.apply_fx(sig, [{"type": "tremolo", "rate_hz": 4.0, "depth": 0.5, "pan": 0.0}], SR)
+        lo, hi = env(trem, 0)[10:].min(), env(trem, 0)[10:].max()
+        self.assertAlmostEqual(20 * math.log10(lo / hi), -6.02, delta=0.6)        # depth 0.5: the level falls to half
+        self.assertTrue(np.allclose(trem[:, 0], trem[:, 1]))                       # both ears swell together
+        pan = fxmod.apply_fx(sig, [{"type": "tremolo", "rate_hz": 4.0, "depth": 1.0, "pan": 1.0}], SR)
+        self.assertLess(float(np.corrcoef(env(pan, 0), env(pan, 1))[0, 1]), -0.9)  # one ear swells as the other falls
+        self.assertAlmostEqual(float(env(pan, 0).min()), 0.0, delta=0.02)          # depth 1 reaches silence
+        flat = fxmod.apply_fx(sig, [{"type": "tremolo", "depth": 0.0}], SR)
+        self.assertTrue(np.array_equal(flat, sig))
+        for bad in ([{"type": "tremolo", "depth": 1.5}], [{"type": "tremolo", "rate_hz": 50}],
+                    [{"type": "tape", "wow_hz": 9}], [{"type": "tape", "flutter": 3}]):
+            with self.assertRaises(ValueError, msg=str(bad)):
+                fxmod.validate_fx(bad)
+
+    def test_tape_moves_the_pitch_by_the_cents_asked_and_stays_repeatable(self):
+        from scipy.signal import hilbert
+        sig = self._stereo(self._sine(1000.0, 0.3, 4.0))
+
+        def cents(out):
+            phase = np.unwrap(np.angle(hilbert(out[:, 0].astype(np.float64))))
+            freq = np.diff(phase) * SR / (2 * np.pi)
+            freq = np.convolve(freq, np.ones(441) / 441.0, mode="same")[SR // 2:-SR // 2]
+            return 1200.0 * np.log2(freq / 1000.0)
+
+        wow = fxmod.apply_fx(sig, [{"type": "tape", "wow_cents": 20, "wow_hz": 0.5, "flutter_cents": 0,
+                                    "drift_cents": 0}], SR)
+        dev = cents(wow)
+        self.assertAlmostEqual(float(dev.max()), 20.0, delta=4.0)
+        self.assertAlmostEqual(float(dev.min()), -20.0, delta=4.0)
+        still = fxmod.apply_fx(sig, [{"type": "tape", "wow_cents": 0, "flutter_cents": 0, "drift_cents": 0}], SR)
+        self.assertLess(float(np.abs(cents(still)).max()), 0.5)                    # no deviation asked, none heard
+        self.assertAlmostEqual(rms_db(wow) - rms_db(sig), 0.0, delta=0.3)          # and the level holds
+        self.assertTrue(np.array_equal(wow[:, 0], wow[:, 1]))                      # one tape: both ears alike, mono-safe
+        chain = [{"type": "tape", "wow_cents": 6, "drift_cents": 8, "seed": 3}]
+        a = fxmod.apply_fx(sig, chain, SR)
+        self.assertTrue(np.array_equal(a, fxmod.apply_fx(sig, chain, SR)))
+        other = fxmod.apply_fx(sig, [{**chain[0], "seed": 4}], SR)
+        self.assertFalse(np.array_equal(a, other))                                 # a different seed wanders differently
+        self.assertGreater(fxmod.tail_seconds(chain), 0.0)
+
     def test_width_scales_the_side_signal(self):
         x = np.stack([self._sine(300, 0.3), self._sine(300, 0.1)], axis=1).astype(np.float32)
         side = lambda a: rms_db(0.5 * (a[:, 0] - a[:, 1]))  # noqa: E731
@@ -2097,6 +2140,83 @@ class StringsVsco2Tests(unittest.TestCase):
                 parts = {p["name"]: p for p in json.load(f)["parts"]}
             self.assertEqual((parts["Strings"]["channel"], parts["Strings"]["patch"]), (channel, patch), g)
             self.assertEqual(len({p["channel"] for p in parts.values()}), len(parts), g)
+
+
+class RhodesJrhodes3dTests(unittest.TestCase):
+    """The real Rhodes (jRhodes3d, a 1977 Stage 73) in R&B, Afrobeat and amapiano: private tier, because upstream
+    now says CC BY-NC for the samples."""
+
+    root = ROOT / "generated-instruments"
+    PATCHES = ("dream", "stage73", "suitcase", "tape_keys", "bell", "cloud")
+    BPM = {"rnb": 68.0, "afrobeat": 104.0, "amapiano": 112.0}
+
+    def _spec(self, g):
+        with open(self.root / g / "rhodes" / "spec.json", encoding="utf-8") as f:
+            return json.load(f)
+
+    def test_specs_have_the_six_patches_and_every_effect_chain_is_valid(self):
+        for g in self.BPM:
+            spec = self._spec(g)
+            self.assertEqual(tuple(p["id"] for p in spec["patches"]), self.PATCHES, g)
+            self.assertEqual(spec["default_patch"], "dream")
+            for p in spec["patches"]:
+                fxmod.validate_fx(p["fx"], f"{g} {p['id']}")
+                self.assertEqual(p["source"]["pack"], "jrhodes3d")
+                self.assertEqual(p["source"]["tier"], "research-private", (g, p["id"]))   # never built without --allow-private
+
+    def test_echoes_are_a_dotted_eighth_at_the_demo_tempo_and_the_suitcase_pans_on_the_eighths(self):
+        for g, bpm in self.BPM.items():
+            dotted = 60000.0 / bpm * 0.75
+            for p in self._spec(g)["patches"]:
+                for e in p["fx"]:
+                    if e["type"] == "delay":
+                        self.assertAlmostEqual(e["time_ms"], dotted, delta=1.0, msg=(g, p["id"]))
+            suit = next(p for p in self._spec(g)["patches"] if p["id"] == "suitcase")
+            pan = next(e for e in suit["fx"] if e["type"] == "tremolo")
+            self.assertAlmostEqual(pan["rate_hz"], bpm / 30.0, delta=0.01, msg=g)
+            self.assertEqual(pan["pan"], 1.0)
+
+    def test_the_dream_patches_are_darker_and_rounder_than_the_plain_stage_73(self):
+        spec = self._spec("rnb")
+        by_id = {p["id"]: p for p in spec["patches"]}
+        top = lambda p: min(b["freq"] for e in p["fx"] if e["type"] == "eq" for b in e["bands"] if b["type"] == "lp")  # noqa: E731
+        self.assertLess(top(by_id["dream"]), top(by_id["suitcase"]))
+        self.assertLess(top(by_id["tape_keys"]), top(by_id["dream"]))
+        self.assertTrue(any(e["type"] == "tape" for e in by_id["dream"]["fx"]))
+        self.assertTrue(any(e["type"] == "reverb" and e["decay_s"] >= 2.0 for e in by_id["dream"]["fx"]))
+        self.assertGreater(by_id["cloud"]["voice"]["attack_s"], 0.2)                     # the pad swells in
+        self.assertGreater(by_id["cloud"]["voice"]["release_s"], 2.0)
+
+    def test_the_built_rhodes_covers_the_keyboard_with_five_velocity_layers(self):
+        for g in self.BPM:
+            path = self.root / g / "rhodes" / "instrument.private.json"
+            if not path.exists():
+                self.skipTest("the private Rhodes is not built here")
+            with open(path, encoding="utf-8") as f:
+                man = json.load(f)
+            self.assertFalse(man.get("distributable", False), g)
+            for p in man["patches"]:
+                zones = p["zones"]
+                self.assertEqual(len({(z["lv"], z["hv"]) for z in zones}), 5, (g, p["id"]))
+                self.assertLessEqual(min(z["lk"] for z in zones), 29)
+                self.assertGreaterEqual(max(z["hk"] for z in zones), 100)
+
+    def test_all_in_ones_give_the_rhodes_its_own_channel_and_keep_the_old_patches(self):
+        expect = {"rnb": ("Rhodes", 3), "afrobeat": ("Keys", 3)}
+        for g, (name, channel) in expect.items():
+            with open(self.root / g / "all-in-one" / "spec.json", encoding="utf-8") as f:
+                spec = json.load(f)
+            entry = next(i for i in spec["instruments"] if i["dir"] == "rhodes")
+            part = entry["parts"][0]
+            self.assertEqual((part["name"], part["part"], part["channel"] + 1), (name, "dream", channel), g)
+            chans = [p["channel"] for i in spec["instruments"] for p in i["parts"]]
+            self.assertEqual(len(chans), len(set(chans)), g)                              # no channel used twice
+        path = self.root / "rnb" / "all-in-one" / "instrument.private.json"
+        if not path.exists():
+            self.skipTest("the private all-in-ones are not built here")
+        with open(path, encoding="utf-8") as f:
+            ids = {p["id"] for p in json.load(f)["patches"]}
+        self.assertTrue({"rhodes.dream", "keys.rhodes", "keys.wurly"} <= ids)           # the CP80 Silk Rhodes is still there
 
 
 if __name__ == "__main__":

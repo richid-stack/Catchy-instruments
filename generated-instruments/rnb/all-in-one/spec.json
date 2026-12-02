@@ -1,7 +1,7 @@
 {
  "name": "R&B All-in-One",
  "genre": "rnb",
- "description": "The whole R&B set in one instrument: drums, 808, bass, keys, guitar and vibes. The parts play a full band from one MIDI file: channel 10 drums, 1 808, 2 bass, 3 Rhodes, 4 lead, 5 guitar, 6 vibes. Strings play a warm string pad on channel 7.",
+ "description": "The whole R&B set in one instrument: drums, 808, bass, keys, guitar and vibes. The parts play a full band from one MIDI file: channel 10 drums, 1 808, 2 bass, 3 Rhodes (a real 1977 Stage 73, dreamy), 4 lead, 5 guitar, 6 vibes. Strings play a warm string pad on channel 7. Rhodes has six patches: Dream Rhodes, Stage 73, Suitcase, Tape Keys, Bell Rhodes and Rhodes Cloud.",
  "instruments": [
   {
    "dir": "drums",
@@ -47,18 +47,24 @@
    "label": "Keys",
    "parts": [
     {
-     "name": "Rhodes",
-     "channel": 2,
-     "part": "rhodes",
-     "demo": "demo/keys.mid",
-     "target_lufs": -26.0
-    },
-    {
      "name": "Lead",
      "channel": 3,
      "part": "pianet_dream",
      "demo": "demo/lead.mid",
      "target_lufs": -29.0
+    }
+   ]
+  },
+  {
+   "dir": "rhodes",
+   "label": "Rhodes",
+   "parts": [
+    {
+     "name": "Rhodes",
+     "channel": 2,
+     "part": "dream",
+     "demo": "demo/keys.mid",
+     "target_lufs": -26.0
     }
    ]
   },

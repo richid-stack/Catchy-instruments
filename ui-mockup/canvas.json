@@ -1,0 +1,73 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Browser.dc.html": {
+      "h": 760,
+      "is_interactive": true,
+      "title": "Browser",
+      "w": 1200,
+      "x": 1280,
+      "y": 0
+    },
+    "Effects.dc.html": {
+      "h": 760,
+      "is_interactive": true,
+      "title": "Effects",
+      "w": 1200,
+      "x": 1280,
+      "y": 880
+    },
+    "Main.dc.html": {
+      "h": 760,
+      "is_interactive": true,
+      "title": "Play",
+      "w": 1200,
+      "x": 0,
+      "y": 0
+    },
+    "Mixer.dc.html": {
+      "h": 760,
+      "is_interactive": true,
+      "title": "Mixer",
+      "w": 1200,
+      "x": 0,
+      "y": 880
+    },
+    "Generate.dc.html": {
+      "h": 760,
+      "is_interactive": true,
+      "title": "Generate",
+      "w": 1200,
+      "x": 0,
+      "y": 1760
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-01T08:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "title": {
+      "kind": "title1",
+      "maxW": 2480,
+      "text": "Catchy Instruments: plugin UI mock-up",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Browser.dc.html",
+    "Mixer.dc.html",
+    "Effects.dc.html",
+    "Generate.dc.html"
+  ],
+  "pages": [],
+  "title": "Catchy Instruments UI Mock-up"
+}

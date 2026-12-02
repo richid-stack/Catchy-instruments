@@ -1,5 +1,5 @@
-"""Effects a patch can put on its output: EQ, tape-style saturation, chorus, ping-pong delay, reverb,
-stereo width, a glue compressor and a brickwall limiter.
+"""Effects a patch can put on its output: EQ, tape-style saturation, tape wow and flutter, chorus, tremolo
+and auto-pan, ping-pong delay, reverb, stereo width, a glue compressor and a brickwall limiter.
 
 A patch lists its effects in order, for example
 
@@ -24,7 +24,7 @@ import numpy as np
 from scipy.ndimage import minimum_filter1d, uniform_filter1d
 from scipy.signal import fftconvolve, resample_poly, sosfilt
 
-KINDS = ("eq", "saturation", "chorus", "delay", "reverb", "width", "compressor", "limiter")
+KINDS = ("eq", "saturation", "chorus", "delay", "reverb", "width", "compressor", "limiter", "tremolo", "tape")
 BAND_TYPES = ("hp", "lp", "peak", "low_shelf", "high_shelf", "notch")
 
 # parameter -> (low, high); the type name is always allowed
@@ -43,6 +43,9 @@ _RANGES = {
                    "release_ms": (5.0, 2000.0), "knee_db": (0.0, 24.0), "makeup_db": (-12.0, 24.0)},
     "limiter": {"ceiling_db": (-12.0, 0.0), "lookahead_ms": (1.0, 20.0), "release_ms": (10.0, 1000.0),
                 "gain_db": (-24.0, 36.0), "true_peak": None},
+    "tremolo": {"rate_hz": (0.1, 14.0), "depth": (0.0, 1.0), "pan": (0.0, 1.0)},
+    "tape": {"wow_cents": (0.0, 60.0), "wow_hz": (0.1, 2.0), "flutter_cents": (0.0, 30.0), "flutter_hz": (3.0, 16.0),
+             "drift_cents": (0.0, 40.0), "mix": (0.0, 1.0), "seed": (0, 2 ** 31 - 1)},
 }
 _BAND_RANGES = {"freq": (10.0, 20000.0), "gain_db": (-24.0, 24.0), "q": (0.1, 20.0), "slope": (0.2, 2.0)}
 
@@ -333,8 +336,51 @@ def _limiter(x, p, sr):
     return (x * gain.astype(np.float32)[:, None]).astype(np.float32)
 
 
+# ---------------------------------------------------------------- tremolo / auto-pan
+def _tremolo(x, p, sr):
+    """A slow level wobble. `depth` is how far the level falls at the bottom of each swing (1.0 reaches silence).
+    `pan` turns it into the suitcase-Rhodes auto-pan: at 0 both ears swell together, at 1 the right ear swells
+    while the left falls, so the sound swings from side to side."""
+    rate = float(p.get("rate_hz", 4.5))
+    depth = float(p.get("depth", 0.4))
+    pan = float(p.get("pan", 0.0))
+    lfo = np.sin(2.0 * math.pi * rate * np.arange(x.shape[0], dtype=np.float64) / sr)
+    left = 1.0 - depth * 0.5 * (1.0 - lfo)
+    right = 1.0 - depth * 0.5 * (1.0 - (1.0 - 2.0 * pan) * lfo)
+    return (x * np.stack([left, right], axis=1).astype(np.float32)).astype(np.float32)
+
+
+# ---------------------------------------------------------------- tape wow and flutter
+def _tape(x, p, sr):
+    """The pitch drift of a worn tape machine. A delay line whose length swings makes the pitch swing
+    (the pitch moves by minus the rate of change of the delay), so the deviations are given in cents:
+    `wow` is the slow sway (under 2 Hz), `flutter` the fast shimmer, `drift` the slow random wander.
+    Both ears get the same modulation, as on one tape transport: a different delay in each ear would
+    leave comb-filter notches when the two are summed to mono."""
+    seed = int(p.get("seed", 11))
+    wow_c, wow_hz = float(p.get("wow_cents", 8.0)), float(p.get("wow_hz", 0.55))
+    flut_c, flut_hz = float(p.get("flutter_cents", 3.0)), float(p.get("flutter_hz", 7.0))
+    drift_c = float(p.get("drift_cents", 4.0))
+    mix = float(p.get("mix", 1.0))
+    n = x.shape[0]
+    idx = np.arange(n, dtype=np.float64)
+    t = idx / sr
+    k = math.log(2.0) / 1200.0                       # delay change per second for one cent of pitch change
+    a_wow = k * wow_c / (2.0 * math.pi * wow_hz)       # seconds of delay swing that give `wow_c` cents at `wow_hz`
+    a_flut = k * flut_c / (2.0 * math.pi * flut_hz)
+    a_drift = k * drift_c / (2.0 * math.pi * 0.7)
+    noise = sosfilt(np.array([biquad("lp", 0.7, sr, q=0.6)]), np.random.default_rng(seed).standard_normal(n))
+    noise = np.clip(noise / (np.std(noise) + 1e-12), -3.0, 3.0)
+    base = a_wow + a_flut + 3.0 * a_drift + 0.001     # keep the line from ever running ahead of the signal
+    tau = (base + a_wow * np.sin(2.0 * math.pi * wow_hz * t) + a_flut * np.sin(2.0 * math.pi * flut_hz * t + 1.1)
+           + a_drift * noise) * sr
+    wet = np.stack([np.interp(idx - tau, idx, x[:, ch].astype(np.float64), left=0.0) for ch in range(2)],
+                   axis=1).astype(np.float32)
+    return ((1.0 - mix) * x + mix * wet).astype(np.float32)
+
+
 _APPLY = {"eq": _eq, "saturation": _saturation, "chorus": _chorus, "delay": _delay, "reverb": _reverb,
-          "width": _width, "compressor": _compressor, "limiter": _limiter}
+          "width": _width, "compressor": _compressor, "limiter": _limiter, "tremolo": _tremolo, "tape": _tape}
 
 
 def tail_seconds(chain):
@@ -348,6 +394,8 @@ def tail_seconds(chain):
             total += float(fx.get("predelay_ms", 25.0)) / 1000.0 + 1.2 * float(fx.get("decay_s", 2.0))
         elif k == "chorus":
             total += 0.06
+        elif k == "tape":
+            total += 0.02
         elif k == "eq":
             total += 0.05
     return total

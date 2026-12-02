@@ -42,7 +42,9 @@ notes themselves stay in `datasets/research-private` and out of git.
 
 **Effects.** A patch can carry an `fx` list that the engine runs on its output, in order: `eq` (high-pass, low-pass,
 peak, shelves, notch), `saturation` (tape-style soft clipping, with `bias` for even harmonics), `compressor` (stereo-linked,
-soft knee), `chorus`, ping-pong `delay`, `reverb` (a synthetic room, deterministic from a seed) and `width`. The loudness
+soft knee), `chorus`, `tremolo` (a level wobble; `pan` 1 turns it into a suitcase-Rhodes auto-pan), `tape` (wow, flutter and drift
+as pitch deviations in cents, the same in both ears so the mono sum stays clean), ping-pong `delay`, `reverb` (a synthetic room,
+deterministic from a seed) and `width`. The loudness
 trim of a patch with effects goes into `output_db`, after the chain, so saturation and compression always work at the level
 they were designed for. `fx.py` validates the list (a typo is an error, not a silently dry sound) and says how long the
 tails ring, and `Engine.render(..., fx=False)` plays a patch dry. See the guitar patches in
@@ -117,6 +119,15 @@ attack instead of a two-second fade-in. Helper layers (basses, violas, the singl
 they feed the stacks (String Ensemble, Pizzicato, Staccato, Tremolo) and stay out of the sound list. A patch can set its own
 `target_rms_db`; sustained strings and pads sit at -32 instead of the usual -24, because a held chord is far louder than a pluck
 at the same note level. Every genre's all-in-one has a Strings part (channel 7, or 9 for amapiano).
+
+**Rhodes (jRhodes3d, private tier).** `<genre>/rhodes` for R&B, Afrobeat and amapiano is a real 1977 Rhodes Mark I Stage 73 (Jeff
+Learman's jRhodes3d: 75 zones, five velocity layers, full-length samples), set up for soothing, dreamy playing in six patches:
+Dream Rhodes (rounded highs, tape sway, slow chorus, dotted echo, long room), Stage 73 (as sampled), Suitcase (auto-pan on the
+eighth notes), Tape Keys (worn and lo-fi), Bell Rhodes (glassy, long echo) and Rhodes Cloud (a slow-swelling pad). Echoes are a dotted
+eighth at each genre's demo tempo. The upstream licence now reads CC BY-NC for the samples (the copy in the clone says plain CC BY, the
+SFZ header says CC-SA-BY), so the manifest keeps the pack in `research-private`: these build only with `--allow-private`, and a
+commercial release needs a licence from the author, who offers one on request. The R&B and Afrobeat all-in-ones use the dream patch
+for the chord bed (R&B channel 3 "Rhodes", Afrobeat channel 3 "Keys"); the Greg Sullivan CP80 "Silk Rhodes" stays in R&B Keys.
 
 **Drum kits with velocity layers.** A kit slot can set `layers`: the softest hits of the matching files go to the lowest
 velocity layer and the loudest to the highest, each layer with its own round robins and the same level, so velocity changes
