@@ -129,6 +129,20 @@ SFZ header says CC-SA-BY), so the manifest keeps the pack in `research-private`:
 commercial release needs a licence from the author, who offers one on request. The R&B and Afrobeat all-in-ones use the dream patch
 for the chord bed (R&B channel 3 "Rhodes", Afrobeat channel 3 "Keys"); the Greg Sullivan CP80 "Silk Rhodes" stays in R&B Keys.
 
+**Mallets and Bells and Soft Winds (all five genres).** `<genre>/mallets` has six dreamy patches: Dream Vibes (the vibraphone cut from the Tane
+Voyage stems, with a motor tremolo and tape sway), Steel Pan (jSteelDrum, CC0: a real steel drum, C4 to B5, five velocity layers), Warm Marimba,
+Soft Xylophone, Music Box (the glockenspiel with tape wobble and a long echo) and Pan Cloud (the steel pan as a swelling bell pad). The
+marimba, xylophone and glockenspiel are VSCO 2 CE (CC0), so only the vibes make the set private-tier. Those VSCO files are named an octave
+below what they sound and the pitch detector cannot read the glockenspiel, so the automapper has an `octave_shift` option (and `vel` is
+optional in `name_regex`): marimba and xylophone play at their sounding pitch, and the glockenspiel is played as written, an octave
+up from the key like a real one. The spaced-microphone marimba, xylophone and flutes are narrowed with `width` so they keep their body
+when summed to mono. `<genre>/softwinds` (VSCO 2 CE, CC0, so distributable with credits) has Breathy Flute, Pure Flute, Warm Clarinet,
+Dream Flute and Flute Cloud, using the same long loops and swell skip as the strings. Echoes in both are a dotted eighth at each genre's
+tempo, and trap and drill get darker, shorter tops. Both are in every all-in-one as patches to play; no demo uses them yet. Soft sounds in
+the packs that are not built yet: the VSCO upright pianos, organ, oboe and bassoon; the erhu; the kalimba, mallet and bell loops in Afrobeats and
+Afrobyte packs (one or two loops each, so they would need more material); one-shot choirs and bells in the Amaterasu and Paul Fix kits; and
+pads from the wavetable pack.
+
 **Drum kits with velocity layers.** A kit slot can set `layers`: the softest hits of the matching files go to the lowest
 velocity layer and the loudest to the highest, each layer with its own round robins and the same level, so velocity changes
 the sound as well as the loudness. `generated-instruments/afrobeat/drums` uses it on a kick, snares, toms, agogo bells, congas,

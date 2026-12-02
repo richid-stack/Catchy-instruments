@@ -24,7 +24,7 @@ _PITCH_CLASS = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 DEFAULTS = {
     "include": None,        # regex on the pack-relative path (required): which samples form this patch
     "exclude": None,
-    "name_regex": NOTE_RE,  # must define groups note, oct, vel and optionally rr
+    "name_regex": NOTE_RE,  # must define groups note and oct; vel (one layer when absent) and rr are optional
     "loop": "none",         # "stable": loop the steadiest stretch of each sample; "auto": loop at the end of the file;
                             # "long": a long crossfaded loop in the steadiest stretch (string sections, pads); "none"
     "loop_lengths_s": [2.5, 1.8, 1.2],   # "long" loops: loop lengths to try, longest first (the crossfade is a third of the loop)
@@ -36,6 +36,9 @@ DEFAULTS = {
     "fill_velocity": False,  # a key that lacks some velocity layers lets its nearest layer cover the gap (sparse, harvested packs)
     "from_pitch": False,    # no note names: key and root come from the detected pitch (808s, one-note-per-file packs)
     "min_pitch_conf": 0.9,  # detector confidence needed in from_pitch mode
+    "octave_shift": None,   # octaves between the file names and the sounding pitch. Left as None the pack's shift is taken from
+                            # where the detector and the names agree; set it when the detector cannot read the pack
+                            # (glockenspiel and other bells) or the names are written pitch (marimba, xylophone)
     "key_range": None,      # [low, high]: zones are clamped to these keys and dropped outside them
 }
 
@@ -86,7 +89,8 @@ def build_pitched_zones(datasets_root, tier, pack_id, inventory_dir, options=Non
             if abs(residual) > 0.6:      # the detector and the name disagree about the note: distrust the detector
                 det = octave = residual = None
         items.append({"path": path, "rec": rec, "named": named, "det": det, "octave": octave, "residual": residual,
-                      "vel": int(m.group("vel")), "rr": int(m.group("rr")) if m.group("rr") else None})
+                      "vel": int(m.groupdict().get("vel") or 1),
+                      "rr": int(m.groupdict()["rr"]) if m.groupdict().get("rr") else None})
     if not items:
         raise ValueError(f"no samples of {pack_id} match include={opts['include']!r}")
 
@@ -96,9 +100,12 @@ def build_pitched_zones(datasets_root, tier, pack_id, inventory_dir, options=Non
         top, count = agree.most_common(1)[0]
         if abs(top) <= 2 and count >= 0.6 * len(items):
             pack_octave = top
+    if opts["octave_shift"] is not None:
+        pack_octave = int(opts["octave_shift"])
     from_name = 0
     for i in items:
-        if i["det"] is not None:
+        if i["det"] is not None and (opts["octave_shift"] is None
+                                     or abs(i["det"] - (i["named"] + 12 * pack_octave)) <= 0.6):
             i["root"] = i["det"]
         else:
             i["root"] = float(i["named"] + 12 * pack_octave)

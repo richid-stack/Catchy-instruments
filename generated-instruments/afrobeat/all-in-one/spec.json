@@ -1,7 +1,7 @@
 {
  "name": "Afrobeat All-in-One",
  "genre": "afrobeat",
- "description": "The whole Afrobeat set in one instrument: modern drums and percussion, live drums, bass (with a sub layer), guitar from real Afrobeats stems (muted riff, licks, melody), sampled guitar, keys and horns. Every patch is here, named by instrument (Drums: Afrobeats Kit, Bass: Soft Finger...), and the parts play a full band from one MIDI file: channel 10 drums, 1 bass, 2 guitar, 3 keys (a real Rhodes, dreamy), 4 the hook line, 5 licks, 6 melody. Strings play a warm string pad on channel 7. Rhodes has six patches: Dream Rhodes, Stage 73, Suitcase, Tape Keys, Bell Rhodes and Rhodes Cloud.",
+ "description": "The whole Afrobeat set in one instrument: modern drums and percussion, live drums, bass (with a sub layer), guitar from real Afrobeats stems (muted riff, licks, melody), sampled guitar, keys and horns. Every patch is here, named by instrument (Drums: Afrobeats Kit, Bass: Soft Finger...), and the parts play a full band from one MIDI file: channel 10 drums, 1 bass, 2 guitar, 3 keys (a real Rhodes, dreamy), 4 the hook line, 5 licks, 6 melody. Strings play a warm string pad on channel 7. Rhodes has six patches: Dream Rhodes, Stage 73, Suitcase, Tape Keys, Bell Rhodes and Rhodes Cloud. Mallets and Bells (Dream Vibes, Steel Pan, Warm Marimba, Soft Xylophone, Music Box, Pan Cloud) is included for playing. Soft Winds (Breathy Flute, Pure Flute, Warm Clarinet, Dream Flute, Flute Cloud) is included for playing.",
  "instruments": [
   {
    "dir": "drums",
@@ -109,6 +109,16 @@
      "target_lufs": -28.0
     }
    ]
+  },
+  {
+   "dir": "mallets",
+   "label": "Mallets and Bells",
+   "parts": []
+  },
+  {
+   "dir": "softwinds",
+   "label": "Soft Winds",
+   "parts": []
   }
  ]
 }

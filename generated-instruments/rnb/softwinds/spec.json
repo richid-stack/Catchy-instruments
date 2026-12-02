@@ -1,0 +1,471 @@
+{
+ "name": "R&B Soft Winds",
+ "genre": "rnb",
+ "type": "softwinds",
+ "description": "Soft, breathy winds for R&B from the CC0 VSCO 2 CE woodwinds: Breathy Flute, Pure Flute, Warm Clarinet, Dream Flute (tape sway, chorus and a long echo) and Flute Cloud (a slow-swelling pad). Echoes are a dotted eighth at 68 bpm. Held notes use long crossfaded loops and start where the sample reaches its steady level.",
+ "default_patch": "flute",
+ "match_loudness": true,
+ "target_rms_db": -27.0,
+ "max_trim_db": 24,
+ "measure": {
+  "keys": [
+   57,
+   81,
+   6
+  ],
+  "vel": 100,
+  "dur": 0.9,
+  "window_s": 0.8
+ },
+ "patches": [
+  {
+   "id": "flute",
+   "name": "Breathy Flute",
+   "note": "A concert flute with its natural vibrato, soft attack and a dotted echo: slow and breathy.",
+   "source": {
+    "pack": "vsco2ce",
+    "tier": "clean",
+    "mode": "pitched",
+    "options": {
+     "include": "^Woodwinds/Flute/susvib/",
+     "loop": "long",
+     "loop_lengths_s": [
+      1.8,
+      1.2,
+      0.8
+     ],
+     "swell_skip_db": 6.0
+    }
+   },
+   "voice": {
+    "attack_s": 0.07,
+    "release_s": 0.5,
+    "highpass_hz": 200
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 230
+      },
+      {
+       "type": "peak",
+       "freq": 4200,
+       "gain_db": -1.5,
+       "q": 1.0
+      },
+      {
+       "type": "high_shelf",
+       "freq": 6500,
+       "gain_db": -2.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 8500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -27,
+     "ratio": 2.0,
+     "attack_ms": 20,
+     "release_ms": 200,
+     "knee_db": 8
+    },
+    {
+     "type": "width",
+     "width": 0.7,
+     "bass_mono_hz": 250
+    },
+    {
+     "type": "delay",
+     "time_ms": 662,
+     "feedback": 0.32,
+     "mix": 0.16,
+     "lowpass_hz": 3000,
+     "highpass_hz": 300
+    },
+    {
+     "type": "reverb",
+     "decay_s": 3.0,
+     "predelay_ms": 22,
+     "damping": 0.55,
+     "mix": 0.3,
+     "low_cut_hz": 240,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    }
+   ]
+  },
+  {
+   "id": "flute_pure",
+   "name": "Pure Flute",
+   "note": "The same flute without vibrato: steady and clean, for pads and long notes under a vocal.",
+   "source": {
+    "pack": "vsco2ce",
+    "tier": "clean",
+    "mode": "pitched",
+    "options": {
+     "include": "^Woodwinds/Flute/susNV/",
+     "loop": "long",
+     "loop_lengths_s": [
+      1.8,
+      1.2,
+      0.8
+     ],
+     "swell_skip_db": 6.0
+    }
+   },
+   "voice": {
+    "attack_s": 0.09,
+    "release_s": 0.6,
+    "highpass_hz": 200
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 230
+      },
+      {
+       "type": "peak",
+       "freq": 4200,
+       "gain_db": -1.5,
+       "q": 1.0
+      },
+      {
+       "type": "high_shelf",
+       "freq": 6500,
+       "gain_db": -2.5,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 8500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -27,
+     "ratio": 2.0,
+     "attack_ms": 20,
+     "release_ms": 200,
+     "knee_db": 8
+    },
+    {
+     "type": "width",
+     "width": 0.7,
+     "bass_mono_hz": 250
+    },
+    {
+     "type": "delay",
+     "time_ms": 662,
+     "feedback": 0.32,
+     "mix": 0.128,
+     "lowpass_hz": 3000,
+     "highpass_hz": 300
+    },
+    {
+     "type": "reverb",
+     "decay_s": 3.0,
+     "predelay_ms": 22,
+     "damping": 0.55,
+     "mix": 0.3,
+     "low_cut_hz": 240,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    }
+   ]
+  },
+  {
+   "id": "clarinet",
+   "name": "Warm Clarinet",
+   "note": "A clarinet in its dark, round low register, soft-edged, with a small hall: for slow, reedy lines.",
+   "source": {
+    "pack": "vsco2ce",
+    "tier": "clean",
+    "mode": "pitched",
+    "options": {
+     "include": "^Woodwinds/Clarinet/susLong/",
+     "loop": "long",
+     "loop_lengths_s": [
+      1.8,
+      1.2,
+      0.8
+     ],
+     "swell_skip_db": 6.0
+    }
+   },
+   "voice": {
+    "attack_s": 0.06,
+    "release_s": 0.5,
+    "highpass_hz": 90
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 100
+      },
+      {
+       "type": "low_shelf",
+       "freq": 220,
+       "gain_db": 1.0,
+       "slope": 0.8
+      },
+      {
+       "type": "peak",
+       "freq": 1600,
+       "gain_db": -1.5,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 4000,
+       "gain_db": -3.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 7500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -27,
+     "ratio": 2.0,
+     "attack_ms": 20,
+     "release_ms": 200,
+     "knee_db": 8
+    },
+    {
+     "type": "delay",
+     "time_ms": 662,
+     "feedback": 0.32,
+     "mix": 0.128,
+     "lowpass_hz": 3000,
+     "highpass_hz": 300
+    },
+    {
+     "type": "reverb",
+     "decay_s": 2.6,
+     "predelay_ms": 22,
+     "damping": 0.55,
+     "mix": 0.28,
+     "low_cut_hz": 240,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    }
+   ]
+  },
+  {
+   "id": "dream",
+   "name": "Dream Flute",
+   "note": "The flute made hazy: a little tape sway, a slow chorus, a long dotted echo and a big hall.",
+   "source": {
+    "pack": "vsco2ce",
+    "tier": "clean",
+    "mode": "pitched",
+    "options": {
+     "include": "^Woodwinds/Flute/susvib/",
+     "loop": "long",
+     "loop_lengths_s": [
+      1.8,
+      1.2,
+      0.8
+     ],
+     "swell_skip_db": 6.0
+    }
+   },
+   "voice": {
+    "attack_s": 0.12,
+    "release_s": 1.2,
+    "highpass_hz": 220
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 250
+      },
+      {
+       "type": "peak",
+       "freq": 4200,
+       "gain_db": -2.0,
+       "q": 1.0
+      },
+      {
+       "type": "high_shelf",
+       "freq": 5500,
+       "gain_db": -3.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 7500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -27,
+     "ratio": 2.0,
+     "attack_ms": 25,
+     "release_ms": 220,
+     "knee_db": 8
+    },
+    {
+     "type": "width",
+     "width": 0.7,
+     "bass_mono_hz": 250
+    },
+    {
+     "type": "tape",
+     "wow_cents": 6.0,
+     "wow_hz": 0.5,
+     "flutter_cents": 2.0,
+     "flutter_hz": 6.5,
+     "drift_cents": 4.0,
+     "seed": 13
+    },
+    {
+     "type": "chorus",
+     "rate_hz": 0.28,
+     "depth_ms": 3.5,
+     "delay_ms": 15.0,
+     "mix": 0.35,
+     "voices": 2
+    },
+    {
+     "type": "delay",
+     "time_ms": 662,
+     "feedback": 0.4,
+     "mix": 0.256,
+     "lowpass_hz": 3600,
+     "highpass_hz": 350
+    },
+    {
+     "type": "reverb",
+     "decay_s": 3.8,
+     "predelay_ms": 28,
+     "damping": 0.55,
+     "mix": 0.42,
+     "low_cut_hz": 260,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    }
+   ]
+  },
+  {
+   "id": "cloud",
+   "name": "Flute Cloud",
+   "note": "The flute as a pad: a slow swell, rolled-off highs, tape sway and a very long room. Hold chords and let them drift.",
+   "source": {
+    "pack": "vsco2ce",
+    "tier": "clean",
+    "mode": "pitched",
+    "options": {
+     "include": "^Woodwinds/Flute/susNV/",
+     "loop": "long",
+     "loop_lengths_s": [
+      1.8,
+      1.2,
+      0.8
+     ],
+     "swell_skip_db": 6.0
+    }
+   },
+   "target_rms_db": -31.0,
+   "voice": {
+    "attack_s": 0.45,
+    "release_s": 2.6,
+    "highpass_hz": 150,
+    "lowpass_hz": 5000
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 180
+      },
+      {
+       "type": "low_shelf",
+       "freq": 260,
+       "gain_db": 1.0,
+       "slope": 0.8
+      },
+      {
+       "type": "high_shelf",
+       "freq": 3000,
+       "gain_db": -3.5,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 5000,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -29,
+     "ratio": 2.0,
+     "attack_ms": 30,
+     "release_ms": 240,
+     "knee_db": 8
+    },
+    {
+     "type": "tape",
+     "wow_cents": 8.0,
+     "wow_hz": 0.5,
+     "flutter_cents": 2.5,
+     "flutter_hz": 6.5,
+     "drift_cents": 5.0,
+     "seed": 29
+    },
+    {
+     "type": "chorus",
+     "rate_hz": 0.2,
+     "depth_ms": 5.0,
+     "delay_ms": 15.0,
+     "mix": 0.55,
+     "voices": 2
+    },
+    {
+     "type": "reverb",
+     "decay_s": 4.6,
+     "predelay_ms": 32,
+     "damping": 0.6,
+     "mix": 0.5,
+     "low_cut_hz": 240,
+     "high_cut_hz": 7500,
+     "width": 1.0
+    },
+    {
+     "type": "width",
+     "width": 0.9,
+     "bass_mono_hz": 220
+    }
+   ]
+  }
+ ]
+}

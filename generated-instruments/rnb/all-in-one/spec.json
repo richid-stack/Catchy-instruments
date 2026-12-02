@@ -1,7 +1,7 @@
 {
  "name": "R&B All-in-One",
  "genre": "rnb",
- "description": "The whole R&B set in one instrument: drums, 808, bass, keys, guitar and vibes. The parts play a full band from one MIDI file: channel 10 drums, 1 808, 2 bass, 3 Rhodes (a real 1977 Stage 73, dreamy), 4 lead, 5 guitar, 6 vibes. Strings play a warm string pad on channel 7. Rhodes has six patches: Dream Rhodes, Stage 73, Suitcase, Tape Keys, Bell Rhodes and Rhodes Cloud.",
+ "description": "The whole R&B set in one instrument: drums, 808, bass, keys, guitar and vibes. The parts play a full band from one MIDI file: channel 10 drums, 1 808, 2 bass, 3 Rhodes (a real 1977 Stage 73, dreamy), 4 lead, 5 guitar, 6 vibes. Strings play a warm string pad on channel 7. Rhodes has six patches: Dream Rhodes, Stage 73, Suitcase, Tape Keys, Bell Rhodes and Rhodes Cloud. Mallets and Bells (Dream Vibes, Steel Pan, Warm Marimba, Soft Xylophone, Music Box, Pan Cloud) is included for playing. Soft Winds (Breathy Flute, Pure Flute, Warm Clarinet, Dream Flute, Flute Cloud) is included for playing.",
  "instruments": [
   {
    "dir": "drums",
@@ -106,6 +106,16 @@
      "target_lufs": -28.0
     }
    ]
+  },
+  {
+   "dir": "mallets",
+   "label": "Mallets and Bells",
+   "parts": []
+  },
+  {
+   "dir": "softwinds",
+   "label": "Soft Winds",
+   "parts": []
   }
  ]
 }

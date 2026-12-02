@@ -1,0 +1,140 @@
+{
+ "patches": {
+  "flute": {
+   "pack": "vsco2ce",
+   "mode": "pitched",
+   "include": "^Woodwinds/Flute/susvib/",
+   "samples_matched": 13,
+   "zones": 13,
+   "skipped": {},
+   "keys": [
+    57,
+    99
+   ],
+   "sampled_notes": 10,
+   "velocity_layers": 1,
+   "round_robin_groups": 3,
+   "layered_groups_left_stacked": 0,
+   "roots_from_name": 0,
+   "pack_octave": 1,
+   "loops": {
+    "found": 13
+   },
+   "layer_levels_db_below_loudest": {
+    "1-127": 0.0
+   },
+   "measured_rms_db_before_trim": -36.04,
+   "auto_gain_db": 9.04
+  },
+  "flute_pure": {
+   "pack": "vsco2ce",
+   "mode": "pitched",
+   "include": "^Woodwinds/Flute/susNV/",
+   "samples_matched": 19,
+   "zones": 19,
+   "skipped": {},
+   "keys": [
+    57,
+    99
+   ],
+   "sampled_notes": 10,
+   "velocity_layers": 3,
+   "round_robin_groups": 0,
+   "layered_groups_left_stacked": 0,
+   "roots_from_name": 0,
+   "pack_octave": 1,
+   "loops": {
+    "found": 19
+   },
+   "layer_levels_db_below_loudest": {
+    "1-42": 0.0,
+    "86-127": 0.0,
+    "43-85": 0.0
+   },
+   "measured_rms_db_before_trim": -36.57,
+   "auto_gain_db": 9.57
+  },
+  "clarinet": {
+   "pack": "vsco2ce",
+   "mode": "pitched",
+   "include": "^Woodwinds/Clarinet/susLong/",
+   "samples_matched": 33,
+   "zones": 33,
+   "skipped": {},
+   "keys": [
+    47,
+    93
+   ],
+   "sampled_notes": 11,
+   "velocity_layers": 3,
+   "round_robin_groups": 0,
+   "layered_groups_left_stacked": 0,
+   "roots_from_name": 3,
+   "pack_octave": 1,
+   "loops": {
+    "found": 33
+   },
+   "layer_levels_db_below_loudest": {
+    "1-42": -7.7,
+    "43-85": -4.9,
+    "86-127": 0.0
+   },
+   "measured_rms_db_before_trim": -29.46,
+   "auto_gain_db": 2.46
+  },
+  "dream": {
+   "pack": "vsco2ce",
+   "mode": "pitched",
+   "include": "^Woodwinds/Flute/susvib/",
+   "samples_matched": 13,
+   "zones": 13,
+   "skipped": {},
+   "keys": [
+    57,
+    99
+   ],
+   "sampled_notes": 10,
+   "velocity_layers": 1,
+   "round_robin_groups": 3,
+   "layered_groups_left_stacked": 0,
+   "roots_from_name": 0,
+   "pack_octave": 1,
+   "loops": {
+    "found": 13
+   },
+   "layer_levels_db_below_loudest": {
+    "1-127": 0.0
+   },
+   "measured_rms_db_before_trim": -36.72,
+   "auto_gain_db": 9.72
+  },
+  "cloud": {
+   "pack": "vsco2ce",
+   "mode": "pitched",
+   "include": "^Woodwinds/Flute/susNV/",
+   "samples_matched": 19,
+   "zones": 19,
+   "skipped": {},
+   "keys": [
+    57,
+    99
+   ],
+   "sampled_notes": 10,
+   "velocity_layers": 3,
+   "round_robin_groups": 0,
+   "layered_groups_left_stacked": 0,
+   "roots_from_name": 0,
+   "pack_octave": 1,
+   "loops": {
+    "found": 19
+   },
+   "layer_levels_db_below_loudest": {
+    "1-42": 0.0,
+    "86-127": 0.0,
+    "43-85": 0.0
+   },
+   "measured_rms_db_before_trim": -38.08,
+   "auto_gain_db": 7.08
+  }
+ }
+}

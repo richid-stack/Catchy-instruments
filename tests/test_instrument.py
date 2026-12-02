@@ -626,6 +626,28 @@ class AutomapTests(unittest.TestCase):
             self.assertLessEqual(z["lk"], round(z["root"]))
             self.assertGreaterEqual(z["hk"], round(z["root"]))
 
+    def test_names_without_a_velocity_number_make_one_layer_and_octave_shift_overrides_the_detector(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            datasets = base / "datasets"
+            pack = datasets / "clean" / "belpack" / "Bell"
+            pack.mkdir(parents=True)
+            t = np.arange(int(2.0 * SR)) / SR
+            for name, sounding in (("C4", 72), ("G4", 79)):                  # named an octave below what they sound
+                sf.write(pack / f"Bell_hit_{name}.wav", (0.3 * np.sin(2 * np.pi * midi_hz(sounding) * t)).astype(np.float32), SR)
+            inv = base / "inventory"
+            inventory.process_pack("clean", "belpack", str(datasets / "clean" / "belpack"), str(inv), str(base / "reports"), 1, True)
+
+            def roots(**opts):
+                zones, rep = build_pitched_zones(str(datasets), "clean", "belpack", str(inv),
+                                                 {"include": "^Bell/", "name_regex": r"_(?P<note>[A-G][#b]?)(?P<oct>-?\d+)$", **opts})
+                return sorted({round(z["root"]) for z in zones}), rep["velocity_layers"], {(z["lv"], z["hv"]) for z in zones}
+
+            r, layers, bands = roots()
+            self.assertEqual((r, layers, bands), ([72, 79], 1, {(1, 127)}))      # no vel group: one layer; octave found from the detector
+            self.assertEqual(roots(octave_shift=1)[0], [72, 79])
+            self.assertEqual(roots(octave_shift=0)[0], [60, 67])                 # forced: the names win where the detector disagrees
+
     def test_note_ranges_meet_halfway_and_extend_past_the_ends(self):
         zones, rep = self._zones(key_span=3)
         spans = {round(z["root"]): (z["lk"], z["hk"]) for z in zones}
@@ -2140,6 +2162,76 @@ class StringsVsco2Tests(unittest.TestCase):
                 parts = {p["name"]: p for p in json.load(f)["parts"]}
             self.assertEqual((parts["Strings"]["channel"], parts["Strings"]["patch"]), (channel, patch), g)
             self.assertEqual(len({p["channel"] for p in parts.values()}), len(parts), g)
+
+
+class MalletsAndSoftWindsTests(unittest.TestCase):
+    """Dream Vibes, steel pan, marimba, xylophone, music box and pan cloud (mallets), and the VSCO flutes and clarinet (softwinds)."""
+
+    root = ROOT / "generated-instruments"
+    BPM = {"rnb": 68.0, "afrobeat": 104.0, "amapiano": 112.0, "trap": 140.0, "drill": 136.0}
+    MALLETS = ("vibes", "steel_drum", "marimba", "xylo", "music_box", "cloud")
+    WINDS = ("flute", "flute_pure", "clarinet", "dream", "cloud")
+
+    def _spec(self, g, kind):
+        with open(self.root / g / kind / "spec.json", encoding="utf-8") as f:
+            return json.load(f)
+
+    def test_specs_have_their_patches_valid_effects_and_the_right_tier(self):
+        for g in self.BPM:
+            for kind, ids in (("mallets", self.MALLETS), ("softwinds", self.WINDS)):
+                spec = self._spec(g, kind)
+                self.assertEqual(tuple(p["id"] for p in spec["patches"]), ids, (g, kind))
+                for p in spec["patches"]:
+                    fxmod.validate_fx(p["fx"], f"{g} {kind} {p['id']}")
+                    tier = p["source"]["tier"]
+                    self.assertEqual(tier, "research-private" if p["id"] == "vibes" and kind == "mallets" else "clean", (g, kind, p["id"]))
+
+    def test_echoes_are_a_dotted_eighth_at_each_demo_tempo(self):
+        for g, bpm in self.BPM.items():
+            for kind in ("mallets", "softwinds"):
+                for p in self._spec(g, kind)["patches"]:
+                    for e in p["fx"]:
+                        if e["type"] == "delay":
+                            self.assertAlmostEqual(e["time_ms"], 60000.0 / bpm * 0.75, delta=1.0, msg=(g, kind, p["id"]))
+
+    def test_the_wide_recordings_are_narrowed_and_the_pads_swell_in(self):
+        for g in self.BPM:
+            by_id = {p["id"]: p for p in self._spec(g, "mallets")["patches"]}
+            for pid in ("marimba", "xylo"):
+                w = next(e for e in by_id[pid]["fx"] if e["type"] == "width")
+                self.assertLessEqual(w["width"], 0.8, (g, pid))                      # the spaced mics thin out in mono otherwise
+            self.assertTrue(any(e["type"] == "tremolo" for e in by_id["vibes"]["fx"]))   # the vibraphone's motor
+            self.assertGreater(by_id["cloud"]["voice"]["attack_s"], 0.2)
+            winds = {p["id"]: p for p in self._spec(g, "softwinds")["patches"]}
+            self.assertGreater(winds["cloud"]["voice"]["attack_s"], 0.3)
+            self.assertLess(winds["cloud"]["target_rms_db"], -29.0)                  # a held pad is louder than a note, so it sits lower
+
+    def test_built_soft_winds_hold_notes_with_long_loops_and_credit_vsco(self):
+        for g in self.BPM:
+            with open(self.root / g / "softwinds" / "instrument.json", encoding="utf-8") as f:
+                man = json.load(f)
+            self.assertTrue(man["distributable"], g)
+            self.assertIn("vsco2ce", json.dumps(man["credits"]), g)
+            for p in man["patches"]:
+                self.assertTrue(all(z.get("loop") for z in p["zones"]), (g, p["id"]))   # every zone can be held
+                self.assertGreater(min(z["loop"][1] - z["loop"][0] for z in p["zones"]), 0.7, (g, p["id"]))
+
+    def test_built_mallets_put_the_steel_pan_and_glockenspiel_where_they_belong(self):
+        for g in self.BPM:
+            path = self.root / g / "mallets" / "instrument.private.json"
+            if not path.exists():
+                self.skipTest("the private mallets are not built here")
+            with open(path, encoding="utf-8") as f:
+                man = json.load(f)
+            by_id = {p["id"]: p for p in man["patches"]}
+            steel = by_id["steel_drum"]["zones"]
+            self.assertEqual(len({(z["lv"], z["hv"]) for z in steel}), 5, g)         # five real velocity layers
+            self.assertEqual((min(z["lk"] for z in steel) <= 60, max(z["hk"] for z in steel) >= 83), (True, True))
+            box = sorted({round(z["root"]) for z in by_id["music_box"]["zones"]})
+            self.assertEqual((box[0], box[-1]), (67, 96), g)                         # played as written: sounds an octave up
+            mar = sorted({round(z["root"]) for z in by_id["marimba"]["zones"]})
+            self.assertEqual((mar[0], mar[-1]), (41, 96), g)                         # marimba: sounding pitch, an octave above the names
+            self.assertFalse(man.get("distributable", False))
 
 
 class RhodesJrhodes3dTests(unittest.TestCase):

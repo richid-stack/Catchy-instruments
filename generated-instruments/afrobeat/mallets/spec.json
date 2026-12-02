@@ -1,0 +1,545 @@
+{
+ "name": "Afrobeat Mallets and Bells",
+ "genre": "afrobeat",
+ "type": "mallets",
+ "description": "Soft, dreamy mallet and bell sounds for Afrobeat: Dream Vibes (vibraphone with a motor tremolo), Steel Pan (a real steel drum with five velocity layers), Warm Marimba, Soft Xylophone, Music Box (glockenspiel) and Pan Cloud (the steel pan as a pad). Echoes are a dotted eighth at 104 bpm. The steel pan, marimba, xylophone and glockenspiel come from CC0 packs (jSteelDrum and VSCO 2 CE); the vibes are cut from the Tane Voyage stems, so the instrument builds only with --allow-private.",
+ "default_patch": "vibes",
+ "match_loudness": true,
+ "target_rms_db": -24.0,
+ "max_trim_db": 32,
+ "measure": {
+  "keys": [
+   60,
+   84,
+   6
+  ],
+  "vel": 100,
+  "dur": 0.9,
+  "window_s": 0.6
+ },
+ "patches": [
+  {
+   "id": "vibes",
+   "name": "Dream Vibes",
+   "note": "Vibraphone with a soft motor tremolo, a little tape sway and a dotted echo: light, glowing and bouncy. (Private tier: cut from the Tane Voyage stems.)",
+   "source": {
+    "pack": "harvest-guitar-loops",
+    "tier": "research-private",
+    "mode": "pitched",
+    "options": {
+     "include": "^vibes/",
+     "fill_velocity": true,
+     "level_scope": "key",
+     "key_span": 5
+    }
+   },
+   "balance": {
+    "keys": [
+     48,
+     80
+    ],
+    "max_db": 12,
+    "strength": 0.95,
+    "window_s": 0.15,
+    "passes": 3
+   },
+   "voice": {
+    "attack_s": 0.003,
+    "release_s": 1.4,
+    "highpass_hz": 120,
+    "dynamic_range_db": 24
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 150
+      },
+      {
+       "type": "peak",
+       "freq": 1800,
+       "gain_db": -1.0,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 5000,
+       "gain_db": -2.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 10000,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -26,
+     "ratio": 2.0,
+     "attack_ms": 14,
+     "release_ms": 150,
+     "knee_db": 6
+    },
+    {
+     "type": "tremolo",
+     "rate_hz": 4.6,
+     "depth": 0.3,
+     "pan": 0.3
+    },
+    {
+     "type": "tape",
+     "wow_cents": 5.0,
+     "wow_hz": 0.5,
+     "flutter_cents": 1.5,
+     "flutter_hz": 6.5,
+     "drift_cents": 3.0,
+     "seed": 5
+    },
+    {
+     "type": "delay",
+     "time_ms": 433,
+     "feedback": 0.32,
+     "mix": 0.18,
+     "lowpass_hz": 3000,
+     "highpass_hz": 300
+    },
+    {
+     "type": "reverb",
+     "decay_s": 2.2,
+     "predelay_ms": 18,
+     "damping": 0.55,
+     "mix": 0.3,
+     "low_cut_hz": 260,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    }
+   ]
+  },
+  {
+   "id": "steel_drum",
+   "name": "Steel Pan",
+   "note": "A hand-made Trinidad steel drum, C4 to B5, five velocity layers. Round, bell-like and warm; soft playing is very gentle.",
+   "source": {
+    "pack": "steel-drum",
+    "tier": "clean",
+    "sfz": "jSteelDrum-noxfade.sfz",
+    "options": {
+     "sfz_volume": false
+    }
+   },
+   "voice": {
+    "attack_s": 0.002,
+    "release_s": 0.7,
+    "highpass_hz": 110,
+    "dynamic_range_db": 22
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 140
+      },
+      {
+       "type": "peak",
+       "freq": 650,
+       "gain_db": -1.0,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 5500,
+       "gain_db": -1.5,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 10000,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -26,
+     "ratio": 2.0,
+     "attack_ms": 12,
+     "release_ms": 150,
+     "knee_db": 6
+    },
+    {
+     "type": "chorus",
+     "rate_hz": 0.3,
+     "depth_ms": 3.0,
+     "delay_ms": 14.0,
+     "mix": 0.22,
+     "voices": 2
+    },
+    {
+     "type": "delay",
+     "time_ms": 433,
+     "feedback": 0.32,
+     "mix": 0.18,
+     "lowpass_hz": 3000,
+     "highpass_hz": 300
+    },
+    {
+     "type": "reverb",
+     "decay_s": 1.8,
+     "predelay_ms": 18,
+     "damping": 0.55,
+     "mix": 0.28,
+     "low_cut_hz": 260,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    }
+   ]
+  },
+  {
+   "id": "marimba",
+   "name": "Warm Marimba",
+   "note": "A concert marimba, round and woody, with the knock rounded off and a small soft room.",
+   "source": {
+    "pack": "vsco2ce",
+    "tier": "clean",
+    "mode": "pitched",
+    "options": {
+     "include": "^Percussion/Marimba/",
+     "name_regex": "_(?P<note>[A-G][#b]?)(?P<oct>-?\\d+)(?:_|$)",
+     "octave_shift": 1,
+     "key_span": 4
+    }
+   },
+   "voice": {
+    "attack_s": 0.002,
+    "release_s": 0.5,
+    "highpass_hz": 60,
+    "dynamic_range_db": 30
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 65
+      },
+      {
+       "type": "low_shelf",
+       "freq": 200,
+       "gain_db": 1.0,
+       "slope": 0.8
+      },
+      {
+       "type": "peak",
+       "freq": 2200,
+       "gain_db": -1.5,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 4500,
+       "gain_db": -2.5,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 8500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -26,
+     "ratio": 2.0,
+     "attack_ms": 12,
+     "release_ms": 150,
+     "knee_db": 6
+    },
+    {
+     "type": "width",
+     "width": 0.6,
+     "bass_mono_hz": 300
+    },
+    {
+     "type": "delay",
+     "time_ms": 433,
+     "feedback": 0.32,
+     "mix": 0.126,
+     "lowpass_hz": 3000,
+     "highpass_hz": 300
+    },
+    {
+     "type": "reverb",
+     "decay_s": 1.6,
+     "predelay_ms": 14,
+     "damping": 0.55,
+     "mix": 0.2,
+     "low_cut_hz": 260,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    }
+   ]
+  },
+  {
+   "id": "xylo",
+   "name": "Soft Xylophone",
+   "note": "A xylophone with the click softened and the top rolled off, short and glassy, for quick, light lines.",
+   "source": {
+    "pack": "vsco2ce",
+    "tier": "clean",
+    "mode": "pitched",
+    "options": {
+     "include": "^Percussion/Xylo/",
+     "name_regex": "_(?P<note>[A-G][#b]?)(?P<oct>-?\\d+)(?:_|$)",
+     "octave_shift": 1,
+     "key_span": 4
+    }
+   },
+   "voice": {
+    "attack_s": 0.002,
+    "release_s": 0.35,
+    "highpass_hz": 180,
+    "dynamic_range_db": 30
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 200
+      },
+      {
+       "type": "peak",
+       "freq": 3000,
+       "gain_db": -2.0,
+       "q": 1.0
+      },
+      {
+       "type": "high_shelf",
+       "freq": 4500,
+       "gain_db": -4.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 6800,
+       "q": 0.7
+      }
+     ]
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -26,
+     "ratio": 2.0,
+     "attack_ms": 12,
+     "release_ms": 150,
+     "knee_db": 6
+    },
+    {
+     "type": "width",
+     "width": 0.75,
+     "bass_mono_hz": 300
+    },
+    {
+     "type": "delay",
+     "time_ms": 433,
+     "feedback": 0.32,
+     "mix": 0.144,
+     "lowpass_hz": 3000,
+     "highpass_hz": 300
+    },
+    {
+     "type": "reverb",
+     "decay_s": 1.5,
+     "predelay_ms": 12,
+     "damping": 0.55,
+     "mix": 0.22,
+     "low_cut_hz": 260,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    }
+   ]
+  },
+  {
+   "id": "music_box",
+   "name": "Music Box",
+   "note": "The glockenspiel as a music box: slightly out of tune with itself, a long dotted echo and a big quiet hall.",
+   "source": {
+    "pack": "vsco2ce",
+    "tier": "clean",
+    "mode": "pitched",
+    "options": {
+     "include": "^Percussion/Glock/",
+     "name_regex": "_(?P<note>[A-G][#b]?)(?P<oct>-?\\d+)(?:_|$)",
+     "octave_shift": 0,
+     "key_span": 4
+    }
+   },
+   "voice": {
+    "attack_s": 0.002,
+    "release_s": 0.8,
+    "highpass_hz": 320,
+    "dynamic_range_db": 28
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 340
+      },
+      {
+       "type": "peak",
+       "freq": 2600,
+       "gain_db": -1.0,
+       "q": 1.0
+      },
+      {
+       "type": "high_shelf",
+       "freq": 7000,
+       "gain_db": -1.5,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 11000,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -27,
+     "ratio": 2.0,
+     "attack_ms": 12,
+     "release_ms": 150,
+     "knee_db": 6
+    },
+    {
+     "type": "tape",
+     "wow_cents": 9.0,
+     "wow_hz": 0.5,
+     "flutter_cents": 3.0,
+     "flutter_hz": 6.5,
+     "drift_cents": 4.0,
+     "seed": 17
+    },
+    {
+     "type": "delay",
+     "time_ms": 433,
+     "feedback": 0.4,
+     "mix": 0.288,
+     "lowpass_hz": 4200,
+     "highpass_hz": 380
+    },
+    {
+     "type": "reverb",
+     "decay_s": 2.8,
+     "predelay_ms": 28,
+     "damping": 0.4,
+     "mix": 0.42,
+     "low_cut_hz": 320,
+     "high_cut_hz": 11000,
+     "width": 1.0
+    }
+   ]
+  },
+  {
+   "id": "cloud",
+   "name": "Pan Cloud",
+   "note": "The steel pan as a bell pad: it swells in slowly, rolls off the top, sways like tape and sits in a very long room.",
+   "source": {
+    "pack": "steel-drum",
+    "tier": "clean",
+    "sfz": "jSteelDrum-noxfade.sfz",
+    "options": {
+     "sfz_volume": false
+    }
+   },
+   "voice": {
+    "attack_s": 0.28,
+    "release_s": 2.4,
+    "highpass_hz": 100,
+    "lowpass_hz": 5200,
+    "dynamic_range_db": 18
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 120
+      },
+      {
+       "type": "low_shelf",
+       "freq": 260,
+       "gain_db": 1.0,
+       "slope": 0.8
+      },
+      {
+       "type": "high_shelf",
+       "freq": 3000,
+       "gain_db": -3.5,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 5200,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -28,
+     "ratio": 2.0,
+     "attack_ms": 25,
+     "release_ms": 220,
+     "knee_db": 6
+    },
+    {
+     "type": "tape",
+     "wow_cents": 9.0,
+     "wow_hz": 0.5,
+     "flutter_cents": 3.0,
+     "flutter_hz": 6.5,
+     "drift_cents": 6.0,
+     "seed": 31
+    },
+    {
+     "type": "chorus",
+     "rate_hz": 0.22,
+     "depth_ms": 5.0,
+     "delay_ms": 14.0,
+     "mix": 0.55,
+     "voices": 2
+    },
+    {
+     "type": "reverb",
+     "decay_s": 3.8,
+     "predelay_ms": 30,
+     "damping": 0.6,
+     "mix": 0.52,
+     "low_cut_hz": 220,
+     "high_cut_hz": 7500,
+     "width": 1.0
+    },
+    {
+     "type": "width",
+     "width": 1.2,
+     "bass_mono_hz": 200
+    }
+   ]
+  }
+ ]
+}
