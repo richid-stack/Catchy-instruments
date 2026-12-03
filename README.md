@@ -138,10 +138,29 @@ optional in `name_regex`): marimba and xylophone play at their sounding pitch, a
 up from the key like a real one. The spaced-microphone marimba, xylophone and flutes are narrowed with `width` so they keep their body
 when summed to mono. `<genre>/softwinds` (VSCO 2 CE, CC0, so distributable with credits) has Breathy Flute, Pure Flute, Warm Clarinet,
 Dream Flute and Flute Cloud, using the same long loops and swell skip as the strings. Echoes in both are a dotted eighth at each genre's
-tempo, and trap and drill get darker, shorter tops. Both are in every all-in-one as patches to play; no demo uses them yet. Soft sounds in
-the packs that are not built yet: the VSCO upright pianos, organ, oboe and bassoon; the erhu; the kalimba, mallet and bell loops in Afrobeats and
+tempo, and trap and drill get darker, shorter tops. Both are in every all-in-one as patches to play. The recordings get much louder going up (the flute's low notes sit 20 dB below its high
+ones, the cloud 30 dB), so the Soft Winds specs use the builder's per-key `balance` (spread cut to 4 dB or less, checked in the build
+report and by a test); a flute line written for a verse is audible where it was unbalanced before.
+
+**Soft Keys (all five genres).** `<genre>/softkeys` is the VSCO 2 CE Upright Nr 1 (CC0, so distributable with credits): three dynamics
+(pp, mf, f) with two round robins, mapped with the new `vel_names` option because the file names carry dynamic marks, not numbers.
+Four patches: Felt Upright (muted, close), Upright, Dream Piano (tape sway, slow chorus, a dotted-eighth echo, a long hall) and Lo-fi
+Upright (a worn, narrow, dark top). The spaced microphones are narrowed with `width` so the piano keeps its body in mono. The VSCO organ
+is not built: its files are numbered without a note chart and the pitch detector is unreliable on them.
+Soft sounds in the packs that are not built yet: the organ, oboe and bassoon; the erhu; the kalimba, mallet and bell loops in Afrobeats and
 Afrobyte packs (one or two loops each, so they would need more material); one-shot choirs and bells in the Amaterasu and Paul Fix kits; and
 pads from the wavetable pack.
+
+**Full songs and stems.** `instrument-builder/song_rnb.py` writes "Velvet Hours" (working title), the first full R&B song:
+68 bpm, F minor, 40 bars (2:21, 2:38 with the last chord ringing out) as intro 4, verse A 8, hook 8, verse B 4, breakdown 4, hook 8
+and outro 4. The hook has its own chords and a motif that is answered with a change, the breakdown drops the drums for a snare-roll
+build, the flute doubles the lead an octave up in the last hook, and the parts leave one by one in the outro. Ten parts play on ten
+channels (drums, 808, bass, Rhodes, lead, guitar, vibes, strings, Dream Flute, Dream Piano). It writes one MIDI file per part, `band.mid`
+and `song.json` (tempo, key, section map, chords, the patch each part plays) into `generated-instruments/rnb/songs/velvet-hours/`; the R&B
+all-in-one's Flute and Piano parts take their level from it. `render.py --parts --stems-dir <dir>` also writes each part as a 24-bit
+WAV, all the same length and at the mix's scale, so they add up to the mix sample for sample. The audio is not in git: it uses private-tier
+samples (the Tane Voyage harvests and jRhodes3d), so it stays with the owner. `python3 -I audio-engine/master.py --preset warm --lufs -14
+--ceiling -1` masters the mix (the first one measured -14.0 LUFS, -1.0 dB true peak, loudness range 8.7 LU, 0.3 dB lost in mono).
 
 **Drum kits with velocity layers.** A kit slot can set `layers`: the softest hits of the matching files go to the lowest
 velocity layer and the loudest to the highest, each layer with its own round robins and the same level, so velocity changes

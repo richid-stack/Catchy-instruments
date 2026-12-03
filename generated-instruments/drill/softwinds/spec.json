@@ -2,7 +2,7 @@
  "name": "Drill Soft Winds",
  "genre": "drill",
  "type": "softwinds",
- "description": "Soft, breathy winds for Drill from the CC0 VSCO 2 CE woodwinds: Breathy Flute, Pure Flute, Warm Clarinet, Dream Flute (tape sway, chorus and a long echo) and Flute Cloud (a slow-swelling pad). Echoes are a dotted eighth at 136 bpm. Held notes use long crossfaded loops and start where the sample reaches its steady level.",
+ "description": "Soft, breathy winds for Drill from the CC0 VSCO 2 CE woodwinds: Breathy Flute, Pure Flute, Warm Clarinet, Dream Flute (tape sway, chorus and a long echo) and Flute Cloud (a slow-swelling pad). Echoes are a dotted eighth at 136 bpm. Held notes use long crossfaded loops and start where the sample reaches its steady level. Each key is level-balanced so the low register is as clear as the high.",
  "default_patch": "flute",
  "match_loudness": true,
  "target_rms_db": -27.0,
@@ -465,7 +465,20 @@
      "width": 0.9,
      "bass_mono_hz": 220
     }
-   ]
+   ],
+   "balance": {
+    "window_s": 1.0
+   }
   }
- ]
+ ],
+ "balance": {
+  "keys": [
+   57,
+   99
+  ],
+  "max_db": 16,
+  "strength": 0.9,
+  "passes": 2,
+  "window_s": 0.5
+ }
 }

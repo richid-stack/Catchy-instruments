@@ -2311,5 +2311,208 @@ class RhodesJrhodes3dTests(unittest.TestCase):
         self.assertTrue({"rhodes.dream", "keys.rhodes", "keys.wurly"} <= ids)           # the CP80 Silk Rhodes is still there
 
 
+class AutomapVelNamesTests(unittest.TestCase):
+    """Packs whose velocity layers are dynamic marks (pp, mf, f) instead of numbers."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        base = Path(cls.tmp.name)
+        cls.datasets = base / "datasets"
+        pack = cls.datasets / "clean" / "marks" / "Upright"
+        pack.mkdir(parents=True)
+        for name, midi in (("A3", 57), ("C4", 60)):
+            for mark, amp in (("pp", 0.08), ("mf", 0.25), ("f", 0.5)):
+                sf.write(pack / f"Upright_{name}_{mark}_RR1.wav", harmonic(midi_hz(midi), 0.6, amp, 5.0), SR)
+        cls.inv = base / "inventory"
+        inventory.process_pack("clean", "marks", str(cls.datasets / "clean" / "marks"), str(cls.inv),
+                               str(base / "reports"), 1, True)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    OPTS = {"include": "Upright/", "name_regex": r"_(?P<note>[A-G][#b]?)(?P<oct>-?\d+)_(?P<vel>pp|mf|f)_RR(?P<rr>\d+)$"}
+
+    def test_dynamic_marks_become_three_velocity_layers_when_they_are_named(self):
+        zones, rep = build_pitched_zones(str(self.datasets), "clean", "marks", str(self.inv),
+                                         {**self.OPTS, "vel_names": {"pp": 1, "mf": 2, "f": 3}})
+        self.assertEqual(rep["velocity_layers"], 3)
+        self.assertEqual(sorted({(z["lv"], z["hv"]) for z in zones}), [(1, 42), (43, 85), (86, 127)])
+        quiet = [z for z in zones if z["lv"] == 1 and round(z["root"]) == 60][0]
+        self.assertIn("_pp_", quiet["s"])                                  # the softest layer is the pp file
+
+    def test_an_unnamed_mark_is_an_error_not_a_guess(self):
+        with self.assertRaises(ValueError):
+            build_pitched_zones(str(self.datasets), "clean", "marks", str(self.inv), {**self.OPTS, "vel_names": {"pp": 1, "mf": 2}})
+
+
+class SoftKeysAndWindBalanceTests(unittest.TestCase):
+    """Soft Keys (VSCO Upright Nr1) and the per-key level balance of Soft Winds."""
+
+    root = ROOT / "generated-instruments"
+    BPM = {"rnb": 68.0, "afrobeat": 104.0, "amapiano": 112.0, "trap": 140.0, "drill": 136.0}
+    KEYS = ("felt", "upright", "dream", "lofi")
+
+    def _spec(self, g, kind):
+        with open(self.root / g / kind / "spec.json", encoding="utf-8") as f:
+            return json.load(f)
+
+    def test_soft_keys_specs_are_clean_tier_and_tempo_matched(self):
+        for g, bpm in self.BPM.items():
+            spec = self._spec(g, "softkeys")
+            self.assertEqual(tuple(p["id"] for p in spec["patches"]), self.KEYS, g)
+            for p in spec["patches"]:
+                fxmod.validate_fx(p["fx"], f"{g} {p['id']}")
+                self.assertEqual((p["source"]["pack"], p["source"]["tier"]), ("vsco2ce", "clean"), (g, p["id"]))
+                self.assertEqual(p["source"]["options"]["vel_names"], {"pp": 1, "mf": 2, "f": 3})
+                width = next(e for e in p["fx"] if e["type"] == "width")
+                self.assertLessEqual(width["width"], 0.6, (g, p["id"]))        # the spaced mics are narrowed to stay mono safe
+                for e in p["fx"]:
+                    if e["type"] == "delay":
+                        self.assertAlmostEqual(e["time_ms"], 60000.0 / bpm * 0.75, delta=1.0, msg=(g, p["id"]))
+
+    def test_built_soft_keys_cover_the_keyboard_with_three_layers_and_credit_vsco(self):
+        for g in self.BPM:
+            with open(self.root / g / "softkeys" / "instrument.json", encoding="utf-8") as f:
+                man = json.load(f)
+            self.assertTrue(man["distributable"], g)
+            self.assertEqual([c["pack"] for c in man["credits"]], ["vsco2ce"], g)
+            for p in man["patches"]:
+                self.assertEqual(len({(z["lv"], z["hv"]) for z in p["zones"]}), 3, (g, p["id"]))
+                self.assertEqual((min(z["lk"] for z in p["zones"]), max(z["hk"] for z in p["zones"])), (21, 106), (g, p["id"]))
+
+    def test_soft_winds_are_balanced_key_by_key_so_the_low_register_is_not_buried(self):
+        for g in self.BPM:
+            spec = self._spec(g, "softwinds")
+            self.assertEqual(spec["balance"]["keys"], [57, 99], g)
+            with open(self.root / g / "softwinds" / "build-report.json", encoding="utf-8") as f:
+                rep = json.load(f)["patches"]
+            for pid, r in rep.items():
+                bal = r["key_balance"]
+                self.assertGreater(bal["before_spread_db"], 9.0, (g, pid))      # the recordings really do differ by register
+                self.assertLessEqual(bal["after_spread_db"], 4.5, (g, pid))
+
+
+class StemRenderTests(unittest.TestCase):
+    """Stems from a multi-channel render add up to the mix and line up."""
+
+    def test_stems_sum_to_the_mix_and_share_its_length_and_scale(self):
+        voice = {"attack_s": 0.002, "release_s": 0.2, "gain_db": 0.0, "dynamic_range_db": 30.0, "velocity_curve": 1.0}
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "clean", "x"))
+            patches = []
+            for name, midi in (("a", 48), ("b", 72)):
+                sf.write(os.path.join(d, "clean", "x", f"{name}.wav"), harmonic(midi_hz(midi), 1.0, 0.9, 3.0), SR, subtype="FLOAT")
+                patches.append({"id": name, "voice": dict(voice), "zones": [
+                    {"s": f"clean/x/{name}.wav", "lk": 0, "hk": 127, "lv": 1, "hv": 127, "root": midi}]})
+            inst = Instrument({"format": FORMAT, "patches": patches, "parts": [
+                {"name": "Low", "channel": 0, "patch": "a", "gain_db": 0.0},
+                {"name": "High", "channel": 1, "patch": "b", "gain_db": -3.0}]})
+            engine = Engine(inst, d, sr=SR)
+            notes = [Note(0.0, 0.5, 48, 127, 0)] * 3 + [Note(1.0, 0.5, 72, 127, 1)] * 3        # loud enough to force the peak limit
+            stems = {}
+            mix, stats = engine.render_parts(notes, stems=stems, peak_limit=0.5)
+            self.assertLess(stats["scale"], 1.0)
+            self.assertEqual(sorted(stems), ["High", "Low"])
+            for stem in stems.values():
+                self.assertEqual(stem.shape, mix.shape)
+            self.assertLess(float(np.max(np.abs(stems["Low"] + stems["High"] - mix))), 1e-5)
+            self.assertLess(float(np.max(np.abs(stems["Low"][int(1.8 * SR):]))), 0.02)       # silent once its notes are over
+            plain, _ = engine.render_parts(notes, peak_limit=0.5)
+            self.assertTrue(np.array_equal(plain, mix))                                        # asking for stems changes nothing in the mix
+
+
+class VelvetHoursSongTests(unittest.TestCase):
+    """The first full R&B song: its structure, its notes against the instruments' ranges and the committed MIDI."""
+
+    root = ROOT / "generated-instruments" / "rnb"
+
+    @classmethod
+    def setUpClass(cls):
+        import song_rnb
+        cls.song_rnb = song_rnb
+        cls.song = song_rnb.Song()
+        cls.parts = cls.song.build()
+
+    def test_sections_make_forty_bars_at_68_bpm(self):
+        sr = self.song_rnb
+        self.assertEqual(sum(n for _, n in sr.SECTIONS), 40)
+        self.assertEqual([n for _, n in sr.SECTIONS], [4, 8, 8, 4, 4, 8, 4])
+        self.assertEqual(self.song.bars, 40)
+        self.assertAlmostEqual(self.song.bars * 4 * 60.0 / sr.BPM, 141.2, delta=0.1)       # 2:21 before the last chord rings out
+        for name, n in sr.SECTIONS:
+            self.assertEqual(len(sr.PROGRESSION[name]), n, name)
+
+    def test_the_hook_has_its_own_chords_and_the_song_turns_round_on_a_c7(self):
+        sr = self.song_rnb
+        self.assertNotEqual(sr.PROGRESSION["hook_1"][:4], sr.PROGRESSION["verse_a"][:4])
+        self.assertEqual(sr.PROGRESSION["hook_1"][3], "Bbm9")
+        self.assertEqual(sr.PROGRESSION["hook_1"][7], "C7alt")                           # leads back to the verse / the last hook
+        self.assertEqual(sr.PROGRESSION["outro"][-1], "Fm9")                              # home
+
+    def test_every_part_stays_inside_its_patch_range_and_nothing_starts_before_zero(self):
+        path = self.root / "all-in-one" / "instrument.private.json"
+        if not path.exists():
+            self.skipTest("the private all-in-one is not built here")
+        with open(path, encoding="utf-8") as f:
+            man = json.load(f)
+        patches = {p["id"]: p for p in man["patches"]}
+        names = {v[0]: k for k, v in self.song_rnb.PARTS.items()}
+        for part in man["parts"]:
+            notes = self.parts[names[part["name"]]]
+            zones = patches[part["patch"]]["zones"]
+            lo, hi = min(z["lk"] for z in zones), max(z["hk"] for z in zones)
+            self.assertTrue(notes, part["name"])
+            self.assertTrue(all(lo <= n[2] <= hi for n in notes), (part["name"], lo, hi, min(n[2] for n in notes), max(n[2] for n in notes)))
+            self.assertTrue(all(n[0] >= 0 and 1 <= n[3] <= 127 for n in notes), part["name"])
+
+    def test_the_parts_come_and_go(self):
+        sr = self.song_rnb
+        first = lambda part: min(n[0] for n in self.parts[part]) / 4.0       # bar index at which the part first plays  # noqa: E731
+        bar = self.song.bar
+        self.assertLess(first("piano"), 1.0)                                  # the piano opens alone
+        self.assertGreaterEqual(first("drums"), bar["intro"] + 2)             # the drums arrive in the second half of the intro
+        self.assertGreaterEqual(first("bass"), bar["hook_1"])                 # the bass waits for the hook
+        self.assertGreaterEqual(first("lead"), bar["hook_1"])
+        flute_hook2 = [n for n in self.parts["flute"] if bar["hook_2"] * 4 <= n[0] < (bar["hook_2"] + 8) * 4]
+        lead_hook2 = [n for n in self.parts["lead"] if bar["hook_2"] * 4 <= n[0] < (bar["hook_2"] + 8) * 4]
+        self.assertEqual(len(flute_hook2), len(lead_hook2))                   # the flute doubles the lead ...
+        self.assertTrue(all(any(abs(f[0] - l[0]) < 0.05 and f[2] == l[2] + 12 for l in lead_hook2) for f in flute_hook2))   # ... an octave up
+        drums_in_breakdown = [n for n in self.parts["drums"] if bar["breakdown"] * 4 <= n[0] < bar["hook_2"] * 4]
+        self.assertFalse([n for n in drums_in_breakdown if n[2] in (38, 39) and n[0] < (bar["hook_2"] - 1) * 4 + 2.5])   # no backbeat: a snare roll only at the end
+        self.assertGreater(len(drums_in_breakdown), 0)
+
+    def test_it_is_deterministic_and_matches_the_committed_files(self):
+        again = self.song_rnb.Song().build()
+        self.assertEqual(again, self.parts)
+        out = self.root / "songs" / "velvet-hours"
+        self.assertTrue((out / "band.mid").exists())
+        with open(out / "song.json", encoding="utf-8") as f:
+            sheet = json.load(f)
+        self.assertEqual((sheet["bpm"], sheet["key"], sheet["bars"]), (68.0, "F minor", 40))
+        self.assertEqual([s["name"] for s in sheet["sections"]], [n for n, _ in self.song_rnb.SECTIONS])
+        self.assertEqual(sheet["parts"]["flute"]["patch"], "softwinds.dream")
+        self.assertEqual(sheet["parts"]["piano"]["midi_channel"], 11)
+        for name, notes in self.parts.items():
+            got = notes_from_midi(read_midi(out / f"{name}.mid"))
+            self.assertEqual(len(got), len(notes), name)
+        band = notes_from_midi(read_midi(out / "band.mid"))
+        self.assertEqual(len(band), sum(len(n) for n in self.parts.values()))
+        self.assertEqual(sorted({n.channel for n in band}), sorted(self.song_rnb.CHANNELS.values()))
+
+    def test_the_all_in_one_plays_the_song_on_ten_distinct_channels(self):
+        with open(self.root / "all-in-one" / "spec.json", encoding="utf-8") as f:
+            spec = json.load(f)
+        parts = [p for i in spec["instruments"] for p in i["parts"]]
+        self.assertEqual(len(parts), 10)
+        self.assertEqual(sorted(p["channel"] for p in parts), sorted(self.song_rnb.CHANNELS.values()))
+        for p in parts:
+            self.assertTrue((self.root / p["demo"]).exists(), p["demo"])
+        by_name = {p["name"]: p for p in parts}
+        self.assertEqual(by_name["Flute"]["demo"], "songs/velvet-hours/flute.mid")
+        self.assertEqual(by_name["Piano"]["demo"], "songs/velvet-hours/piano.mid")
+
+
 if __name__ == "__main__":
     unittest.main()

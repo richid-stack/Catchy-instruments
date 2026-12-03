@@ -36,11 +36,23 @@ DEFAULTS = {
     "fill_velocity": False,  # a key that lacks some velocity layers lets its nearest layer cover the gap (sparse, harvested packs)
     "from_pitch": False,    # no note names: key and root come from the detected pitch (808s, one-note-per-file packs)
     "min_pitch_conf": 0.9,  # detector confidence needed in from_pitch mode
+    "vel_names": None,      # {"pp": 1, "mf": 2, "f": 3}: the vel group holds dynamic marks instead of numbers
     "octave_shift": None,   # octaves between the file names and the sounding pitch. Left as None the pack's shift is taken from
                             # where the detector and the names agree; set it when the detector cannot read the pack
                             # (glockenspiel and other bells) or the names are written pitch (marimba, xylophone)
     "key_range": None,      # [low, high]: zones are clamped to these keys and dropped outside them
 }
+
+
+def _vel_id(text, names):
+    """The velocity-layer id in a file name: a number, a dynamic mark looked up in `vel_names`, or 1 when absent."""
+    if not text:
+        return 1
+    if names and text in names:
+        return int(names[text])
+    if text.isdigit():
+        return int(text)
+    raise ValueError(f"velocity {text!r} in a file name is not a number; add it to vel_names")
 
 
 def note_to_midi(note: str, octave: int) -> int:
@@ -89,7 +101,7 @@ def build_pitched_zones(datasets_root, tier, pack_id, inventory_dir, options=Non
             if abs(residual) > 0.6:      # the detector and the name disagree about the note: distrust the detector
                 det = octave = residual = None
         items.append({"path": path, "rec": rec, "named": named, "det": det, "octave": octave, "residual": residual,
-                      "vel": int(m.groupdict().get("vel") or 1),
+                      "vel": _vel_id(m.groupdict().get("vel"), opts["vel_names"]),
                       "rr": int(m.groupdict()["rr"]) if m.groupdict().get("rr") else None})
     if not items:
         raise ValueError(f"no samples of {pack_id} match include={opts['include']!r}")

@@ -1,0 +1,108 @@
+{
+ "patches": {
+  "felt": {
+   "pack": "vsco2ce",
+   "mode": "pitched",
+   "include": "^Keys/Upright Nr1/",
+   "samples_matched": 79,
+   "zones": 79,
+   "skipped": {},
+   "keys": [
+    21,
+    106
+   ],
+   "sampled_notes": 14,
+   "velocity_layers": 3,
+   "round_robin_groups": 37,
+   "layered_groups_left_stacked": 0,
+   "roots_from_name": 10,
+   "pack_octave": 0,
+   "loops": {},
+   "layer_levels_db_below_loudest": {
+    "1-42": -26.7,
+    "43-85": -10.7,
+    "86-127": 0.0
+   },
+   "measured_rms_db_before_trim": -26.17,
+   "auto_gain_db": 4.17
+  },
+  "upright": {
+   "pack": "vsco2ce",
+   "mode": "pitched",
+   "include": "^Keys/Upright Nr1/",
+   "samples_matched": 79,
+   "zones": 79,
+   "skipped": {},
+   "keys": [
+    21,
+    106
+   ],
+   "sampled_notes": 14,
+   "velocity_layers": 3,
+   "round_robin_groups": 37,
+   "layered_groups_left_stacked": 0,
+   "roots_from_name": 10,
+   "pack_octave": 0,
+   "loops": {},
+   "layer_levels_db_below_loudest": {
+    "1-42": -26.7,
+    "43-85": -10.7,
+    "86-127": 0.0
+   },
+   "measured_rms_db_before_trim": -26.58,
+   "auto_gain_db": 4.58
+  },
+  "dream": {
+   "pack": "vsco2ce",
+   "mode": "pitched",
+   "include": "^Keys/Upright Nr1/",
+   "samples_matched": 79,
+   "zones": 79,
+   "skipped": {},
+   "keys": [
+    21,
+    106
+   ],
+   "sampled_notes": 14,
+   "velocity_layers": 3,
+   "round_robin_groups": 37,
+   "layered_groups_left_stacked": 0,
+   "roots_from_name": 10,
+   "pack_octave": 0,
+   "loops": {},
+   "layer_levels_db_below_loudest": {
+    "1-42": -26.7,
+    "43-85": -10.7,
+    "86-127": 0.0
+   },
+   "measured_rms_db_before_trim": -27.61,
+   "auto_gain_db": 5.61
+  },
+  "lofi": {
+   "pack": "vsco2ce",
+   "mode": "pitched",
+   "include": "^Keys/Upright Nr1/",
+   "samples_matched": 79,
+   "zones": 79,
+   "skipped": {},
+   "keys": [
+    21,
+    106
+   ],
+   "sampled_notes": 14,
+   "velocity_layers": 3,
+   "round_robin_groups": 37,
+   "layered_groups_left_stacked": 0,
+   "roots_from_name": 10,
+   "pack_octave": 0,
+   "loops": {},
+   "layer_levels_db_below_loudest": {
+    "1-42": -26.7,
+    "43-85": -10.7,
+    "86-127": 0.0
+   },
+   "measured_rms_db_before_trim": -29.03,
+   "auto_gain_db": 7.03
+  }
+ }
+}

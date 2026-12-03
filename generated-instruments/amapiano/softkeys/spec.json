@@ -1,0 +1,397 @@
+{
+ "name": "Amapiano Soft Keys",
+ "genre": "amapiano",
+ "type": "softkeys",
+ "description": "Soft upright piano sounds for Amapiano from the CC0 VSCO 2 CE Upright Nr 1 (three dynamics, two round robins): Felt Upright, Upright, Dream Piano (tape sway, chorus, long echo) and Lo-fi Upright. Echoes are a dotted eighth at 112 bpm.",
+ "default_patch": "dream",
+ "match_loudness": true,
+ "target_rms_db": -22.0,
+ "max_trim_db": 24,
+ "measure": {
+  "keys": [
+   48,
+   84,
+   6
+  ],
+  "vel": 100,
+  "dur": 0.8,
+  "window_s": 0.6
+ },
+ "patches": [
+  {
+   "id": "felt",
+   "name": "Felt Upright",
+   "note": "An upright piano with the hammers muffled by felt: dark, close and soft, for slow chords and single-note lines. Soft and jazzy.",
+   "source": {
+    "pack": "vsco2ce",
+    "tier": "clean",
+    "mode": "pitched",
+    "options": {
+     "include": "^Keys/Upright Nr1/",
+     "name_regex": "_(?P<note>[A-G][#b]?)(?P<oct>-?\\d+)_(?P<vel>pp|mf|f)_RR(?P<rr>\\d+)$",
+     "vel_names": {
+      "pp": 1,
+      "mf": 2,
+      "f": 3
+     },
+     "key_span": 3
+    }
+   },
+   "voice": {
+    "attack_s": 0.002,
+    "release_s": 0.55,
+    "highpass_hz": 55,
+    "dynamic_range_db": 20
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 60
+      },
+      {
+       "type": "low_shelf",
+       "freq": 200,
+       "gain_db": 1.5,
+       "slope": 0.8
+      },
+      {
+       "type": "peak",
+       "freq": 1500,
+       "gain_db": -1.5,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 2500,
+       "gain_db": -5.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 4200,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -26,
+     "ratio": 2.0,
+     "attack_ms": 15,
+     "release_ms": 180,
+     "knee_db": 8
+    },
+    {
+     "type": "width",
+     "width": 0.4,
+     "bass_mono_hz": 300
+    },
+    {
+     "type": "delay",
+     "time_ms": 402,
+     "feedback": 0.3,
+     "mix": 0.12,
+     "lowpass_hz": 3000,
+     "highpass_hz": 300
+    },
+    {
+     "type": "reverb",
+     "decay_s": 1.4,
+     "predelay_ms": 16,
+     "damping": 0.55,
+     "mix": 0.2,
+     "low_cut_hz": 200,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    }
+   ]
+  },
+  {
+   "id": "upright",
+   "name": "Upright",
+   "note": "The upright as sampled, a warm, slightly boxy room piano with a gentle compressor.",
+   "source": {
+    "pack": "vsco2ce",
+    "tier": "clean",
+    "mode": "pitched",
+    "options": {
+     "include": "^Keys/Upright Nr1/",
+     "name_regex": "_(?P<note>[A-G][#b]?)(?P<oct>-?\\d+)_(?P<vel>pp|mf|f)_RR(?P<rr>\\d+)$",
+     "vel_names": {
+      "pp": 1,
+      "mf": 2,
+      "f": 3
+     },
+     "key_span": 3
+    }
+   },
+   "voice": {
+    "attack_s": 0.002,
+    "release_s": 0.5,
+    "highpass_hz": 50
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 55
+      },
+      {
+       "type": "low_shelf",
+       "freq": 180,
+       "gain_db": 1.0,
+       "slope": 0.8
+      },
+      {
+       "type": "high_shelf",
+       "freq": 5500,
+       "gain_db": -1.5,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 9500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -24,
+     "ratio": 2.2,
+     "attack_ms": 12,
+     "release_ms": 160,
+     "knee_db": 8
+    },
+    {
+     "type": "width",
+     "width": 0.4,
+     "bass_mono_hz": 300
+    },
+    {
+     "type": "reverb",
+     "decay_s": 1.5,
+     "predelay_ms": 14,
+     "damping": 0.55,
+     "mix": 0.16,
+     "low_cut_hz": 200,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    }
+   ]
+  },
+  {
+   "id": "dream",
+   "name": "Dream Piano",
+   "note": "The upright made hazy: rounded highs, a little tape sway, a slow chorus, a dotted echo and a long hall.",
+   "source": {
+    "pack": "vsco2ce",
+    "tier": "clean",
+    "mode": "pitched",
+    "options": {
+     "include": "^Keys/Upright Nr1/",
+     "name_regex": "_(?P<note>[A-G][#b]?)(?P<oct>-?\\d+)_(?P<vel>pp|mf|f)_RR(?P<rr>\\d+)$",
+     "vel_names": {
+      "pp": 1,
+      "mf": 2,
+      "f": 3
+     },
+     "key_span": 3
+    }
+   },
+   "voice": {
+    "attack_s": 0.003,
+    "release_s": 0.9,
+    "highpass_hz": 70,
+    "dynamic_range_db": 22
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 70
+      },
+      {
+       "type": "low_shelf",
+       "freq": 220,
+       "gain_db": 1.5,
+       "slope": 0.8
+      },
+      {
+       "type": "peak",
+       "freq": 1800,
+       "gain_db": -1.5,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 3500,
+       "gain_db": -4.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 6500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 2.5,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.3
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -26,
+     "ratio": 2.0,
+     "attack_ms": 16,
+     "release_ms": 200,
+     "knee_db": 8
+    },
+    {
+     "type": "width",
+     "width": 0.4,
+     "bass_mono_hz": 300
+    },
+    {
+     "type": "tape",
+     "wow_cents": 7.0,
+     "wow_hz": 0.5,
+     "flutter_cents": 2.5,
+     "flutter_hz": 6.5,
+     "drift_cents": 4.0,
+     "seed": 19
+    },
+    {
+     "type": "chorus",
+     "rate_hz": 0.26,
+     "depth_ms": 3.5,
+     "delay_ms": 15.0,
+     "mix": 0.35,
+     "voices": 2
+    },
+    {
+     "type": "delay",
+     "time_ms": 402,
+     "feedback": 0.3,
+     "mix": 0.18,
+     "lowpass_hz": 3000,
+     "highpass_hz": 300
+    },
+    {
+     "type": "reverb",
+     "decay_s": 2.6,
+     "predelay_ms": 24,
+     "damping": 0.55,
+     "mix": 0.38,
+     "low_cut_hz": 200,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    }
+   ]
+  },
+  {
+   "id": "lofi",
+   "name": "Lo-fi Upright",
+   "note": "Worn and dusty: band-limited, heavy tape sway and drive, a small dark room. For late-night loops.",
+   "source": {
+    "pack": "vsco2ce",
+    "tier": "clean",
+    "mode": "pitched",
+    "options": {
+     "include": "^Keys/Upright Nr1/",
+     "name_regex": "_(?P<note>[A-G][#b]?)(?P<oct>-?\\d+)_(?P<vel>pp|mf|f)_RR(?P<rr>\\d+)$",
+     "vel_names": {
+      "pp": 1,
+      "mf": 2,
+      "f": 3
+     },
+     "key_span": 3
+    }
+   },
+   "voice": {
+    "attack_s": 0.003,
+    "release_s": 0.5,
+    "highpass_hz": 130,
+    "dynamic_range_db": 18
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 170
+      },
+      {
+       "type": "peak",
+       "freq": 800,
+       "gain_db": 1.5,
+       "q": 0.8
+      },
+      {
+       "type": "high_shelf",
+       "freq": 2800,
+       "gain_db": -5.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 4000,
+       "q": 0.7
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 7.0,
+     "ref_db": -14,
+     "bias": 0.12,
+     "mix": 0.65
+    },
+    {
+     "type": "tape",
+     "wow_cents": 17.0,
+     "wow_hz": 0.5,
+     "flutter_cents": 5.0,
+     "flutter_hz": 6.5,
+     "drift_cents": 9.0,
+     "seed": 41
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -26,
+     "ratio": 2.6,
+     "attack_ms": 10,
+     "release_ms": 120,
+     "knee_db": 8
+    },
+    {
+     "type": "width",
+     "width": 0.4,
+     "bass_mono_hz": 300
+    },
+    {
+     "type": "reverb",
+     "decay_s": 1.4,
+     "predelay_ms": 14,
+     "damping": 0.8,
+     "mix": 0.2,
+     "low_cut_hz": 300,
+     "high_cut_hz": 5000,
+     "width": 1.0
+    }
+   ]
+  }
+ ]
+}

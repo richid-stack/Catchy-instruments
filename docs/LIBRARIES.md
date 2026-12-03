@@ -31,7 +31,9 @@ tier, with credits shown, can ship.
 
 ## What a proper song looks like
 
-The current demos are 8 to 16 bars (28 to 48 seconds). A library song is a full arrangement:
+The first full song, `generated-instruments/rnb/songs/velvet-hours/` (built by `instrument-builder/song_rnb.py`), follows this plan at
+68 bpm: intro 4, verse A 8, hook 8, verse B 4, breakdown 4, hook 2 8, outro 4 (2:21). The older demos are 8 to 16 bars (28 to 48 seconds).
+A library song is a full arrangement:
 
 | Section | Bars | What happens |
 |---|---|---|

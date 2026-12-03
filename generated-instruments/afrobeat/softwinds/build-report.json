@@ -23,8 +23,13 @@
    "layer_levels_db_below_loudest": {
     "1-127": 0.0
    },
-   "measured_rms_db_before_trim": -36.04,
-   "auto_gain_db": 9.04
+   "key_balance": {
+    "before_spread_db": 20.4,
+    "after_spread_db": 1.7,
+    "max_correction_db": 9.1
+   },
+   "measured_rms_db_before_trim": -33.92,
+   "auto_gain_db": 6.92
   },
   "flute_pure": {
    "pack": "vsco2ce",
@@ -51,8 +56,13 @@
     "86-127": 0.0,
     "43-85": 0.0
    },
-   "measured_rms_db_before_trim": -36.57,
-   "auto_gain_db": 9.57
+   "key_balance": {
+    "before_spread_db": 32.3,
+    "after_spread_db": 2.6,
+    "max_correction_db": 16
+   },
+   "measured_rms_db_before_trim": -32.77,
+   "auto_gain_db": 5.77
   },
   "clarinet": {
    "pack": "vsco2ce",
@@ -79,8 +89,13 @@
     "43-85": -4.9,
     "86-127": 0.0
    },
-   "measured_rms_db_before_trim": -29.46,
-   "auto_gain_db": 2.46
+   "key_balance": {
+    "before_spread_db": 10.8,
+    "after_spread_db": 1.3,
+    "max_correction_db": 6.3
+   },
+   "measured_rms_db_before_trim": -28.87,
+   "auto_gain_db": 1.87
   },
   "dream": {
    "pack": "vsco2ce",
@@ -105,8 +120,13 @@
    "layer_levels_db_below_loudest": {
     "1-127": 0.0
    },
-   "measured_rms_db_before_trim": -36.72,
-   "auto_gain_db": 9.72
+   "key_balance": {
+    "before_spread_db": 20.6,
+    "after_spread_db": 1.6,
+    "max_correction_db": 9.2
+   },
+   "measured_rms_db_before_trim": -34.42,
+   "auto_gain_db": 7.42
   },
   "cloud": {
    "pack": "vsco2ce",
@@ -133,8 +153,13 @@
     "86-127": 0.0,
     "43-85": 0.0
    },
-   "measured_rms_db_before_trim": -38.08,
-   "auto_gain_db": 7.08
+   "key_balance": {
+    "before_spread_db": 30.6,
+    "after_spread_db": 4.1,
+    "max_correction_db": 16
+   },
+   "measured_rms_db_before_trim": -32.96,
+   "auto_gain_db": 1.96
   }
  }
 }

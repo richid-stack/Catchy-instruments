@@ -283,25 +283,29 @@ class Engine:
                      "peak": round(peak * scale, 4), "scale": round(scale, 4), "seconds": round(out.shape[0] / sr, 2)}
 
 
-    def render_parts(self, notes, tail_s=1.0, peak_limit=0.95, fx=None, parts=None):
+    def render_parts(self, notes, tail_s=1.0, peak_limit=0.95, fx=None, parts=None, stems=None):
         """Play a multi-channel MIDI part through the instrument's parts: each channel through its patch, at its level.
 
         parts defaults to the manifest's parts. Notes on a channel with no part are not played (counted in stats).
         Returns (audio, stats) with stats['parts'] holding each part's own stats; as in render, the sum is scaled
         down as a whole when it would pass peak_limit.
+
+        stems: pass an empty dict to also get each part's own audio in it, keyed by part name. Every stem has the length of
+        the mix and the same scale as the mix, so the stems add up to the mix sample for sample.
         """
         parts = self.inst.parts if parts is None else parts
         if not parts:
             raise ValueError("this instrument has no parts; use render with a patch")
         sr = self.sr
-        rendered, stats = [], {}
+        rendered, names, stats = [], [], {}
         for i, part in enumerate(parts):
             mine = [n for n in notes if getattr(n, "channel", 0) == part["channel"]]
             if not mine:
                 continue
             audio, st = self.render(mine, patch=part["patch"], tail_s=tail_s, peak_limit=1e9, fx=fx)
             rendered.append(audio * np.float32(10.0 ** (float(part.get("gain_db", 0.0)) / 20.0)))
-            stats[part.get("name") or part["patch"]] = st
+            names.append(part.get("name") or part["patch"])
+            stats[names[-1]] = st
         used = {p["channel"] for p in parts}
         unrouted = sum(1 for n in notes if getattr(n, "channel", 0) not in used)
         if not rendered:
@@ -315,6 +319,11 @@ class Engine:
         if peak > peak_limit:
             scale = peak_limit / peak
             out *= np.float32(scale)
+        if stems is not None:
+            for name, a in zip(names, rendered):
+                stem = np.zeros_like(out)
+                stem[: a.shape[0]] = a * np.float32(scale)
+                stems[name] = stem
         return out, {"parts": stats, "notes_unrouted": unrouted, "peak": round(peak * scale, 4), "scale": round(scale, 4),
                      "seconds": round(out.shape[0] / sr, 2)}
 
