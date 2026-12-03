@@ -2,7 +2,7 @@
  "name": "Drill Soft Keys",
  "genre": "drill",
  "type": "softkeys",
- "description": "Soft upright piano sounds for Drill from the CC0 VSCO 2 CE Upright Nr 1 (three dynamics, two round robins): Felt Upright, Upright, Dream Piano (tape sway, chorus, long echo) and Lo-fi Upright. Echoes are a dotted eighth at 136 bpm.",
+ "description": "Soft upright piano sounds for Drill from the CC0 VSCO 2 CE Upright Nr 1 (three dynamics, two round robins): Felt Upright, Upright, Dream Piano (tape sway, chorus, long echo) and Lo-fi Upright. Echoes are a dotted eighth at 136 bpm. Genre voicing: dark, dry and cold: a thin, dull top, a short dark room and little echo. Only in Drill: Dark Piano.",
  "default_patch": "dream",
  "match_loudness": true,
  "target_rms_db": -22.0,
@@ -39,7 +39,7 @@
    },
    "voice": {
     "attack_s": 0.002,
-    "release_s": 0.55,
+    "release_s": 0.33,
     "highpass_hz": 55,
     "dynamic_range_db": 20
    },
@@ -49,12 +49,12 @@
      "bands": [
       {
        "type": "hp",
-       "freq": 60
+       "freq": 84
       },
       {
        "type": "low_shelf",
        "freq": 200,
-       "gain_db": 1.5,
+       "gain_db": 0.5,
        "slope": 0.8
       },
       {
@@ -66,12 +66,12 @@
       {
        "type": "high_shelf",
        "freq": 2500,
-       "gain_db": -5.0,
+       "gain_db": -9.5,
        "slope": 0.8
       },
       {
        "type": "lp",
-       "freq": 4200,
+       "freq": 2200,
        "q": 0.6
       }
      ]
@@ -91,20 +91,20 @@
     },
     {
      "type": "delay",
-     "time_ms": 331,
-     "feedback": 0.3,
-     "mix": 0.16000000000000003,
-     "lowpass_hz": 3000,
+     "time_ms": 330.9,
+     "feedback": 0.24,
+     "mix": 0.058,
+     "lowpass_hz": 1800,
      "highpass_hz": 300
     },
     {
      "type": "reverb",
-     "decay_s": 2.0,
-     "predelay_ms": 16,
+     "decay_s": 1.2,
+     "predelay_ms": 11,
      "damping": 0.55,
-     "mix": 0.2,
+     "mix": 0.1,
      "low_cut_hz": 200,
-     "high_cut_hz": 6700,
+     "high_cut_hz": 4050,
      "width": 1.0
     }
    ]
@@ -130,7 +130,7 @@
    },
    "voice": {
     "attack_s": 0.002,
-    "release_s": 0.5,
+    "release_s": 0.3,
     "highpass_hz": 50
    },
    "fx": [
@@ -139,23 +139,23 @@
      "bands": [
       {
        "type": "hp",
-       "freq": 55
+       "freq": 77
       },
       {
        "type": "low_shelf",
        "freq": 180,
-       "gain_db": 1.0,
+       "gain_db": 0.0,
        "slope": 0.8
       },
       {
        "type": "high_shelf",
        "freq": 5500,
-       "gain_db": -1.5,
+       "gain_db": -6.0,
        "slope": 0.8
       },
       {
        "type": "lp",
-       "freq": 5200,
+       "freq": 3825,
        "q": 0.6
       }
      ]
@@ -175,12 +175,12 @@
     },
     {
      "type": "reverb",
-     "decay_s": 1.5,
-     "predelay_ms": 14,
+     "decay_s": 0.75,
+     "predelay_ms": 10,
      "damping": 0.55,
-     "mix": 0.16,
+     "mix": 0.08,
      "low_cut_hz": 200,
-     "high_cut_hz": 6700,
+     "high_cut_hz": 4050,
      "width": 1.0
     }
    ]
@@ -206,7 +206,7 @@
    },
    "voice": {
     "attack_s": 0.003,
-    "release_s": 0.9,
+    "release_s": 0.54,
     "highpass_hz": 70,
     "dynamic_range_db": 22
    },
@@ -216,12 +216,12 @@
      "bands": [
       {
        "type": "hp",
-       "freq": 70
+       "freq": 98
       },
       {
        "type": "low_shelf",
        "freq": 220,
-       "gain_db": 1.5,
+       "gain_db": 0.5,
        "slope": 0.8
       },
       {
@@ -233,12 +233,12 @@
       {
        "type": "high_shelf",
        "freq": 3500,
-       "gain_db": -4.0,
+       "gain_db": -8.5,
        "slope": 0.8
       },
       {
        "type": "lp",
-       "freq": 5200,
+       "freq": 2925,
        "q": 0.6
       }
      ]
@@ -265,37 +265,37 @@
     },
     {
      "type": "tape",
-     "wow_cents": 7.0,
+     "wow_cents": 12.6,
      "wow_hz": 0.5,
-     "flutter_cents": 2.5,
+     "flutter_cents": 3.8,
      "flutter_hz": 6.5,
-     "drift_cents": 4.0,
+     "drift_cents": 7.2,
      "seed": 19
     },
     {
      "type": "chorus",
-     "rate_hz": 0.26,
+     "rate_hz": 0.208,
      "depth_ms": 3.5,
      "delay_ms": 15.0,
-     "mix": 0.35,
+     "mix": 0.175,
      "voices": 2
     },
     {
      "type": "delay",
-     "time_ms": 331,
-     "feedback": 0.3,
-     "mix": 0.24,
-     "lowpass_hz": 3000,
+     "time_ms": 330.9,
+     "feedback": 0.24,
+     "mix": 0.086,
+     "lowpass_hz": 1800,
      "highpass_hz": 300
     },
     {
      "type": "reverb",
-     "decay_s": 3.2,
-     "predelay_ms": 24,
+     "decay_s": 1.8,
+     "predelay_ms": 17,
      "damping": 0.55,
-     "mix": 0.38,
+     "mix": 0.19,
      "low_cut_hz": 200,
-     "high_cut_hz": 6700,
+     "high_cut_hz": 4050,
      "width": 1.0
     }
    ]
@@ -321,7 +321,7 @@
    },
    "voice": {
     "attack_s": 0.003,
-    "release_s": 0.5,
+    "release_s": 0.3,
     "highpass_hz": 130,
     "dynamic_range_db": 18
    },
@@ -331,7 +331,7 @@
      "bands": [
       {
        "type": "hp",
-       "freq": 170
+       "freq": 238
       },
       {
        "type": "peak",
@@ -342,12 +342,12 @@
       {
        "type": "high_shelf",
        "freq": 2800,
-       "gain_db": -5.0,
+       "gain_db": -9.5,
        "slope": 0.8
       },
       {
        "type": "lp",
-       "freq": 4000,
+       "freq": 2200,
        "q": 0.7
       }
      ]
@@ -361,11 +361,11 @@
     },
     {
      "type": "tape",
-     "wow_cents": 17.0,
+     "wow_cents": 30.6,
      "wow_hz": 0.5,
-     "flutter_cents": 5.0,
+     "flutter_cents": 7.5,
      "flutter_hz": 6.5,
-     "drift_cents": 9.0,
+     "drift_cents": 16.2,
      "seed": 41
     },
     {
@@ -383,12 +383,103 @@
     },
     {
      "type": "reverb",
-     "decay_s": 1.4,
-     "predelay_ms": 14,
+     "decay_s": 0.7,
+     "predelay_ms": 10,
      "damping": 0.8,
-     "mix": 0.2,
+     "mix": 0.1,
      "low_cut_hz": 300,
-     "high_cut_hz": 5000,
+     "high_cut_hz": 3000,
+     "width": 1.0
+    }
+   ]
+  },
+  {
+   "id": "dark_piano",
+   "name": "Dark Piano",
+   "note": "A felt piano with the top cut off, almost dry: a cold, sparse minor-key piano.",
+   "source": {
+    "pack": "vsco2ce",
+    "tier": "clean",
+    "mode": "pitched",
+    "options": {
+     "include": "^Keys/Upright Nr1/",
+     "name_regex": "_(?P<note>[A-G][#b]?)(?P<oct>-?\\d+)_(?P<vel>pp|mf|f)_RR(?P<rr>\\d+)$",
+     "vel_names": {
+      "pp": 1,
+      "mf": 2,
+      "f": 3
+     },
+     "key_span": 3
+    }
+   },
+   "voice": {
+    "attack_s": 0.002,
+    "release_s": 0.45,
+    "highpass_hz": 55,
+    "dynamic_range_db": 20
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 90
+      },
+      {
+       "type": "low_shelf",
+       "freq": 200,
+       "gain_db": 0.5,
+       "slope": 0.8
+      },
+      {
+       "type": "peak",
+       "freq": 1500,
+       "gain_db": -1.5,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 2500,
+       "gain_db": -9.5,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 1900,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -26,
+     "ratio": 2.0,
+     "attack_ms": 15,
+     "release_ms": 180,
+     "knee_db": 8
+    },
+    {
+     "type": "width",
+     "width": 0.4,
+     "bass_mono_hz": 300
+    },
+    {
+     "type": "delay",
+     "time_ms": 330.9,
+     "feedback": 0.24,
+     "mix": 0.05,
+     "lowpass_hz": 1800,
+     "highpass_hz": 300
+    },
+    {
+     "type": "reverb",
+     "decay_s": 1.1,
+     "predelay_ms": 11,
+     "damping": 0.55,
+     "mix": 0.1,
+     "low_cut_hz": 200,
+     "high_cut_hz": 4050,
      "width": 1.0
     }
    ]

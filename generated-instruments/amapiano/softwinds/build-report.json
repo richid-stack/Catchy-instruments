@@ -24,12 +24,12 @@
     "1-127": 0.0
    },
    "key_balance": {
-    "before_spread_db": 20.4,
-    "after_spread_db": 1.7,
-    "max_correction_db": 9.1
+    "before_spread_db": 21.0,
+    "after_spread_db": 1.8,
+    "max_correction_db": 9.4
    },
-   "measured_rms_db_before_trim": -34.08,
-   "auto_gain_db": 7.08
+   "measured_rms_db_before_trim": -34.53,
+   "auto_gain_db": 7.53
   },
   "flute_pure": {
    "pack": "vsco2ce",
@@ -57,12 +57,12 @@
     "43-85": 0.0
    },
    "key_balance": {
-    "before_spread_db": 32.3,
-    "after_spread_db": 2.6,
+    "before_spread_db": 33.3,
+    "after_spread_db": 3.1,
     "max_correction_db": 16
    },
-   "measured_rms_db_before_trim": -31.98,
-   "auto_gain_db": 4.98
+   "measured_rms_db_before_trim": -31.38,
+   "auto_gain_db": 4.38
   },
   "clarinet": {
    "pack": "vsco2ce",
@@ -90,12 +90,12 @@
     "86-127": 0.0
    },
    "key_balance": {
-    "before_spread_db": 10.8,
-    "after_spread_db": 1.3,
-    "max_correction_db": 6.3
+    "before_spread_db": 11.6,
+    "after_spread_db": 1.8,
+    "max_correction_db": 6.8
    },
-   "measured_rms_db_before_trim": -29.54,
-   "auto_gain_db": 2.54
+   "measured_rms_db_before_trim": -28.12,
+   "auto_gain_db": 1.12
   },
   "dream": {
    "pack": "vsco2ce",
@@ -121,12 +121,12 @@
     "1-127": 0.0
    },
    "key_balance": {
-    "before_spread_db": 20.6,
-    "after_spread_db": 1.6,
-    "max_correction_db": 9.2
+    "before_spread_db": 21.3,
+    "after_spread_db": 1.8,
+    "max_correction_db": 9.6
    },
-   "measured_rms_db_before_trim": -34.78,
-   "auto_gain_db": 7.78
+   "measured_rms_db_before_trim": -34.7,
+   "auto_gain_db": 7.7
   },
   "cloud": {
    "pack": "vsco2ce",
@@ -154,12 +154,45 @@
     "43-85": 0.0
    },
    "key_balance": {
-    "before_spread_db": 30.6,
-    "after_spread_db": 4.1,
+    "before_spread_db": 32.2,
+    "after_spread_db": 4.6,
     "max_correction_db": 16
    },
-   "measured_rms_db_before_trim": -32.12,
-   "auto_gain_db": 1.12
+   "measured_rms_db_before_trim": -30.87,
+   "auto_gain_db": -0.13
+  },
+  "air_pad": {
+   "pack": "vsco2ce",
+   "mode": "pitched",
+   "include": "^Woodwinds/Flute/susNV/",
+   "samples_matched": 19,
+   "zones": 19,
+   "skipped": {},
+   "keys": [
+    57,
+    99
+   ],
+   "sampled_notes": 10,
+   "velocity_layers": 3,
+   "round_robin_groups": 0,
+   "layered_groups_left_stacked": 0,
+   "roots_from_name": 0,
+   "pack_octave": 1,
+   "loops": {
+    "found": 19
+   },
+   "layer_levels_db_below_loudest": {
+    "1-42": 0.0,
+    "86-127": 0.0,
+    "43-85": 0.0
+   },
+   "key_balance": {
+    "before_spread_db": 32.2,
+    "after_spread_db": 4.6,
+    "max_correction_db": 16
+   },
+   "measured_rms_db_before_trim": -31.22,
+   "auto_gain_db": 0.22
   }
  }
 }

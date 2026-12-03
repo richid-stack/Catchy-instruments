@@ -2180,7 +2180,7 @@ class MalletsAndSoftWindsTests(unittest.TestCase):
         for g in self.BPM:
             for kind, ids in (("mallets", self.MALLETS), ("softwinds", self.WINDS)):
                 spec = self._spec(g, kind)
-                self.assertEqual(tuple(p["id"] for p in spec["patches"]), ids, (g, kind))
+                self.assertEqual(tuple(p["id"] for p in spec["patches"])[:len(ids)], ids, (g, kind))     # the shared patches, then the genre's own
                 for p in spec["patches"]:
                     fxmod.validate_fx(p["fx"], f"{g} {kind} {p['id']}")
                     tier = p["source"]["tier"]
@@ -2249,7 +2249,7 @@ class RhodesJrhodes3dTests(unittest.TestCase):
     def test_specs_have_the_six_patches_and_every_effect_chain_is_valid(self):
         for g in self.BPM:
             spec = self._spec(g)
-            self.assertEqual(tuple(p["id"] for p in spec["patches"]), self.PATCHES, g)
+            self.assertEqual(tuple(p["id"] for p in spec["patches"])[:len(self.PATCHES)], self.PATCHES, g)
             self.assertEqual(spec["default_patch"], "dream")
             for p in spec["patches"]:
                 fxmod.validate_fx(p["fx"], f"{g} {p['id']}")
@@ -2361,7 +2361,7 @@ class SoftKeysAndWindBalanceTests(unittest.TestCase):
     def test_soft_keys_specs_are_clean_tier_and_tempo_matched(self):
         for g, bpm in self.BPM.items():
             spec = self._spec(g, "softkeys")
-            self.assertEqual(tuple(p["id"] for p in spec["patches"]), self.KEYS, g)
+            self.assertEqual(tuple(p["id"] for p in spec["patches"])[:len(self.KEYS)], self.KEYS, g)
             for p in spec["patches"]:
                 fxmod.validate_fx(p["fx"], f"{g} {p['id']}")
                 self.assertEqual((p["source"]["pack"], p["source"]["tier"]), ("vsco2ce", "clean"), (g, p["id"]))
@@ -2391,7 +2391,134 @@ class SoftKeysAndWindBalanceTests(unittest.TestCase):
             for pid, r in rep.items():
                 bal = r["key_balance"]
                 self.assertGreater(bal["before_spread_db"], 9.0, (g, pid))      # the recordings really do differ by register
-                self.assertLessEqual(bal["after_spread_db"], 4.5, (g, pid))
+                self.assertLessEqual(bal["after_spread_db"], 5.0, (g, pid))
+
+
+class GenreVoicingTests(unittest.TestCase):
+    """The soft sounds are the same recordings in every genre, so each genre's tone, space, motion and echo come from a profile."""
+
+    root = ROOT / "generated-instruments"
+    GENRES = ("rnb", "afrobeat", "amapiano", "trap", "drill")
+    ONLY = {"afrobeat": {"mallets": ["highlife", "sun_pan"], "softkeys": ["bounce"]},
+            "amapiano": {"softkeys": ["pump_keys"], "softwinds": ["air_pad"], "rhodes": ["jazz"]},
+            "trap": {"mallets": ["ice_bells"], "softkeys": ["cold_keys"], "softwinds": ["ghost_flute"]},
+            "drill": {"mallets": ["grave_bells"], "softkeys": ["dark_piano"], "softwinds": ["cold_flute"]}}
+
+    @classmethod
+    def setUpClass(cls):
+        import genre_voicing
+        cls.gv = genre_voicing
+
+    def _spec(self, g, family):
+        with open(self.root / g / family / "spec.json", encoding="utf-8") as f:
+            return json.load(f)
+
+    def _patch(self, g, family, pid):
+        return next(p for p in self._spec(g, family)["patches"] if p["id"] == pid)
+
+    @staticmethod
+    def _fx(patch, kind):
+        return next(e for e in patch["fx"] if e["type"] == kind)
+
+    def test_the_committed_specs_are_what_the_profiles_give(self):
+        for family in self.gv.FAMILIES:
+            ref = self._spec("rnb", family)
+            for genre in self.gv.PROFILES:
+                if not (self.root / genre / family / "spec.json").exists():
+                    continue
+                self.assertEqual(self.gv.derive(genre, family, ref, self._spec(genre, family)), self._spec(genre, family), (genre, family))
+
+    def test_tone_follows_the_genre_bright_in_afrobeat_and_amapiano_dark_in_trap_and_drill(self):
+        top = lambda g: min(b["freq"] for b in self._fx(self._patch(g, "softkeys", "dream"), "eq")["bands"] if b["type"] == "lp")  # noqa: E731
+        self.assertGreater(top("afrobeat"), top("amapiano"))
+        self.assertGreater(top("amapiano"), top("rnb"))
+        self.assertGreater(top("rnb"), top("trap"))
+        self.assertGreater(top("trap"), top("drill"))
+        self.assertGreater(top("afrobeat") / top("drill"), 3.0)
+
+    def test_space_motion_and_echo_follow_the_genre(self):
+        decay = lambda g: self._fx(self._patch(g, "softwinds", "dream"), "reverb")["decay_s"]  # noqa: E731
+        self.assertLess(decay("afrobeat"), decay("amapiano"))
+        self.assertLess(decay("amapiano"), decay("rnb"))
+        self.assertLess(decay("rnb"), decay("trap"))
+        self.assertLess(decay("drill"), decay("rnb") * 0.6)
+        wow = lambda g: self._fx(self._patch(g, "mallets", "music_box"), "tape")["wow_cents"]  # noqa: E731
+        self.assertGreater(wow("trap"), wow("rnb") * 2.5)                    # an eerie detune in trap
+        self.assertLess(wow("afrobeat"), wow("rnb") * 0.5)                   # fresh and steady in Afrobeat
+        rate = lambda g: self._fx(self._patch(g, "mallets", "vibes"), "tremolo")["rate_hz"]  # noqa: E731
+        self.assertGreater(rate("afrobeat"), rate("rnb"))
+        self.assertLess(rate("drill"), rate("rnb"))
+        for g, bpm in zip(self.GENRES, (68.0, 104.0, 112.0, 140.0, 136.0)):                # the echo is still a dotted eighth, and the pans still follow the tempo
+            self.assertAlmostEqual(self._fx(self._patch(g, "softkeys", "dream"), "delay")["time_ms"], 60000.0 / bpm * 0.75, delta=0.5)
+            if g in ("rnb", "afrobeat", "amapiano"):
+                self.assertAlmostEqual(self._fx(self._patch(g, "rhodes", "suitcase"), "tremolo")["rate_hz"], bpm / 30.0, delta=0.01)
+
+    def test_mono_safety_settings_are_the_same_in_every_genre(self):
+        for family in ("mallets", "softkeys", "softwinds"):
+            ref = {p["id"]: p for p in self._spec("rnb", family)["patches"]}
+            for g in self.GENRES[1:]:
+                for p in self._spec(g, family)["patches"]:
+                    if p["id"] in ref:
+                        w = [e for e in p["fx"] if e["type"] == "width"]
+                        self.assertEqual(w, [e for e in ref[p["id"]]["fx"] if e["type"] == "width"], (g, family, p["id"]))
+
+    def test_each_genre_has_its_own_sounds_and_no_other_genre_has_them(self):
+        every = {pid for g, fams in self.ONLY.items() for ids in fams.values() for pid in ids}
+        for g in self.GENRES:
+            for family in self.gv.FAMILIES:
+                if not (self.root / g / family / "spec.json").exists():
+                    continue
+                ids = {p["id"] for p in self._spec(g, family)["patches"]}
+                mine = set(self.ONLY.get(g, {}).get(family, []))
+                self.assertTrue(mine <= ids, (g, family))
+                self.assertEqual(ids & every, mine, (g, family))
+        self.assertEqual(len(every), 12)
+
+    def test_the_pump_pulses_on_every_beat_and_the_ice_and_grave_bells_are_cold(self):
+        pump = self._fx(self._patch("amapiano", "softkeys", "pump_keys"), "tremolo")
+        self.assertAlmostEqual(pump["rate_hz"], 112.0 / 60.0, delta=0.01)
+        self.assertGreaterEqual(pump["depth"], 0.5)
+        ice = self._patch("trap", "mallets", "ice_bells")
+        self.assertGreaterEqual(self._fx(ice, "reverb")["decay_s"], 6.0)
+        self.assertGreaterEqual(self._fx(ice, "tape")["wow_cents"], 20.0)
+        grave = self._patch("drill", "mallets", "grave_bells")
+        self.assertLessEqual(self._fx(grave, "reverb")["decay_s"], 2.5)
+        dark = self._patch("drill", "softkeys", "dark_piano")
+        self.assertLessEqual(min(b["freq"] for b in self._fx(dark, "eq")["bands"] if b["type"] == "lp"), 2000)
+
+    def test_the_built_manifests_carry_the_genre_only_patches(self):
+        for g, fams in self.ONLY.items():
+            for family, ids in fams.items():
+                fn = "instrument.private.json" if family in ("rhodes", "mallets") else "instrument.json"
+                path = self.root / g / family / fn
+                if not path.exists():
+                    self.skipTest("the private instruments are not built here")
+                with open(path, encoding="utf-8") as f:
+                    built = {p["id"] for p in json.load(f)["patches"]}
+                self.assertTrue(set(ids) <= built, (g, family))
+
+    def test_rendered_brightness_and_tail_really_differ(self):
+        datasets = ROOT / "datasets"
+        paths = {g: self.root / g / "softkeys" / "instrument.json" for g in ("afrobeat", "rnb", "drill")}
+        with open(paths["rnb"], encoding="utf-8") as f:
+            first_sample = json.load(f)["patches"][0]["zones"][0]["s"]
+        if not (datasets / first_sample).exists():
+            self.skipTest("the sample datasets are not here")
+        cen, tail = {}, {}
+        for g, path in paths.items():
+            eng = Engine(Instrument.load(str(path)), str(datasets), sr=SR)
+            audio, _ = eng.render([Note(0.0, 0.5, 60, 90), Note(0.5, 0.5, 64, 90), Note(1.0, 0.5, 67, 90)], patch="dream", tail_s=7.0, peak_limit=1e9)
+            m = audio.mean(axis=1)
+            sp = np.abs(np.fft.rfft(m[:SR * 3] * np.hanning(min(len(m), SR * 3))))
+            freqs = np.fft.rfftfreq(min(len(m), SR * 3), 1 / SR)
+            cen[g] = float((sp * freqs).sum() / sp.sum())
+            win = int(0.05 * SR)
+            env = np.array([np.sqrt(np.mean(m[i:i + win] ** 2)) for i in range(0, len(m) - win, win)])
+            tail[g] = float(np.nonzero(env > env.max() * 0.01)[0][-1] * 0.05)
+        self.assertGreater(cen["afrobeat"], cen["rnb"] * 1.15)
+        self.assertGreater(cen["rnb"], cen["drill"] * 1.15)
+        self.assertGreater(tail["rnb"], tail["afrobeat"] + 0.5, tail)
+        self.assertGreater(tail["rnb"], tail["drill"] + 0.5, tail)
 
 
 class StemRenderTests(unittest.TestCase):

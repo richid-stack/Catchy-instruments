@@ -151,6 +151,21 @@ Soft sounds in the packs that are not built yet: the organ, oboe and bassoon; th
 Afrobyte packs (one or two loops each, so they would need more material); one-shot choirs and bells in the Amaterasu and Paul Fix kits; and
 pads from the wavetable pack.
 
+**Genre voicing of the soft sounds.** The Rhodes, mallets, soft winds and soft keys use the same recordings in every genre, so the genre
+has to come from what is done to them. Until this was added the five genres differed only in echo time and small reverb tweaks (the same
+patch measured within 5% in brightness, about a second apart in tail). `instrument-builder/genre_voicing.py` now derives every
+genre's chains from the R&B reference chain of the same patch by a profile for tone, space, echo, motion and release: Afrobeat is sunny,
+bright and dry (a short room, steady tape, fast light chorus); amapiano is airy and jazzy (a bright top, clear lows, a wide medium room,
+chorus shimmer); trap is dark, cold and spacious (a long dark reverb, a deep echo, an eerie tape detune, a slow shallow vibraphone motor);
+drill is dark, dry and cold (a dull top, a short dark room, little echo); R&B stays dreamy. The echo is still a dotted eighth at the
+genre's tempo, the pans still follow it, and the width settings that keep the spaced microphones mono-safe are untouched. Each genre
+also has patches only it has: Afrobeat Highlife Marimba, Sunny Pan and Bounce Upright; amapiano Pump Keys (a pulse on every beat,
+an approximation of a sidechain), Air Pad and Jazz Rhodes; trap Ice Bells, Cold Keys and Ghost Flute; drill Grave Bells, Dark Piano and Cold Flute.
+`python3 -I instrument-builder/genre_voicing.py` rewrites the specs (`--check` tells whether they are stale), then the instruments are
+rebuilt and the all-ins recombined. Measured on the same notes: the dream piano's brightness runs from about 1490 Hz (Afrobeat) to 920 Hz
+(drill) and its tail from 7 s (R&B) to 3.7 s (drill); the vibraphone's tone differs less (its partials sit low whatever the EQ), so its
+genre character comes from the motor, the room and the echo.
+
 **Full songs and stems.** `instrument-builder/song_rnb.py` writes "Velvet Hours" (working title), the first full R&B song:
 68 bpm, F minor, 40 bars (2:21, 2:38 with the last chord ringing out) as intro 4, verse A 8, hook 8, verse B 4, breakdown 4, hook 8
 and outro 4. The hook has its own chords and a motif that is answered with a change, the breakdown drops the drums for a snare-roll

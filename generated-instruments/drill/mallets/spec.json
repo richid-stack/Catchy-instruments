@@ -2,7 +2,7 @@
  "name": "Drill Mallets and Bells",
  "genre": "drill",
  "type": "mallets",
- "description": "Soft, dreamy mallet and bell sounds for Drill: Dream Vibes (vibraphone with a motor tremolo), Steel Pan (a real steel drum with five velocity layers), Warm Marimba, Soft Xylophone, Music Box (glockenspiel) and Pan Cloud (the steel pan as a pad). Echoes are a dotted eighth at 136 bpm. The steel pan, marimba, xylophone and glockenspiel come from CC0 packs (jSteelDrum and VSCO 2 CE); the vibes are cut from the Tane Voyage stems, so the instrument builds only with --allow-private.",
+ "description": "Soft, dreamy mallet and bell sounds for Drill: Dream Vibes (vibraphone with a motor tremolo), Steel Pan (a real steel drum with five velocity layers), Warm Marimba, Soft Xylophone, Music Box (glockenspiel) and Pan Cloud (the steel pan as a pad). Echoes are a dotted eighth at 136 bpm. The steel pan, marimba, xylophone and glockenspiel come from CC0 packs (jSteelDrum and VSCO 2 CE); the vibes are cut from the Tane Voyage stems, so the instrument builds only with --allow-private. Genre voicing: dark, dry and cold: a thin, dull top, a short dark room and little echo. Only in Drill: Grave Bells.",
  "default_patch": "vibes",
  "match_loudness": true,
  "target_rms_db": -24.0,
@@ -45,7 +45,7 @@
    },
    "voice": {
     "attack_s": 0.003,
-    "release_s": 1.4,
+    "release_s": 0.84,
     "highpass_hz": 120,
     "dynamic_range_db": 24
    },
@@ -55,7 +55,7 @@
      "bands": [
       {
        "type": "hp",
-       "freq": 150
+       "freq": 210
       },
       {
        "type": "peak",
@@ -66,12 +66,12 @@
       {
        "type": "high_shelf",
        "freq": 5000,
-       "gain_db": -2.0,
+       "gain_db": -6.5,
        "slope": 0.8
       },
       {
        "type": "lp",
-       "freq": 6000,
+       "freq": 4050,
        "q": 0.6
       }
      ]
@@ -86,35 +86,35 @@
     },
     {
      "type": "tremolo",
-     "rate_hz": 4.6,
-     "depth": 0.3,
+     "rate_hz": 1.84,
+     "depth": 0.12,
      "pan": 0.3
     },
     {
      "type": "tape",
-     "wow_cents": 5.0,
+     "wow_cents": 9.0,
      "wow_hz": 0.5,
-     "flutter_cents": 1.5,
+     "flutter_cents": 2.2,
      "flutter_hz": 6.5,
-     "drift_cents": 3.0,
+     "drift_cents": 5.4,
      "seed": 5
     },
     {
      "type": "delay",
-     "time_ms": 331,
-     "feedback": 0.32,
-     "mix": 0.22,
-     "lowpass_hz": 3000,
+     "time_ms": 330.9,
+     "feedback": 0.256,
+     "mix": 0.072,
+     "lowpass_hz": 1800,
      "highpass_hz": 300
     },
     {
      "type": "reverb",
-     "decay_s": 2.6,
-     "predelay_ms": 18,
+     "decay_s": 1.5,
+     "predelay_ms": 13,
      "damping": 0.55,
-     "mix": 0.3,
+     "mix": 0.15,
      "low_cut_hz": 260,
-     "high_cut_hz": 7500,
+     "high_cut_hz": 4050,
      "width": 1.0
     }
    ]
@@ -133,7 +133,7 @@
    },
    "voice": {
     "attack_s": 0.002,
-    "release_s": 0.7,
+    "release_s": 0.42,
     "highpass_hz": 110,
     "dynamic_range_db": 22
    },
@@ -143,7 +143,7 @@
      "bands": [
       {
        "type": "hp",
-       "freq": 140
+       "freq": 196
       },
       {
        "type": "peak",
@@ -154,12 +154,12 @@
       {
        "type": "high_shelf",
        "freq": 5500,
-       "gain_db": -1.5,
+       "gain_db": -6.0,
        "slope": 0.8
       },
       {
        "type": "lp",
-       "freq": 6000,
+       "freq": 4050,
        "q": 0.6
       }
      ]
@@ -174,28 +174,28 @@
     },
     {
      "type": "chorus",
-     "rate_hz": 0.3,
+     "rate_hz": 0.24,
      "depth_ms": 3.0,
      "delay_ms": 14.0,
-     "mix": 0.22,
+     "mix": 0.11,
      "voices": 2
     },
     {
      "type": "delay",
-     "time_ms": 331,
-     "feedback": 0.32,
-     "mix": 0.22,
-     "lowpass_hz": 3000,
+     "time_ms": 330.9,
+     "feedback": 0.256,
+     "mix": 0.072,
+     "lowpass_hz": 1800,
      "highpass_hz": 300
     },
     {
      "type": "reverb",
-     "decay_s": 2.2,
-     "predelay_ms": 18,
+     "decay_s": 1.3,
+     "predelay_ms": 13,
      "damping": 0.55,
-     "mix": 0.28,
+     "mix": 0.14,
      "low_cut_hz": 260,
-     "high_cut_hz": 7500,
+     "high_cut_hz": 4050,
      "width": 1.0
     }
    ]
@@ -217,7 +217,7 @@
    },
    "voice": {
     "attack_s": 0.002,
-    "release_s": 0.5,
+    "release_s": 0.3,
     "highpass_hz": 60,
     "dynamic_range_db": 30
    },
@@ -227,12 +227,12 @@
      "bands": [
       {
        "type": "hp",
-       "freq": 65
+       "freq": 91
       },
       {
        "type": "low_shelf",
        "freq": 200,
-       "gain_db": 1.0,
+       "gain_db": 0.0,
        "slope": 0.8
       },
       {
@@ -244,12 +244,12 @@
       {
        "type": "high_shelf",
        "freq": 4500,
-       "gain_db": -2.5,
+       "gain_db": -7.0,
        "slope": 0.8
       },
       {
        "type": "lp",
-       "freq": 6000,
+       "freq": 3825,
        "q": 0.6
       }
      ]
@@ -269,20 +269,20 @@
     },
     {
      "type": "delay",
-     "time_ms": 331,
-     "feedback": 0.32,
-     "mix": 0.154,
-     "lowpass_hz": 3000,
+     "time_ms": 330.9,
+     "feedback": 0.256,
+     "mix": 0.05,
+     "lowpass_hz": 1800,
      "highpass_hz": 300
     },
     {
      "type": "reverb",
-     "decay_s": 1.6,
-     "predelay_ms": 14,
+     "decay_s": 0.8,
+     "predelay_ms": 10,
      "damping": 0.55,
-     "mix": 0.2,
+     "mix": 0.1,
      "low_cut_hz": 260,
-     "high_cut_hz": 7500,
+     "high_cut_hz": 4050,
      "width": 1.0
     }
    ]
@@ -304,7 +304,7 @@
    },
    "voice": {
     "attack_s": 0.002,
-    "release_s": 0.35,
+    "release_s": 0.21,
     "highpass_hz": 180,
     "dynamic_range_db": 30
    },
@@ -314,7 +314,7 @@
      "bands": [
       {
        "type": "hp",
-       "freq": 200
+       "freq": 280
       },
       {
        "type": "peak",
@@ -325,12 +325,12 @@
       {
        "type": "high_shelf",
        "freq": 4500,
-       "gain_db": -4.0,
+       "gain_db": -8.5,
        "slope": 0.8
       },
       {
        "type": "lp",
-       "freq": 6000,
+       "freq": 3060,
        "q": 0.7
       }
      ]
@@ -350,20 +350,20 @@
     },
     {
      "type": "delay",
-     "time_ms": 331,
-     "feedback": 0.32,
-     "mix": 0.17600000000000002,
-     "lowpass_hz": 3000,
+     "time_ms": 330.9,
+     "feedback": 0.256,
+     "mix": 0.058,
+     "lowpass_hz": 1800,
      "highpass_hz": 300
     },
     {
      "type": "reverb",
-     "decay_s": 1.5,
-     "predelay_ms": 12,
+     "decay_s": 0.75,
+     "predelay_ms": 8,
      "damping": 0.55,
-     "mix": 0.22,
+     "mix": 0.11,
      "low_cut_hz": 260,
-     "high_cut_hz": 7500,
+     "high_cut_hz": 4050,
      "width": 1.0
     }
    ]
@@ -385,7 +385,7 @@
    },
    "voice": {
     "attack_s": 0.002,
-    "release_s": 0.8,
+    "release_s": 0.48,
     "highpass_hz": 320,
     "dynamic_range_db": 28
    },
@@ -395,7 +395,7 @@
      "bands": [
       {
        "type": "hp",
-       "freq": 340
+       "freq": 476
       },
       {
        "type": "peak",
@@ -406,12 +406,12 @@
       {
        "type": "high_shelf",
        "freq": 7000,
-       "gain_db": -1.5,
+       "gain_db": -6.0,
        "slope": 0.8
       },
       {
        "type": "lp",
-       "freq": 7500,
+       "freq": 4725,
        "q": 0.6
       }
      ]
@@ -426,29 +426,29 @@
     },
     {
      "type": "tape",
-     "wow_cents": 9.0,
+     "wow_cents": 16.2,
      "wow_hz": 0.5,
-     "flutter_cents": 3.0,
+     "flutter_cents": 4.5,
      "flutter_hz": 6.5,
-     "drift_cents": 4.0,
+     "drift_cents": 7.2,
      "seed": 17
     },
     {
      "type": "delay",
-     "time_ms": 331,
-     "feedback": 0.4,
-     "mix": 0.35200000000000004,
-     "lowpass_hz": 4200,
+     "time_ms": 330.9,
+     "feedback": 0.32,
+     "mix": 0.115,
+     "lowpass_hz": 2520,
      "highpass_hz": 380
     },
     {
      "type": "reverb",
-     "decay_s": 3.2,
-     "predelay_ms": 28,
+     "decay_s": 1.8,
+     "predelay_ms": 20,
      "damping": 0.4,
-     "mix": 0.42,
+     "mix": 0.21,
      "low_cut_hz": 320,
-     "high_cut_hz": 7500,
+     "high_cut_hz": 4725,
      "width": 1.0
     }
    ]
@@ -478,23 +478,23 @@
      "bands": [
       {
        "type": "hp",
-       "freq": 120
+       "freq": 168
       },
       {
        "type": "low_shelf",
        "freq": 260,
-       "gain_db": 1.0,
+       "gain_db": 0.0,
        "slope": 0.8
       },
       {
        "type": "high_shelf",
        "freq": 3000,
-       "gain_db": -3.5,
+       "gain_db": -8.0,
        "slope": 0.8
       },
       {
        "type": "lp",
-       "freq": 5200,
+       "freq": 2340,
        "q": 0.6
       }
      ]
@@ -509,35 +509,120 @@
     },
     {
      "type": "tape",
-     "wow_cents": 9.0,
+     "wow_cents": 16.2,
      "wow_hz": 0.5,
-     "flutter_cents": 3.0,
+     "flutter_cents": 4.5,
      "flutter_hz": 6.5,
-     "drift_cents": 6.0,
+     "drift_cents": 10.8,
      "seed": 31
     },
     {
      "type": "chorus",
-     "rate_hz": 0.22,
+     "rate_hz": 0.176,
      "depth_ms": 5.0,
      "delay_ms": 14.0,
-     "mix": 0.55,
+     "mix": 0.275,
      "voices": 2
     },
     {
      "type": "reverb",
-     "decay_s": 4.2,
-     "predelay_ms": 30,
+     "decay_s": 2.3,
+     "predelay_ms": 21,
      "damping": 0.6,
-     "mix": 0.52,
+     "mix": 0.26,
      "low_cut_hz": 220,
-     "high_cut_hz": 7500,
+     "high_cut_hz": 3375,
      "width": 1.0
     },
     {
      "type": "width",
      "width": 1.2,
      "bass_mono_hz": 200
+    }
+   ]
+  },
+  {
+   "id": "grave_bells",
+   "name": "Grave Bells",
+   "note": "A dark, dry music box with a slow drift in its pitch: the drill bell.",
+   "source": {
+    "pack": "vsco2ce",
+    "tier": "clean",
+    "mode": "pitched",
+    "options": {
+     "include": "^Percussion/Glock/",
+     "name_regex": "_(?P<note>[A-G][#b]?)(?P<oct>-?\\d+)(?:_|$)",
+     "octave_shift": 0,
+     "key_span": 4
+    }
+   },
+   "voice": {
+    "attack_s": 0.002,
+    "release_s": 0.48,
+    "highpass_hz": 320,
+    "dynamic_range_db": 28
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 450
+      },
+      {
+       "type": "peak",
+       "freq": 2600,
+       "gain_db": -1.0,
+       "q": 1.0
+      },
+      {
+       "type": "high_shelf",
+       "freq": 7000,
+       "gain_db": -6.0,
+       "slope": 0.8
+      },
+      {
+       "type": "lp",
+       "freq": 3400,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -27,
+     "ratio": 2.0,
+     "attack_ms": 12,
+     "release_ms": 150,
+     "knee_db": 6
+    },
+    {
+     "type": "tape",
+     "wow_cents": 12.0,
+     "wow_hz": 0.5,
+     "flutter_cents": 4.5,
+     "flutter_hz": 6.5,
+     "drift_cents": 18.0,
+     "seed": 17
+    },
+    {
+     "type": "delay",
+     "time_ms": 330.9,
+     "feedback": 0.25,
+     "mix": 0.1,
+     "lowpass_hz": 2520,
+     "highpass_hz": 380
+    },
+    {
+     "type": "reverb",
+     "decay_s": 2.2,
+     "predelay_ms": 20,
+     "damping": 0.4,
+     "mix": 0.22,
+     "low_cut_hz": 320,
+     "high_cut_hz": 4725,
+     "width": 1.0
     }
    ]
   }

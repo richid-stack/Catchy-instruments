@@ -2,7 +2,7 @@
  "name": "Amapiano Rhodes (jRhodes3d)",
  "genre": "amapiano",
  "type": "rhodes",
- "description": "A real 1977 Rhodes Mark I Stage 73 (jRhodes3d, Jeff Learman) for Amapiano, set up for dreamy, soothing playing: a dream patch with tape sway and a long room, the plain Stage 73, an auto-pan Suitcase, a worn lo-fi Tape Keys, a glassy Bell Rhodes and a swelling Rhodes Cloud pad. Echoes are a dotted eighth at 112 bpm. Private tier: the samples are non-commercial (CC BY-NC), so this builds only with --allow-private.",
+ "description": "A real 1977 Rhodes Mark I Stage 73 (jRhodes3d, Jeff Learman) for Amapiano, set up for dreamy, soothing playing: a dream patch with tape sway and a long room, the plain Stage 73, an auto-pan Suitcase, a worn lo-fi Tape Keys, a glassy Bell Rhodes and a swelling Rhodes Cloud pad. Echoes are a dotted eighth at 112 bpm. Private tier: the samples are non-commercial (CC BY-NC), so this builds only with --allow-private. Genre voicing: airy and jazzy, clear in the lows with a bright top, a wide medium room and quick chorus shimmer. Only in Amapiano: Jazz Rhodes.",
  "default_patch": "dream",
  "match_loudness": true,
  "target_rms_db": -22.0,
@@ -32,7 +32,7 @@
    },
    "voice": {
     "attack_s": 0.004,
-    "release_s": 0.7,
+    "release_s": 0.595,
     "highpass_hz": 60,
     "dynamic_range_db": 24,
     "loop_decay_s": 8.0
@@ -43,12 +43,12 @@
      "bands": [
       {
        "type": "hp",
-       "freq": 80
+       "freq": 96
       },
       {
        "type": "low_shelf",
        "freq": 240,
-       "gain_db": 1.5,
+       "gain_db": -0.5,
        "slope": 0.8
       },
       {
@@ -66,12 +66,18 @@
       {
        "type": "high_shelf",
        "freq": 4200,
-       "gain_db": -3.0,
+       "gain_db": 2.0,
        "slope": 0.8
       },
       {
+       "type": "peak",
+       "freq": 2800,
+       "gain_db": 1.0,
+       "q": 1.0
+      },
+      {
        "type": "lp",
-       "freq": 7200,
+       "freq": 9360,
        "q": 0.6
       }
      ]
@@ -93,37 +99,37 @@
     },
     {
      "type": "tape",
-     "wow_cents": 5.0,
+     "wow_cents": 4.0,
      "wow_hz": 0.5,
-     "flutter_cents": 2.5,
+     "flutter_cents": 1.2,
      "flutter_hz": 6.5,
-     "drift_cents": 4.0,
+     "drift_cents": 2.0,
      "seed": 11
     },
     {
      "type": "chorus",
-     "rate_hz": 0.38,
+     "rate_hz": 0.39,
      "depth_ms": 3.5,
      "delay_ms": 15.0,
-     "mix": 0.45,
+     "mix": 0.495,
      "voices": 2
     },
     {
      "type": "delay",
-     "time_ms": 402,
-     "feedback": 0.3,
-     "mix": 0.14,
-     "lowpass_hz": 2800,
+     "time_ms": 401.8,
+     "feedback": 0.27,
+     "mix": 0.105,
+     "lowpass_hz": 3640,
      "highpass_hz": 260
     },
     {
      "type": "reverb",
-     "decay_s": 2.2,
+     "decay_s": 2.08,
      "predelay_ms": 22,
      "damping": 0.55,
-     "mix": 0.38,
+     "mix": 0.323,
      "low_cut_hz": 240,
-     "high_cut_hz": 9000,
+     "high_cut_hz": 10800,
      "width": 1.0
     }
    ]
@@ -142,7 +148,7 @@
    },
    "voice": {
     "attack_s": 0.002,
-    "release_s": 0.45,
+    "release_s": 0.383,
     "highpass_hz": 55,
     "loop_decay_s": 8.0
    },
@@ -152,7 +158,7 @@
      "bands": [
       {
        "type": "hp",
-       "freq": 70
+       "freq": 84
       },
       {
        "type": "peak",
@@ -161,9 +167,15 @@
        "q": 0.9
       },
       {
+       "type": "peak",
+       "freq": 2800,
+       "gain_db": 1.0,
+       "q": 1.0
+      },
+      {
        "type": "high_shelf",
        "freq": 6000,
-       "gain_db": -1.0,
+       "gain_db": 4.0,
        "slope": 0.8
       }
      ]
@@ -185,12 +197,12 @@
     },
     {
      "type": "reverb",
-     "decay_s": 1.4,
+     "decay_s": 0.91,
      "predelay_ms": 14,
      "damping": 0.55,
-     "mix": 0.18,
+     "mix": 0.153,
      "low_cut_hz": 240,
-     "high_cut_hz": 9000,
+     "high_cut_hz": 10800,
      "width": 1.0
     }
    ]
@@ -209,7 +221,7 @@
    },
    "voice": {
     "attack_s": 0.003,
-    "release_s": 0.5,
+    "release_s": 0.425,
     "highpass_hz": 70,
     "dynamic_range_db": 26,
     "loop_decay_s": 8.0
@@ -220,23 +232,29 @@
      "bands": [
       {
        "type": "hp",
-       "freq": 85
+       "freq": 102
       },
       {
        "type": "low_shelf",
        "freq": 220,
-       "gain_db": 1.0,
+       "gain_db": -1.0,
        "slope": 0.8
       },
       {
        "type": "high_shelf",
        "freq": 4500,
-       "gain_db": -2.0,
+       "gain_db": 3.0,
        "slope": 0.8
       },
       {
+       "type": "peak",
+       "freq": 2800,
+       "gain_db": 1.0,
+       "q": 1.0
+      },
+      {
        "type": "lp",
-       "freq": 8200,
+       "freq": 10660,
        "q": 0.6
       }
      ]
@@ -258,18 +276,18 @@
     },
     {
      "type": "tremolo",
-     "rate_hz": 3.73,
+     "rate_hz": 3.733,
      "depth": 0.55,
      "pan": 1.0
     },
     {
      "type": "reverb",
-     "decay_s": 1.3,
+     "decay_s": 0.85,
      "predelay_ms": 12,
      "damping": 0.5,
-     "mix": 0.22,
+     "mix": 0.187,
      "low_cut_hz": 240,
-     "high_cut_hz": 9000,
+     "high_cut_hz": 10800,
      "width": 1.0
     }
    ]
@@ -288,7 +306,7 @@
    },
    "voice": {
     "attack_s": 0.004,
-    "release_s": 0.5,
+    "release_s": 0.425,
     "highpass_hz": 120,
     "dynamic_range_db": 20,
     "loop_decay_s": 8.0
@@ -299,7 +317,7 @@
      "bands": [
       {
        "type": "hp",
-       "freq": 180
+       "freq": 216
       },
       {
        "type": "peak",
@@ -310,12 +328,18 @@
       {
        "type": "high_shelf",
        "freq": 3200,
-       "gain_db": -4.0,
+       "gain_db": 1.0,
        "slope": 0.8
       },
       {
+       "type": "peak",
+       "freq": 2800,
+       "gain_db": 1.0,
+       "q": 1.0
+      },
+      {
        "type": "lp",
-       "freq": 4600,
+       "freq": 5980,
        "q": 0.7
       }
      ]
@@ -329,11 +353,11 @@
     },
     {
      "type": "tape",
-     "wow_cents": 11.0,
+     "wow_cents": 8.8,
      "wow_hz": 0.5,
-     "flutter_cents": 5.0,
+     "flutter_cents": 2.5,
      "flutter_hz": 6.5,
-     "drift_cents": 9.0,
+     "drift_cents": 4.5,
      "seed": 23
     },
     {
@@ -346,12 +370,12 @@
     },
     {
      "type": "reverb",
-     "decay_s": 1.5,
+     "decay_s": 0.98,
      "predelay_ms": 14,
      "damping": 0.8,
-     "mix": 0.2,
+     "mix": 0.17,
      "low_cut_hz": 300,
-     "high_cut_hz": 5500,
+     "high_cut_hz": 6600,
      "width": 1.0
     }
    ]
@@ -370,7 +394,7 @@
    },
    "voice": {
     "attack_s": 0.002,
-    "release_s": 0.9,
+    "release_s": 0.765,
     "highpass_hz": 200,
     "dynamic_range_db": 28,
     "loop_decay_s": 8.0
@@ -381,7 +405,7 @@
      "bands": [
       {
        "type": "hp",
-       "freq": 260
+       "freq": 312
       },
       {
        "type": "peak",
@@ -392,12 +416,18 @@
       {
        "type": "high_shelf",
        "freq": 6500,
-       "gain_db": 1.0,
+       "gain_db": 6.0,
        "slope": 0.8
       },
       {
+       "type": "peak",
+       "freq": 2800,
+       "gain_db": 1.0,
+       "q": 1.0
+      },
+      {
        "type": "lp",
-       "freq": 11000,
+       "freq": 13000,
        "q": 0.6
       }
      ]
@@ -412,28 +442,28 @@
     },
     {
      "type": "chorus",
-     "rate_hz": 0.5319999999999999,
+     "rate_hz": 0.546,
      "depth_ms": 2.5,
      "delay_ms": 13.0,
-     "mix": 0.3,
+     "mix": 0.33,
      "voices": 2
     },
     {
      "type": "delay",
-     "time_ms": 402,
-     "feedback": 0.38,
-     "mix": 0.3,
-     "lowpass_hz": 4200,
+     "time_ms": 401.8,
+     "feedback": 0.342,
+     "mix": 0.225,
+     "lowpass_hz": 5460,
      "highpass_hz": 380
     },
     {
      "type": "reverb",
-     "decay_s": 3.0,
+     "decay_s": 2.6,
      "predelay_ms": 28,
      "damping": 0.4,
-     "mix": 0.45,
+     "mix": 0.383,
      "low_cut_hz": 300,
-     "high_cut_hz": 11000,
+     "high_cut_hz": 13200,
      "width": 1.0
     }
    ]
@@ -464,23 +494,29 @@
      "bands": [
       {
        "type": "hp",
-       "freq": 110
+       "freq": 132
       },
       {
        "type": "low_shelf",
        "freq": 260,
-       "gain_db": 1.5,
+       "gain_db": -0.5,
        "slope": 0.8
       },
       {
        "type": "high_shelf",
        "freq": 3000,
-       "gain_db": -4.0,
+       "gain_db": 1.0,
        "slope": 0.8
       },
       {
+       "type": "peak",
+       "freq": 2800,
+       "gain_db": 1.0,
+       "q": 1.0
+      },
+      {
        "type": "lp",
-       "freq": 5200,
+       "freq": 6760,
        "q": 0.6
       }
      ]
@@ -502,35 +538,114 @@
     },
     {
      "type": "tape",
-     "wow_cents": 8.0,
+     "wow_cents": 6.4,
      "wow_hz": 0.5,
-     "flutter_cents": 3.0,
+     "flutter_cents": 1.5,
      "flutter_hz": 6.5,
-     "drift_cents": 6.0,
+     "drift_cents": 3.0,
      "seed": 37
     },
     {
      "type": "chorus",
-     "rate_hz": 0.26599999999999996,
+     "rate_hz": 0.273,
      "depth_ms": 5.0,
      "delay_ms": 18.0,
-     "mix": 0.6,
+     "mix": 0.66,
      "voices": 2
     },
     {
      "type": "reverb",
-     "decay_s": 4.0,
+     "decay_s": 3.25,
      "predelay_ms": 30,
      "damping": 0.6,
-     "mix": 0.55,
+     "mix": 0.468,
      "low_cut_hz": 220,
-     "high_cut_hz": 7500,
+     "high_cut_hz": 9000,
      "width": 1.0
     },
     {
      "type": "width",
      "width": 1.25,
      "bass_mono_hz": 200
+    }
+   ]
+  },
+  {
+   "id": "jazz",
+   "name": "Jazz Rhodes",
+   "note": "The plain Stage 73 pushed forward in the mids, with a short, clear room: jazzy chords.",
+   "source": {
+    "pack": "jrhodes3d",
+    "tier": "research-private",
+    "sfz": "jRhodes3d-mono-no-xfade.sfz",
+    "options": {
+     "sfz_volume": false
+    }
+   },
+   "voice": {
+    "attack_s": 0.002,
+    "release_s": 0.5,
+    "highpass_hz": 55,
+    "loop_decay_s": 8.0
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 84
+      },
+      {
+       "type": "peak",
+       "freq": 400,
+       "gain_db": -1.0,
+       "q": 0.9
+      },
+      {
+       "type": "peak",
+       "freq": 2800,
+       "gain_db": 1.0,
+       "q": 1.0
+      },
+      {
+       "type": "peak",
+       "freq": 1800,
+       "gain_db": 1.5,
+       "q": 0.9
+      },
+      {
+       "type": "high_shelf",
+       "freq": 6000,
+       "gain_db": 4.0,
+       "slope": 0.8
+      }
+     ]
+    },
+    {
+     "type": "saturation",
+     "drive_db": 2.0,
+     "ref_db": -14,
+     "bias": 0.08,
+     "mix": 0.3
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -24,
+     "ratio": 2.2,
+     "attack_ms": 12,
+     "release_ms": 140,
+     "knee_db": 6
+    },
+    {
+     "type": "reverb",
+     "decay_s": 1.4,
+     "predelay_ms": 14,
+     "damping": 0.55,
+     "mix": 0.18,
+     "low_cut_hz": 240,
+     "high_cut_hz": 10800,
+     "width": 1.0
     }
    ]
   }

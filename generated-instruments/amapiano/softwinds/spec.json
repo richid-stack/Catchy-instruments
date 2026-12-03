@@ -2,7 +2,7 @@
  "name": "Amapiano Soft Winds",
  "genre": "amapiano",
  "type": "softwinds",
- "description": "Soft, breathy winds for Amapiano from the CC0 VSCO 2 CE woodwinds: Breathy Flute, Pure Flute, Warm Clarinet, Dream Flute (tape sway, chorus and a long echo) and Flute Cloud (a slow-swelling pad). Echoes are a dotted eighth at 112 bpm. Held notes use long crossfaded loops and start where the sample reaches its steady level. Each key is level-balanced so the low register is as clear as the high.",
+ "description": "Soft, breathy winds for Amapiano from the CC0 VSCO 2 CE woodwinds: Breathy Flute, Pure Flute, Warm Clarinet, Dream Flute (tape sway, chorus and a long echo) and Flute Cloud (a slow-swelling pad). Echoes are a dotted eighth at 112 bpm. Held notes use long crossfaded loops and start where the sample reaches its steady level. Each key is level-balanced so the low register is as clear as the high. Genre voicing: airy and jazzy, clear in the lows with a bright top, a wide medium room and quick chorus shimmer. Only in Amapiano: Air Pad.",
  "default_patch": "flute",
  "match_loudness": true,
  "target_rms_db": -27.0,
@@ -39,7 +39,7 @@
    },
    "voice": {
     "attack_s": 0.07,
-    "release_s": 0.5,
+    "release_s": 0.425,
     "highpass_hz": 200
    },
    "fx": [
@@ -48,7 +48,7 @@
      "bands": [
       {
        "type": "hp",
-       "freq": 230
+       "freq": 276
       },
       {
        "type": "peak",
@@ -59,12 +59,18 @@
       {
        "type": "high_shelf",
        "freq": 6500,
-       "gain_db": -2.0,
+       "gain_db": 3.0,
        "slope": 0.8
       },
       {
+       "type": "peak",
+       "freq": 2800,
+       "gain_db": 1.0,
+       "q": 1.0
+      },
+      {
        "type": "lp",
-       "freq": 9500,
+       "freq": 11050,
        "q": 0.6
       }
      ]
@@ -84,20 +90,20 @@
     },
     {
      "type": "delay",
-     "time_ms": 402,
-     "feedback": 0.32,
-     "mix": 0.17,
-     "lowpass_hz": 3000,
+     "time_ms": 401.8,
+     "feedback": 0.288,
+     "mix": 0.12,
+     "lowpass_hz": 3900,
      "highpass_hz": 300
     },
     {
      "type": "reverb",
-     "decay_s": 2.0,
+     "decay_s": 1.95,
      "predelay_ms": 22,
      "damping": 0.55,
-     "mix": 0.3,
+     "mix": 0.255,
      "low_cut_hz": 240,
-     "high_cut_hz": 9000,
+     "high_cut_hz": 10800,
      "width": 1.0
     }
    ]
@@ -123,7 +129,7 @@
    },
    "voice": {
     "attack_s": 0.09,
-    "release_s": 0.6,
+    "release_s": 0.51,
     "highpass_hz": 200
    },
    "fx": [
@@ -132,7 +138,7 @@
      "bands": [
       {
        "type": "hp",
-       "freq": 230
+       "freq": 276
       },
       {
        "type": "peak",
@@ -143,12 +149,18 @@
       {
        "type": "high_shelf",
        "freq": 6500,
-       "gain_db": -2.5,
+       "gain_db": 2.5,
        "slope": 0.8
       },
       {
+       "type": "peak",
+       "freq": 2800,
+       "gain_db": 1.0,
+       "q": 1.0
+      },
+      {
        "type": "lp",
-       "freq": 9500,
+       "freq": 11050,
        "q": 0.6
       }
      ]
@@ -168,20 +180,20 @@
     },
     {
      "type": "delay",
-     "time_ms": 402,
-     "feedback": 0.32,
-     "mix": 0.136,
-     "lowpass_hz": 3000,
+     "time_ms": 401.8,
+     "feedback": 0.288,
+     "mix": 0.096,
+     "lowpass_hz": 3900,
      "highpass_hz": 300
     },
     {
      "type": "reverb",
-     "decay_s": 2.0,
+     "decay_s": 1.95,
      "predelay_ms": 22,
      "damping": 0.55,
-     "mix": 0.3,
+     "mix": 0.255,
      "low_cut_hz": 240,
-     "high_cut_hz": 9000,
+     "high_cut_hz": 10800,
      "width": 1.0
     }
    ]
@@ -207,7 +219,7 @@
    },
    "voice": {
     "attack_s": 0.06,
-    "release_s": 0.5,
+    "release_s": 0.425,
     "highpass_hz": 90
    },
    "fx": [
@@ -216,12 +228,12 @@
      "bands": [
       {
        "type": "hp",
-       "freq": 100
+       "freq": 120
       },
       {
        "type": "low_shelf",
        "freq": 220,
-       "gain_db": 1.0,
+       "gain_db": -1.0,
        "slope": 0.8
       },
       {
@@ -233,12 +245,18 @@
       {
        "type": "high_shelf",
        "freq": 4000,
-       "gain_db": -3.0,
+       "gain_db": 2.0,
        "slope": 0.8
       },
       {
+       "type": "peak",
+       "freq": 2800,
+       "gain_db": 1.0,
+       "q": 1.0
+      },
+      {
        "type": "lp",
-       "freq": 7500,
+       "freq": 9750,
        "q": 0.6
       }
      ]
@@ -253,20 +271,20 @@
     },
     {
      "type": "delay",
-     "time_ms": 402,
-     "feedback": 0.32,
-     "mix": 0.136,
-     "lowpass_hz": 3000,
+     "time_ms": 401.8,
+     "feedback": 0.288,
+     "mix": 0.096,
+     "lowpass_hz": 3900,
      "highpass_hz": 300
     },
     {
      "type": "reverb",
-     "decay_s": 1.6,
+     "decay_s": 1.69,
      "predelay_ms": 22,
      "damping": 0.55,
-     "mix": 0.28,
+     "mix": 0.238,
      "low_cut_hz": 240,
-     "high_cut_hz": 9000,
+     "high_cut_hz": 10800,
      "width": 1.0
     }
    ]
@@ -292,7 +310,7 @@
    },
    "voice": {
     "attack_s": 0.12,
-    "release_s": 1.2,
+    "release_s": 1.02,
     "highpass_hz": 220
    },
    "fx": [
@@ -301,7 +319,7 @@
      "bands": [
       {
        "type": "hp",
-       "freq": 250
+       "freq": 300
       },
       {
        "type": "peak",
@@ -312,12 +330,18 @@
       {
        "type": "high_shelf",
        "freq": 5500,
-       "gain_db": -3.0,
+       "gain_db": 2.0,
        "slope": 0.8
       },
       {
+       "type": "peak",
+       "freq": 2800,
+       "gain_db": 1.0,
+       "q": 1.0
+      },
+      {
        "type": "lp",
-       "freq": 7500,
+       "freq": 9750,
        "q": 0.6
       }
      ]
@@ -337,37 +361,37 @@
     },
     {
      "type": "tape",
-     "wow_cents": 6.0,
+     "wow_cents": 3.0,
      "wow_hz": 0.5,
-     "flutter_cents": 2.0,
+     "flutter_cents": 1.0,
      "flutter_hz": 6.5,
-     "drift_cents": 4.0,
+     "drift_cents": 2.0,
      "seed": 13
     },
     {
      "type": "chorus",
-     "rate_hz": 0.28,
+     "rate_hz": 0.42,
      "depth_ms": 3.5,
      "delay_ms": 15.0,
-     "mix": 0.35,
+     "mix": 0.385,
      "voices": 2
     },
     {
      "type": "delay",
-     "time_ms": 402,
-     "feedback": 0.4,
-     "mix": 0.272,
-     "lowpass_hz": 3600,
+     "time_ms": 401.8,
+     "feedback": 0.36,
+     "mix": 0.192,
+     "lowpass_hz": 4680,
      "highpass_hz": 350
     },
     {
      "type": "reverb",
-     "decay_s": 2.8,
+     "decay_s": 2.47,
      "predelay_ms": 28,
      "damping": 0.55,
-     "mix": 0.42,
+     "mix": 0.357,
      "low_cut_hz": 260,
-     "high_cut_hz": 9000,
+     "high_cut_hz": 10800,
      "width": 1.0
     }
    ]
@@ -404,23 +428,29 @@
      "bands": [
       {
        "type": "hp",
-       "freq": 180
+       "freq": 216
       },
       {
        "type": "low_shelf",
        "freq": 260,
-       "gain_db": 1.0,
+       "gain_db": -1.0,
        "slope": 0.8
       },
       {
        "type": "high_shelf",
        "freq": 3000,
-       "gain_db": -3.5,
+       "gain_db": 1.5,
        "slope": 0.8
       },
       {
+       "type": "peak",
+       "freq": 2800,
+       "gain_db": 1.0,
+       "q": 1.0
+      },
+      {
        "type": "lp",
-       "freq": 5000,
+       "freq": 6500,
        "q": 0.6
       }
      ]
@@ -435,16 +465,120 @@
     },
     {
      "type": "tape",
-     "wow_cents": 8.0,
+     "wow_cents": 4.0,
      "wow_hz": 0.5,
-     "flutter_cents": 2.5,
+     "flutter_cents": 1.2,
      "flutter_hz": 6.5,
-     "drift_cents": 5.0,
+     "drift_cents": 2.5,
      "seed": 29
     },
     {
      "type": "chorus",
-     "rate_hz": 0.2,
+     "rate_hz": 0.3,
+     "depth_ms": 5.0,
+     "delay_ms": 15.0,
+     "mix": 0.605,
+     "voices": 2
+    },
+    {
+     "type": "reverb",
+     "decay_s": 2.99,
+     "predelay_ms": 32,
+     "damping": 0.6,
+     "mix": 0.425,
+     "low_cut_hz": 240,
+     "high_cut_hz": 9000,
+     "width": 1.0
+    },
+    {
+     "type": "width",
+     "width": 0.9,
+     "bass_mono_hz": 220
+    }
+   ],
+   "balance": {
+    "window_s": 1.0
+   }
+  },
+  {
+   "id": "air_pad",
+   "name": "Air Pad",
+   "note": "A wide, airy flute pad with a shimmer: the open top of a piano-house chord bed.",
+   "source": {
+    "pack": "vsco2ce",
+    "tier": "clean",
+    "mode": "pitched",
+    "options": {
+     "include": "^Woodwinds/Flute/susNV/",
+     "loop": "long",
+     "loop_lengths_s": [
+      1.8,
+      1.2,
+      0.8
+     ],
+     "swell_skip_db": 6.0
+    }
+   },
+   "target_rms_db": -31.0,
+   "voice": {
+    "attack_s": 0.45,
+    "release_s": 2.6,
+    "highpass_hz": 150,
+    "lowpass_hz": 5000
+   },
+   "fx": [
+    {
+     "type": "eq",
+     "bands": [
+      {
+       "type": "hp",
+       "freq": 216
+      },
+      {
+       "type": "low_shelf",
+       "freq": 260,
+       "gain_db": -1.0,
+       "slope": 0.8
+      },
+      {
+       "type": "high_shelf",
+       "freq": 3000,
+       "gain_db": 1.5,
+       "slope": 0.8
+      },
+      {
+       "type": "peak",
+       "freq": 2800,
+       "gain_db": 1.0,
+       "q": 1.0
+      },
+      {
+       "type": "lp",
+       "freq": 6500,
+       "q": 0.6
+      }
+     ]
+    },
+    {
+     "type": "compressor",
+     "threshold_db": -29,
+     "ratio": 2.0,
+     "attack_ms": 30,
+     "release_ms": 240,
+     "knee_db": 8
+    },
+    {
+     "type": "tape",
+     "wow_cents": 4.0,
+     "wow_hz": 0.5,
+     "flutter_cents": 1.2,
+     "flutter_hz": 6.5,
+     "drift_cents": 2.5,
+     "seed": 29
+    },
+    {
+     "type": "chorus",
+     "rate_hz": 0.3,
      "depth_ms": 5.0,
      "delay_ms": 15.0,
      "mix": 0.55,
@@ -452,12 +586,12 @@
     },
     {
      "type": "reverb",
-     "decay_s": 3.6,
+     "decay_s": 4.0,
      "predelay_ms": 32,
      "damping": 0.6,
      "mix": 0.5,
      "low_cut_hz": 240,
-     "high_cut_hz": 7500,
+     "high_cut_hz": 9000,
      "width": 1.0
     },
     {
