@@ -188,6 +188,18 @@ Horns parts for it. Output goes to `generated-instruments/afrobeat/songs/golden-
 The first render, mastered with the same settings, measured -14.0 LUFS, -1.0 dB true peak, loudness range 9.3 LU and 0.2 dB lost in
 mono; the audio uses private-tier samples and stays with the owner.
 
+`instrument-builder/song_afrobeat_sunrise.py` writes "Highlife Sunrise" (working title), a second Afrobeat song written to be different
+and cleaner after the owner found the first one had "too many things off": 104 bpm in E minor, 52 bars (2:00, 2:13 with the tail) as
+intro 4, verse A 8, hook 8, verse B 8, hook 8, breakdown 4, hook 8 and outro 4. It has nine parts instead of twelve, each with one job.
+The verses move one chord every two bars (Em7 Am7 C D), the hook is one repeated rhythm over C D Em7 G C D Bm7 Em7, and the Sunny Pan
+carries it (the flute and the Burna Boy guitar double it an octave apart from the second hook). The bass is read off the kick of the groove
+under it (DAME in the verses, YGANA in the hooks), so every bass note lands on a kick. The strings only play in the hooks, the
+breakdown and the second half of verse B, and the horns only in the last hook. `--check` runs `find_clashes()`, which lists any two
+parts sounding a minor second or minor ninth together; the committed song has none. The Afrobeat all-in-one gained a Pan part on
+channel 13. Output goes to `generated-instruments/afrobeat/songs/highlife-sunrise/`. The first render, mastered with the same
+settings, measured -14.1 LUFS, -1.0 dB true peak and 0.3 dB gained in mono, with the lead 5 to 6 dB under the drums in the verses and
+the first hook; the audio stays with the owner.
+
 **Drum kits with velocity layers.** A kit slot can set `layers`: the softest hits of the matching files go to the lowest
 velocity layer and the loudest to the highest, each layer with its own round robins and the same level, so velocity changes
 the sound as well as the loudness. `generated-instruments/afrobeat/drums` uses it on a kick, snares, toms, agogo bells, congas,

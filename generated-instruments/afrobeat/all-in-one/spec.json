@@ -1,7 +1,7 @@
 {
  "name": "Afrobeat All-in-One",
  "genre": "afrobeat",
- "description": "The whole Afrobeat set in one instrument: modern drums and percussion, live drums, bass (with a sub layer), guitar from real Afrobeats stems (muted riff, licks, melody), sampled guitar, keys and horns. Every patch is here, named by instrument (Drums: Afrobeats Kit, Bass: Soft Finger...), and the parts play a full band from one MIDI file: channel 10 drums, 1 bass, 2 guitar, 3 keys (a real Rhodes, dreamy), 4 the hook line, 5 licks, 6 melody. Strings play a warm string pad on channel 7, then Highlife Marimba on channel 8, Dream Flute on 9, Bounce Upright on 11 and the Horn Section on 12 (the full song \"Golden Hour Accra\" uses all twelve parts). Rhodes has six patches: Dream Rhodes, Stage 73, Suitcase, Tape Keys, Bell Rhodes and Rhodes Cloud. Mallets and Bells (Dream Vibes, Steel Pan, Warm Marimba, Soft Xylophone, Music Box, Pan Cloud, and Afrobeat's own Highlife Marimba and Sunny Pan) is included. Soft Winds (Breathy Flute, Pure Flute, Warm Clarinet, Dream Flute, Flute Cloud) is included. Soft Keys (Felt Upright, Upright, Dream Piano, Lo-fi Upright, and Afrobeat's own Bounce Upright) is included.",
+ "description": "The whole Afrobeat set in one instrument: modern drums and percussion, live drums, bass (with a sub layer), guitar from real Afrobeats stems (muted riff, licks, melody), sampled guitar, keys and horns. Every patch is here, named by instrument (Drums: Afrobeats Kit, Bass: Soft Finger...), and the parts play a full band from one MIDI file: channel 10 drums, 1 bass, 2 guitar, 3 keys (a real Rhodes, dreamy), 4 the hook line, 5 licks, 6 melody. Strings play a warm string pad on channel 7, then Highlife Marimba on channel 8, Dream Flute on 9, Bounce Upright on 11, the Horn Section on 12 and Sunny Pan on 13 (the full song \"Golden Hour Accra\" uses twelve of these parts, and \"Highlife Sunrise\" uses nine, with the pan out front). Rhodes has six patches: Dream Rhodes, Stage 73, Suitcase, Tape Keys, Bell Rhodes and Rhodes Cloud. Mallets and Bells (Dream Vibes, Steel Pan, Warm Marimba, Soft Xylophone, Music Box, Pan Cloud, and Afrobeat's own Highlife Marimba and Sunny Pan) is included. Soft Winds (Breathy Flute, Pure Flute, Warm Clarinet, Dream Flute, Flute Cloud) is included. Soft Keys (Felt Upright, Upright, Dream Piano, Lo-fi Upright, and Afrobeat's own Bounce Upright) is included.",
  "instruments": [
   {
    "dir": "drums",
@@ -128,6 +128,13 @@
      "part": "highlife",
      "demo": "songs/golden-hour-accra/marimba.mid",
      "target_lufs": -27.5
+    },
+    {
+     "name": "Pan",
+     "channel": 12,
+     "part": "sun_pan",
+     "demo": "songs/highlife-sunrise/pan.mid",
+     "target_lufs": -23.5
     }
    ]
   },

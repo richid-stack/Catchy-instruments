@@ -1,0 +1,173 @@
+{
+ "title": "Highlife Sunrise (working title)",
+ "genre": "Afrobeat",
+ "bpm": 104.0,
+ "key": "E minor",
+ "bars": 52,
+ "seconds": 120.0,
+ "sections": [
+  {
+   "name": "intro",
+   "bars": 4,
+   "first_bar": 1,
+   "start_s": 0.0,
+   "chords": [
+    "C",
+    "D",
+    "Em7",
+    "Em7"
+   ]
+  },
+  {
+   "name": "verse_a",
+   "bars": 8,
+   "first_bar": 5,
+   "start_s": 9.2,
+   "chords": [
+    "Em7",
+    "Em7",
+    "Am7",
+    "Am7",
+    "C",
+    "C",
+    "D",
+    "D"
+   ]
+  },
+  {
+   "name": "hook_1",
+   "bars": 8,
+   "first_bar": 13,
+   "start_s": 27.7,
+   "chords": [
+    "C",
+    "D",
+    "Em7",
+    "G",
+    "C",
+    "D",
+    "Bm7",
+    "Em7"
+   ]
+  },
+  {
+   "name": "verse_b",
+   "bars": 8,
+   "first_bar": 21,
+   "start_s": 46.2,
+   "chords": [
+    "Em7",
+    "Em7",
+    "Am7",
+    "Am7",
+    "C",
+    "C",
+    "D",
+    "D"
+   ]
+  },
+  {
+   "name": "hook_2",
+   "bars": 8,
+   "first_bar": 29,
+   "start_s": 64.6,
+   "chords": [
+    "C",
+    "D",
+    "Em7",
+    "G",
+    "C",
+    "D",
+    "Bm7",
+    "Em7"
+   ]
+  },
+  {
+   "name": "breakdown",
+   "bars": 4,
+   "first_bar": 37,
+   "start_s": 83.1,
+   "chords": [
+    "Am7",
+    "Bm7",
+    "C",
+    "D"
+   ]
+  },
+  {
+   "name": "hook_3",
+   "bars": 8,
+   "first_bar": 41,
+   "start_s": 92.3,
+   "chords": [
+    "C",
+    "D",
+    "Em7",
+    "G",
+    "C",
+    "D",
+    "Bm7",
+    "Em7"
+   ]
+  },
+  {
+   "name": "outro",
+   "bars": 4,
+   "first_bar": 49,
+   "start_s": 110.8,
+   "chords": [
+    "Em7",
+    "Am7",
+    "Em7",
+    "Em7"
+   ]
+  }
+ ],
+ "parts": {
+  "bass": {
+   "midi_channel": 1,
+   "part": "Bass",
+   "patch": "bass.finger_sub"
+  },
+  "guitar": {
+   "midi_channel": 2,
+   "part": "Guitar",
+   "patch": "guitar-loops.afro_mutes"
+  },
+  "keys": {
+   "midi_channel": 3,
+   "part": "Keys",
+   "patch": "rhodes.dream"
+  },
+  "melody": {
+   "midi_channel": 6,
+   "part": "Melody",
+   "patch": "guitar-loops.burna_melody"
+  },
+  "strings": {
+   "midi_channel": 7,
+   "part": "Strings",
+   "patch": "strings.pad_warm"
+  },
+  "flute": {
+   "midi_channel": 9,
+   "part": "Flute",
+   "patch": "softwinds.dream"
+  },
+  "drums": {
+   "midi_channel": 10,
+   "part": "Drums",
+   "patch": "drums.kit"
+  },
+  "horns": {
+   "midi_channel": 12,
+   "part": "Horns",
+   "patch": "horns.section"
+  },
+  "pan": {
+   "midi_channel": 13,
+   "part": "Pan",
+   "patch": "mallets.sun_pan"
+  }
+ }
+}
