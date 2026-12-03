@@ -1,0 +1,200 @@
+{
+ "title": "Golden Hour Accra (working title)",
+ "genre": "Afrobeat",
+ "bpm": 104.0,
+ "key": "C major",
+ "bars": 56,
+ "seconds": 129.2,
+ "sections": [
+  {
+   "name": "intro",
+   "bars": 4,
+   "first_bar": 1,
+   "start_s": 0.0,
+   "chords": [
+    "C",
+    "G",
+    "Am",
+    "F"
+   ]
+  },
+  {
+   "name": "verse_a",
+   "bars": 8,
+   "first_bar": 5,
+   "start_s": 9.2,
+   "chords": [
+    "C",
+    "G",
+    "Am",
+    "F",
+    "C",
+    "G",
+    "Am",
+    "F"
+   ]
+  },
+  {
+   "name": "pre",
+   "bars": 4,
+   "first_bar": 13,
+   "start_s": 27.7,
+   "chords": [
+    "Dm7",
+    "Em7",
+    "F",
+    "G"
+   ]
+  },
+  {
+   "name": "hook_1",
+   "bars": 8,
+   "first_bar": 17,
+   "start_s": 36.9,
+   "chords": [
+    "Am",
+    "F",
+    "C",
+    "G",
+    "Am",
+    "F",
+    "G",
+    "C"
+   ]
+  },
+  {
+   "name": "verse_b",
+   "bars": 8,
+   "first_bar": 25,
+   "start_s": 55.4,
+   "chords": [
+    "C",
+    "G",
+    "Am",
+    "F",
+    "Dm7",
+    "Em7",
+    "F",
+    "G"
+   ]
+  },
+  {
+   "name": "hook_2",
+   "bars": 8,
+   "first_bar": 33,
+   "start_s": 73.8,
+   "chords": [
+    "Am",
+    "F",
+    "C",
+    "G",
+    "Am",
+    "F",
+    "G",
+    "C"
+   ]
+  },
+  {
+   "name": "breakdown",
+   "bars": 4,
+   "first_bar": 41,
+   "start_s": 92.3,
+   "chords": [
+    "F",
+    "Em7",
+    "Dm7",
+    "G"
+   ]
+  },
+  {
+   "name": "hook_3",
+   "bars": 8,
+   "first_bar": 45,
+   "start_s": 101.5,
+   "chords": [
+    "Am",
+    "F",
+    "C",
+    "G",
+    "Am",
+    "F",
+    "G",
+    "C"
+   ]
+  },
+  {
+   "name": "outro",
+   "bars": 4,
+   "first_bar": 53,
+   "start_s": 120.0,
+   "chords": [
+    "C",
+    "G",
+    "Am",
+    "C"
+   ]
+  }
+ ],
+ "parts": {
+  "bass": {
+   "midi_channel": 1,
+   "part": "Bass",
+   "patch": "bass.finger_sub"
+  },
+  "guitar": {
+   "midi_channel": 2,
+   "part": "Guitar",
+   "patch": "guitar-loops.afro_mutes"
+  },
+  "keys": {
+   "midi_channel": 3,
+   "part": "Keys",
+   "patch": "rhodes.dream"
+  },
+  "hook": {
+   "midi_channel": 4,
+   "part": "Hook",
+   "patch": "piano.pianet"
+  },
+  "lick": {
+   "midi_channel": 5,
+   "part": "Lick",
+   "patch": "guitar-loops.afro_licks"
+  },
+  "melody": {
+   "midi_channel": 6,
+   "part": "Melody",
+   "patch": "guitar-loops.burna_melody"
+  },
+  "strings": {
+   "midi_channel": 7,
+   "part": "Strings",
+   "patch": "strings.pad_warm"
+  },
+  "marimba": {
+   "midi_channel": 8,
+   "part": "Marimba",
+   "patch": "mallets.highlife"
+  },
+  "flute": {
+   "midi_channel": 9,
+   "part": "Flute",
+   "patch": "softwinds.dream"
+  },
+  "drums": {
+   "midi_channel": 10,
+   "part": "Drums",
+   "patch": "drums.kit"
+  },
+  "piano": {
+   "midi_channel": 11,
+   "part": "Piano",
+   "patch": "softkeys.bounce"
+  },
+  "horns": {
+   "midi_channel": 12,
+   "part": "Horns",
+   "patch": "horns.section"
+  }
+ }
+}

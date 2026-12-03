@@ -177,6 +177,17 @@ WAV, all the same length and at the mix's scale, so they add up to the mix sampl
 samples (the Tane Voyage harvests and jRhodes3d), so it stays with the owner. `python3 -I audio-engine/master.py --preset warm --lufs -14
 --ceiling -1` masters the mix (the first one measured -14.0 LUFS, -1.0 dB true peak, loudness range 8.7 LU, 0.3 dB lost in mono).
 
+`instrument-builder/song_afrobeat.py` writes "Golden Hour Accra" (working title), the first full Afrobeat song: 104 bpm, C major, 56 bars
+(2:09, 2:22 with the tail) as intro 4, verse A 8, pre 4, hook 8, verse B 8, hook 8, breakdown 4, hook 8 and outro 4. The drums are
+the real Afrobeats grooves read from the Surge stems (DELULU as the spine, PAULA in verse B, EMPTY hats, YGANA congas, DAME's second
+snare), the bass plays on that groove's kick, the guitar plays its palm-muted 3+3+2 riff, and the Highlife Marimba plays a figure that sits
+between the guitar's notes. The verses are I-V-vi-IV, the hook vi-IV-I-V, with a ii-iii-IV-V climb into each hook. The parts come in
+one by one (strings in the pre, the Horn Section in the second hook, the flute and a full-strength hook in the last one) and the
+drums drop out for the breakdown. Twelve parts on twelve channels; the Afrobeat all-in-one gained Marimba, Flute, Bounce Upright and
+Horns parts for it. Output goes to `generated-instruments/afrobeat/songs/golden-hour-accra/` (per-part MIDI, `band.mid`, `song.json`).
+The first render, mastered with the same settings, measured -14.0 LUFS, -1.0 dB true peak, loudness range 9.3 LU and 0.2 dB lost in
+mono; the audio uses private-tier samples and stays with the owner.
+
 **Drum kits with velocity layers.** A kit slot can set `layers`: the softest hits of the matching files go to the lowest
 velocity layer and the loudest to the highest, each layer with its own round robins and the same level, so velocity changes
 the sound as well as the loudness. `generated-instruments/afrobeat/drums` uses it on a kick, snares, toms, agogo bells, congas,

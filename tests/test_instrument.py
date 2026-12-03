@@ -2641,5 +2641,134 @@ class VelvetHoursSongTests(unittest.TestCase):
         self.assertEqual(by_name["Piano"]["demo"], "songs/velvet-hours/piano.mid")
 
 
+class GoldenHourAccraSongTests(unittest.TestCase):
+    """The first full Afrobeat song: structure, real grooves, locked bass, interlocking parts and the committed MIDI."""
+
+    root = ROOT / "generated-instruments" / "afrobeat"
+
+    @classmethod
+    def setUpClass(cls):
+        import song_afrobeat
+        cls.sa = song_afrobeat
+        cls.song = song_afrobeat.Song()
+        cls.parts = cls.song.build()
+
+    def span(self, section):
+        return self.song.bar[section] * 4.0, (self.song.bar[section] + dict(self.sa.SECTIONS)[section]) * 4.0
+
+    def notes_in(self, part, section):
+        lo, hi = self.span(section)                                                          # the humanising can put a downbeat a few ms early
+        return [n for n in self.parts[part] if lo - 0.05 <= n[0] < hi - 0.05]
+
+    def test_sections_make_fifty_six_bars_at_104_bpm(self):
+        sa = self.sa
+        self.assertEqual([n for _, n in sa.SECTIONS], [4, 8, 4, 8, 8, 8, 4, 8, 4])
+        self.assertEqual(self.song.bars, 56)
+        self.assertAlmostEqual(self.song.bars * 4 * 60.0 / sa.BPM, 129.2, delta=0.1)
+        for name, n in sa.SECTIONS:
+            self.assertEqual(len(sa.PROGRESSION[name]), n, name)
+        self.assertEqual(sa.PROGRESSION["verse_a"][:4], ["C", "G", "Am", "F"])              # I V vi IV in the verse ...
+        self.assertEqual(sa.PROGRESSION["hook_1"][:4], ["Am", "F", "C", "G"])               # ... vi IV I V in the hook
+        self.assertEqual(sa.PROGRESSION["hook_1"][-1], "C")                                 # the second statement lands on I
+        self.assertEqual(sa.PROGRESSION["pre"], ["Dm7", "Em7", "F", "G"])                   # the climb into the hook
+        self.assertEqual(sa.PROGRESSION["outro"][-1], "C")
+
+    def test_the_drums_are_the_real_delulu_groove_and_the_bass_plays_on_its_kick(self):
+        from afrobeats_grooves import GROOVES
+        kick_rows = GROOVES["delulu"]["roles"]["Kick"]["rows"]
+        lo, _ = self.span("verse_a")
+        for bar in range(4):
+            want = [step / 4.0 for step, ch in enumerate(kick_rows[bar]) if ch != "."]
+            got = sorted(n[0] - lo - bar * 4.0 for n in self.parts["drums"] if n[2] == 36 and bar * 4.0 - 0.05 <= n[0] - lo < bar * 4.0 + 3.95)
+            self.assertEqual(len(got), len(want), bar)
+            self.assertTrue(all(abs(g - w) < 0.05 for g, w in zip(got, want)), (bar, got, want))
+        self.assertTrue(all(36 <= n[2] <= 71 for n in self.parts["drums"]))                  # inside the Afrobeat kit
+        bass_onsets = [n[0] - lo for n in self.notes_in("bass", "verse_a") if n[0] - lo < 4.0]
+        for beat in (0.0, 1.5, 2.0):                                                        # beat 1, the "and" of 2, beat 3: the kick's places
+            self.assertTrue(any(abs(b - beat) < 0.05 for b in bass_onsets), (beat, bass_onsets))
+
+    def test_the_parts_come_and_go(self):
+        bar = self.song.bar
+        first = lambda part: min(n[0] for n in self.parts[part]) / 4.0     # noqa: E731
+        self.assertEqual(first("guitar"), 0.0 + min(n[0] for n in self.parts["guitar"]) / 4.0)
+        self.assertLess(first("guitar"), 0.1)                                               # the guitar opens the song
+        lo_i, hi_i = self.span("intro")
+        self.assertFalse([n for n in self.parts["drums"] if lo_i <= n[0] < hi_i - 0.05 and n[2] in (36, 38, 39)])    # no kick or snare in the intro
+        self.assertGreater(first("bass"), bar["verse_a"] - 0.02)
+        self.assertGreater(first("strings"), bar["pre"] - 0.02)
+        self.assertGreater(first("horns"), bar["hook_2"] - 0.02)                              # the horns arrive in the second hook ...
+        self.assertTrue(self.notes_in("horns", "hook_3"))                                   # ... and stay
+        self.assertFalse(self.notes_in("horns", "hook_1") + self.notes_in("horns", "verse_b"))
+        self.assertTrue(all(n[2] not in (36, 38, 39) for n in self.notes_in("drums", "breakdown") if n[0] < self.span("breakdown")[1] - 2.0))
+        self.assertEqual(len(self.notes_in("bass", "breakdown")), 3)                        # the bass is out until the last bar
+        self.assertTrue(self.notes_in("flute", "hook_3"))
+        self.assertFalse(self.notes_in("flute", "hook_1"))
+        self.assertFalse([n for n in self.notes_in("marimba", "verse_b") if n[0] < self.span("verse_b")[0] + 8.0])   # the marimba waits two bars
+
+    def test_the_hook_melody_is_doubled_an_octave_down_and_stays_in_the_pentatonic_and_the_chord(self):
+        hook = {(n[0], n[2]) for n in self.notes_in("hook", "hook_1")}
+        melody = {(n[0], n[2] + 12) for n in self.notes_in("melody", "hook_1")}
+        self.assertEqual({(round(t, 1), k) for t, k in hook}, {(round(t, 1), k) for t, k in melody})
+        diatonic = {0, 2, 4, 5, 7, 9, 11}                                                   # C major
+        self.assertTrue(all(n[2] % 12 in diatonic for n in self.notes_in("hook", "hook_1")))
+        lo, _ = self.span("hook_1")
+        for bar in (3, 7):                                                                  # each statement ends on a chord tone
+            last = max((n for n in self.notes_in("hook", "hook_1") if bar * 4.0 <= n[0] - lo < bar * 4.0 + 4.0), key=lambda n: n[0])
+            chord_pcs = {k % 12 for k in self.sa.CHORD[self.sa.PROGRESSION["hook_1"][bar]]["v"]}
+            self.assertIn(last[2] % 12, chord_pcs, bar)
+        self.assertFalse([n for n in self.notes_in("hook", "hook_1") if abs(n[0] % 4.0) < 0.2])    # rests on beat 1: it enters on the "and"
+
+    def test_the_marimba_figure_sits_between_the_guitar_notes(self):
+        sa = self.sa
+        guitar_grid = {step * 0.25 for step in sa.RHYTHM_A}
+        marimba = {b for b, _, _ in sa.MARIMBA_FIGURE}
+        self.assertLessEqual(len(marimba & guitar_grid), 1)
+
+    def test_every_part_stays_inside_its_patch_range(self):
+        path = self.root / "all-in-one" / "instrument.private.json"
+        if not path.exists():
+            self.skipTest("the private all-in-one is not built here")
+        with open(path, encoding="utf-8") as f:
+            man = json.load(f)
+        patches = {p["id"]: p for p in man["patches"]}
+        names = {v[0]: k for k, v in self.sa.PARTS.items()}
+        stacks = {"bass.finger_sub": (29, 63), "horns.section": (55, 80)}                   # stacked patches: the narrowest layer, sax, trumpet and a trombone an octave down
+        for part in man["parts"]:
+            notes = self.parts[names[part["name"]]]
+            zones = patches[part["patch"]].get("zones")
+            lo, hi = (min(z["lk"] for z in zones), max(z["hk"] for z in zones)) if zones else stacks[part["patch"]]
+            self.assertTrue(notes, part["name"])
+            self.assertTrue(all(lo <= n[2] <= hi for n in notes), (part["name"], lo, hi, min(n[2] for n in notes), max(n[2] for n in notes)))
+            self.assertTrue(all(n[0] >= 0 and 1 <= n[3] <= 127 for n in notes), part["name"])
+
+    def test_it_is_deterministic_and_matches_the_committed_files(self):
+        again = self.sa.Song().build()
+        self.assertEqual(again, self.parts)
+        out = self.root / "songs" / "golden-hour-accra"
+        with open(out / "song.json", encoding="utf-8") as f:
+            sheet = json.load(f)
+        self.assertEqual((sheet["bpm"], sheet["key"], sheet["bars"]), (104.0, "C major", 56))
+        self.assertEqual([s["name"] for s in sheet["sections"]], [n for n, _ in self.sa.SECTIONS])
+        self.assertEqual(sheet["parts"]["horns"]["patch"], "horns.section")
+        self.assertEqual(sheet["parts"]["horns"]["midi_channel"], 12)
+        for name, notes in self.parts.items():
+            self.assertEqual(len(notes_from_midi(read_midi(out / f"{name}.mid"))), len(notes), name)
+        band = notes_from_midi(read_midi(out / "band.mid"))
+        self.assertEqual(len(band), sum(len(n) for n in self.parts.values()))
+        self.assertEqual(sorted({n.channel for n in band}), sorted(self.sa.CHANNELS.values()))
+
+    def test_the_all_in_one_plays_the_song_on_twelve_distinct_channels(self):
+        with open(self.root / "all-in-one" / "spec.json", encoding="utf-8") as f:
+            spec = json.load(f)
+        parts = [p for i in spec["instruments"] for p in i["parts"]]
+        self.assertEqual(len(parts), 12)
+        self.assertEqual(sorted(p["channel"] for p in parts), sorted(self.sa.CHANNELS.values()))
+        by_name = {p["name"]: p for p in parts}
+        for name in ("Marimba", "Flute", "Piano", "Horns"):
+            self.assertEqual(by_name[name]["demo"], f"songs/golden-hour-accra/{name.lower()}.mid")
+        for p in parts:
+            self.assertTrue((self.root / p["demo"]).exists(), p["demo"])
+
+
 if __name__ == "__main__":
     unittest.main()
