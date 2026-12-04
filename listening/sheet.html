@@ -1,0 +1,370 @@
+<title>Afrobeat Listening Sheet</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: one calm column. A bar that stays on screen (jump, filter, progress, copy), then the sounds grouped by kind;
+   each sound is a row with play, level, a verdict, issue chips and a free note. */
+:root {
+  --bg: #12100E; --surface: #1B1816; --surface-2: #231F1C; --line: #2F2A26; --line-strong: #453D37;
+  --text: #F1E9DF; --muted: #A89B8E; --accent: #E27396; --on-accent: #12100E;
+  --keep: #7DC9A0; --work: #E8A33D; --cut: #F08A8A;
+  --font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --display: "Space Grotesk", Inter, system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #FBF7F2; --surface: #FFFFFF; --surface-2: #F4EEE7; --line: #E6DDD2; --line-strong: #CFC3B5;
+    --text: #231E1A; --muted: #6B5F54; --accent: #C2456E; --on-accent: #FFFFFF;
+    --keep: #1F7A4D; --work: #9A5F00; --cut: #B33A3A; color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #FBF7F2; --surface: #FFFFFF; --surface-2: #F4EEE7; --line: #E6DDD2; --line-strong: #CFC3B5;
+  --text: #231E1A; --muted: #6B5F54; --accent: #C2456E; --on-accent: #FFFFFF;
+  --keep: #1F7A4D; --work: #9A5F00; --cut: #B33A3A; color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 var(--font); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); }
+.wrap { max-width: 860px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+button, select, textarea, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+h1 { font: 600 28px/1.15 var(--display); margin: 0 0 8px; text-wrap: balance; }
+.lead { color: var(--muted); max-width: 62ch; margin: 0 0 20px; }
+.eyebrow { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); border-block: 1px solid var(--line); padding-block: 10px; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.bar label { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+.bar select { height: 34px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--surface); padding: 0 8px; max-width: 100%; }
+.count { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-left: auto; }
+.count b { color: var(--text); font-weight: 500; }
+.btn { height: 34px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--surface); font-weight: 500; font-size: 13px; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.state { font-size: 12px; color: var(--muted); padding-top: 8px; min-height: 28px; }
+.state.bad { color: var(--cut); }
+#copy-fallback { width: 100%; min-height: 140px; margin-top: 8px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--surface); padding: 10px; font-family: var(--mono); font-size: 12px; }
+
+section.group { padding-top: 28px; scroll-margin-top: 110px; }
+section.group > h2 { font: 600 18px/1.2 var(--display); margin: 0 0 4px; }
+.group-sub { color: var(--muted); font-size: 12px; margin: 0 0 12px; }
+ul.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+
+li.row { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 14px; }
+li.row.playing { border-color: var(--accent); }
+.play { grid-row: 1 / span 2; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface-2); display: grid; place-items: center; align-self: start; }
+.play:hover { border-color: var(--accent); }
+.playing .play { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.play svg { width: 16px; height: 16px; fill: currentColor; }
+.play .i-pause { display: none; }
+.playing .play .i-play { display: none; }
+.playing .play .i-pause { display: block; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; min-width: 0; }
+.name { font-weight: 600; font-size: 15px; }
+.pid { font: 400 11px var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+.what { color: var(--muted); font-size: 12px; min-width: 0; }
+.meter { display: flex; align-items: center; gap: 8px; font: 400 11px var(--mono); color: var(--muted); margin-left: auto; }
+.meter .track { width: 84px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.meter .track i { display: block; height: 100%; background: var(--muted); }
+.prog { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; margin-top: 8px; }
+.prog i { display: block; height: 100%; width: 0; background: var(--accent); }
+.err { color: var(--cut); font-size: 12px; margin-top: 6px; }
+details { margin-top: 6px; }
+details summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+details p { margin: 6px 0 0; font-size: 12px; color: var(--muted); max-width: 70ch; }
+
+.rate { grid-column: 2; display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.verdicts { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 10px; overflow: hidden; align-self: flex-start; max-width: 100%; }
+.verdicts button { height: 34px; padding: 0 14px; background: var(--surface); border: 0; border-right: 1px solid var(--line-strong); font-size: 13px; color: var(--muted); }
+.verdicts button:last-child { border-right: 0; }
+.verdicts button[aria-pressed="true"][data-v="keep"] { background: var(--keep); color: var(--bg); font-weight: 600; }
+.verdicts button[aria-pressed="true"][data-v="work"] { background: var(--work); color: var(--bg); font-weight: 600; }
+.verdicts button[aria-pressed="true"][data-v="cut"] { background: var(--cut); color: var(--bg); font-weight: 600; }
+:root[data-theme="light"] .verdicts button[aria-pressed="true"] { color: #fff; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .verdicts button[aria-pressed="true"] { color: #fff; } }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { height: 28px; padding: 0 11px; border-radius: 14px; border: 1px solid var(--line-strong); background: transparent; font-size: 12px; color: var(--muted); }
+.chips button[aria-pressed="true"] { background: var(--surface-2); border-color: var(--accent); color: var(--text); }
+textarea.note { width: 100%; min-height: 44px; resize: vertical; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--bg); padding: 8px 10px; }
+textarea.note::placeholder { color: var(--muted); opacity: .8; }
+.empty { padding: 32px 0; color: var(--muted); }
+@media (max-width: 560px) {
+  .meter { margin-left: 0; width: 100%; }
+  li.row { grid-template-columns: 40px minmax(0, 1fr); padding: 12px; }
+  .play { width: 40px; height: 40px; }
+  .count { margin-left: 0; width: 100%; }
+}
+@media (prefers-reduced-motion: no-preference) { .prog i { transition: width .2s linear; } }
+</style>
+
+<div class="wrap">
+  <div class="eyebrow">Catchy Instruments &middot; Afrobeat &middot; 104 bpm, E minor</div>
+  <h1>Afrobeat Listening Sheet</h1>
+  <p class="lead">Every sound plays one short phrase over Em7, Am7, C and D, at its own level, so you can hear what stands out: too dull, too short, too loud. Press play, mark it Keep, Needs work or Cut, tick what is wrong, and write anything you like. Your marks are saved on this page.</p>
+
+  <div class="bar" id="bar">
+    <label>Go to <select id="jump" aria-label="Jump to a group of sounds"></select></label>
+    <label>Show <select id="filter" aria-label="Filter the sounds">
+      <option value="all">All sounds</option><option value="todo">Not marked yet</option><option value="keep">Keep as is</option>
+      <option value="work">Needs work</option><option value="cut">Cut it</option></select></label>
+    <label><input type="checkbox" id="auto"> Play on to the next</label>
+    <button class="btn primary" id="copy" type="button">Copy my notes</button>
+    <span class="count" id="count" aria-live="polite"></span>
+  </div>
+  <div class="state" id="state" aria-live="polite"></div>
+  <textarea id="copy-fallback" hidden readonly aria-label="Your notes, select all and copy"></textarea>
+
+  <div id="groups"><p class="empty" id="loading">Loading the sounds&hellip;</p></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var ISSUES = [["dull", "Too dull"], ["bright", "Too bright"], ["quiet", "Too quiet"], ["loud", "Too loud"], ["short", "Too short"],
+    ["thin", "Thin"], ["muddy", "Muddy"], ["feel", "Wrong feel"]];
+  var VERDICTS = [["keep", "Keep as is"], ["work", "Needs work"], ["cut", "Cut it"]];
+  var VLABEL = { keep: "Keep as is", work: "Needs work", cut: "Cut it" };
+  var ILABEL = {}; ISSUES.forEach(function (x) { ILABEL[x[0]] = x[1].toLowerCase(); });
+  var LOCAL_KEY = "afrobeat-listening-sheet-v1";
+  var GROUP_NOTE = {
+    "Rhodes": "Electric piano family. The one the genre leans on.", "Soft Keys": "The felt and upright pianos.",
+    "Keys": "Grand, electric grand, Wurlitzer and Pianet.", "Mallets and Bells": "Pan, marimba, vibes, xylophone and music box.",
+    "Soft Winds": "Flutes and clarinet.", "Strings": "Sections, pizzicato, staccato and the warm pad.", "Horns": "Trumpet, trombone, sax and the section.",
+    "Guitar": "Cut from loops, so notes end sooner than on a real guitar.", "Guitar (sampled)": "Played from guitar one-shots.",
+    "Bass": "Finger, pick, upright, sub and the layered one.", "Drums": "Programmed kit, wet and dry.", "Live Drums": "Live kit, wet and dry."
+  };
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  function el(tag, attrs) {
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === "text") n.textContent = attrs[k]; else if (k === "class") n.className = attrs[k];
+      else if (k.slice(0, 2) === "on") n.addEventListener(k.slice(2), attrs[k]); else n.setAttribute(k, attrs[k]);
+    });
+    for (var i = 2; i < arguments.length; i++) {
+      var kid = arguments[i];
+      if (Array.isArray(kid)) kid.forEach(function (k) { n.append(k); }); else if (kid) n.append(kid);
+    }
+    return n;
+  }
+  function shortName(p) { return p.name.indexOf(": ") >= 0 ? p.name.split(": ").slice(1).join(": ") : p.name; }
+  function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+
+  var DATA = null, rows = new Map(), groups = [], ratings = new Map();
+  var dbRef = null, writing = new Map(), timers = new Map(), pending = new Map();
+  var audio = new Audio(); audio.preload = "none";
+  var current = null;
+
+  // ---------------------------------------------------------------------------------------------- ratings
+  function isEmpty(r) { return !r || (!r.verdict && !(r.tags && r.tags.length) && !(r.note && r.note.trim())); }
+  function get(id) { var r = ratings.get(id); if (!r) { r = { verdict: "", tags: [], note: "" }; ratings.set(id, r); } return r; }
+  function setState(msg, bad) { var s = $("#state"); s.textContent = msg || ""; s.classList.toggle("bad", !!bad); }
+
+  function saveLocal() {
+    try {
+      var o = {}; ratings.forEach(function (v, k) { if (!isEmpty(v)) o[k] = v; });
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(o));
+    } catch (e) { /* storage may be blocked */ }
+  }
+  function loadLocal() {
+    try {
+      var o = JSON.parse(localStorage.getItem(LOCAL_KEY) || "{}");
+      Object.keys(o).forEach(function (k) { var v = o[k]; if (v && typeof v === "object") ratings.set(k, { verdict: v.verdict || "", tags: Array.isArray(v.tags) ? v.tags : [], note: String(v.note || "") }); });
+    } catch (e) { /* nothing saved */ }
+  }
+  function persist(id) {
+    saveLocal();
+    if (!dbRef) return;
+    var prev = writing.get(id) || Promise.resolve();
+    pending.set(id, (pending.get(id) || 0) + 1);
+    var next = prev.then(function () {
+      var r = ratings.get(id), p = rows.get(id).patch;
+      if (isEmpty(r)) return dbRef.doc(id).delete();
+      return dbRef.doc(id).set({ patch: id, name: shortName(p), group: p.group, verdict: r.verdict, tags: r.tags, note: r.note, at: new Date().toISOString() });
+    }).then(function () { setState("Saved on this page."); }, function () {
+      setState("Could not save to the page, so your marks stay in this browser. Use Copy my notes to send them.", true);
+    }).then(function () { pending.set(id, pending.get(id) - 1); });
+    writing.set(id, next);
+  }
+  function later(id) {                       // typing: one write after a pause
+    clearTimeout(timers.get(id));
+    timers.set(id, setTimeout(function () { timers.delete(id); persist(id); }, 700));
+  }
+  function busy(id) { return timers.has(id) || (pending.get(id) || 0) > 0; }   // local edits not yet saved: a snapshot must not overwrite them
+
+  function paint(id) {
+    var row = rows.get(id); if (!row) return;
+    var r = ratings.get(id) || { verdict: "", tags: [], note: "" };
+    row.verdictBtns.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.v === r.verdict)); });
+    row.chipBtns.forEach(function (b) { b.setAttribute("aria-pressed", String(r.tags.indexOf(b.dataset.t) >= 0)); });
+    if (document.activeElement !== row.note && row.note.value !== r.note) row.note.value = r.note;
+    row.li.dataset.v = r.verdict || (isEmpty(r) ? "" : "marked");
+  }
+  function refresh() {
+    var rated = 0, total = DATA ? DATA.patches.length : 0;
+    DATA && DATA.patches.forEach(function (p) { if (!isEmpty(ratings.get(p.id))) rated++; });
+    $("#count").innerHTML = "<b>" + rated + "</b> of " + total + " marked";
+    applyFilter();
+  }
+  function applyFilter() {
+    var f = $("#filter").value;
+    groups.forEach(function (g) {
+      var shown = 0;
+      g.ids.forEach(function (id) {
+        var row = rows.get(id), r = ratings.get(id), ok = true;
+        if (f === "todo") ok = isEmpty(r); else if (f !== "all") ok = !!r && r.verdict === f;
+        row.li.hidden = !ok; if (ok) shown++;
+      });
+      g.section.hidden = shown === 0;
+    });
+    var any = groups.some(function (g) { return !g.section.hidden; });
+    var e = $("#none"); if (e) e.hidden = any;
+  }
+
+  // ---------------------------------------------------------------------------------------------- audio
+  function setPlaying(id, on) {
+    var row = rows.get(id); if (!row) return;
+    row.li.classList.toggle("playing", on);
+    row.playBtn.setAttribute("aria-label", (on ? "Pause " : "Play ") + row.patch.name);
+  }
+  function play(id) {
+    if (current === id) { if (audio.paused) audio.play().catch(function () {}); else audio.pause(); return; }
+    if (current) { setPlaying(current, false); rows.get(current).bar.style.width = "0"; }
+    current = id;
+    rows.get(id).error.hidden = true;
+    audio.src = "audio/" + id + ".ogg";
+    audio.play().catch(function () { rows.get(id).error.hidden = false; setPlaying(id, false); });
+    setPlaying(id, true);
+  }
+  audio.addEventListener("timeupdate", function () {
+    var row = current && rows.get(current); if (!row || !audio.duration) return;
+    row.bar.style.width = (100 * audio.currentTime / audio.duration) + "%";
+  });
+  audio.addEventListener("pause", function () { if (current && !audio.ended) setPlaying(current, false); });
+  audio.addEventListener("play", function () { if (current) setPlaying(current, true); });
+  audio.addEventListener("error", function () { var row = current && rows.get(current); if (row) { row.error.hidden = false; setPlaying(current, false); } });
+  audio.addEventListener("ended", function () {
+    var id = current; if (!id) return;
+    setPlaying(id, false); rows.get(id).bar.style.width = "0"; current = null;
+    if ($("#auto").checked) {
+      var order = DATA.patches.map(function (p) { return p.id; }), i = order.indexOf(id);
+      for (var j = i + 1; j < order.length; j++) if (!rows.get(order[j]).li.hidden) { play(order[j]); rows.get(order[j]).li.scrollIntoView({ block: "center", behavior: "smooth" }); break; }
+    }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.code !== "Space" || !current) return;
+    var t = e.target; if (t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "BUTTON")) return;
+    e.preventDefault(); play(current);
+  });
+
+  // ---------------------------------------------------------------------------------------------- page
+  function build() {
+    var host = $("#groups"); host.textContent = "";
+    var seen = {}, jump = $("#jump");
+    DATA.patches.forEach(function (p) { (seen[p.group] = seen[p.group] || []).push(p); });
+    Object.keys(seen).forEach(function (gname) {
+      var list = el("ul", { class: "list" }), section = el("section", { class: "group", id: "g-" + slug(gname) });
+      var g = { name: gname, section: section, ids: [] }; groups.push(g);
+      seen[gname].forEach(function (p) {
+        g.ids.push(p.id);
+        var pct = Math.max(2, Math.min(100, (p.rms_db + 32) / 16 * 100));
+        var bar = el("i"), err = el("div", { class: "err", text: "This sound did not load. Reload the page and try again." }); err.hidden = true;
+        var playBtn = el("button", { class: "play", type: "button", "aria-label": "Play " + p.name, onclick: function () { play(p.id); } });
+        playBtn.innerHTML = '<svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg>';
+        var verdictBtns = VERDICTS.map(function (v) {
+          return el("button", { type: "button", "data-v": v[0], "aria-pressed": "false", text: v[1], onclick: function () {
+            var r = get(p.id); r.verdict = r.verdict === v[0] ? "" : v[0]; paint(p.id); refresh(); persist(p.id); } });
+        });
+        var chipBtns = ISSUES.map(function (c) {
+          return el("button", { type: "button", "data-t": c[0], "aria-pressed": "false", text: c[1], onclick: function () {
+            var r = get(p.id), i = r.tags.indexOf(c[0]); if (i >= 0) r.tags.splice(i, 1); else r.tags.push(c[0]); paint(p.id); refresh(); persist(p.id); } });
+        });
+        var note = el("textarea", { class: "note", id: "note-" + p.id, rows: "2", "aria-label": "Notes on " + p.name, placeholder: "What do you hear? For example: sounds like a toy, too wet, perfect for the hook." });
+        note.addEventListener("input", function () { get(p.id).note = note.value; refresh(); later(p.id); });
+        note.addEventListener("blur", function () { if (timers.has(p.id)) { clearTimeout(timers.get(p.id)); timers.delete(p.id); persist(p.id); } });
+        var li = el("li", { class: "row", id: "row-" + p.id },
+          playBtn,
+          el("div", { class: "head" },
+            el("span", { class: "name", text: shortName(p) }), el("span", { class: "pid", text: p.id }),
+            el("span", { class: "meter", title: "Average level while it plays, peak " + p.peak_db + " dB" },
+              el("span", { text: p.rms_db.toFixed(1) + " dB" }), el("span", { class: "track" }, (function () { var i = el("i"); i.style.width = pct + "%"; return i; })()))),
+          el("div", { class: "what" }, el("div", { text: p.phrase.charAt(0).toUpperCase() + p.phrase.slice(1) + " · " + p.seconds.toFixed(1) + " s" }),
+            el("div", { class: "prog", "aria-hidden": "true" }, bar), err,
+            p.note ? el("details", null, el("summary", { text: "How it was built" }), el("p", { text: p.note })) : null),
+          el("div", { class: "rate" },
+            el("div", { class: "verdicts", role: "group", "aria-label": "Verdict for " + p.name }, verdictBtns),
+            el("div", { class: "chips", role: "group", "aria-label": "What is wrong with " + p.name }, chipBtns),
+            note));
+        li.dataset.v = "";
+        rows.set(p.id, { li: li, patch: p, bar: bar, err: err, error: err, playBtn: playBtn, verdictBtns: verdictBtns, chipBtns: chipBtns, note: note });
+        list.append(li);
+      });
+      section.append(el("h2", { text: gname }), el("p", { class: "group-sub", text: (GROUP_NOTE[gname] || "") + " " + seen[gname].length + (seen[gname].length === 1 ? " sound." : " sounds.") }), list);
+      host.append(section);
+      jump.append(el("option", { value: section.id, text: gname + " (" + seen[gname].length + ")" }));
+    });
+    host.append(el("p", { class: "empty", id: "none", hidden: "", text: "Nothing matches that filter." }));
+    jump.addEventListener("change", function () { var s = document.getElementById(jump.value); if (s) s.scrollIntoView({ behavior: "smooth", block: "start" }); });
+    $("#filter").addEventListener("change", applyFilter);
+    ratings.forEach(function (v, id) { paint(id); });
+    refresh();
+  }
+
+  function notesText() {
+    var lines = ["Afrobeat listening notes", ""], n = 0;
+    DATA.patches.forEach(function (p) {
+      var r = ratings.get(p.id); if (isEmpty(r)) return; n++;
+      var bits = [];
+      if (r.verdict) bits.push(VLABEL[r.verdict] + ".");
+      if (r.tags.length) bits.push("Issues: " + r.tags.map(function (t) { return ILABEL[t] || t; }).join(", ") + ".");
+      if (r.note && r.note.trim()) bits.push("Note: " + r.note.trim());
+      lines.push("[" + p.group + "] " + shortName(p) + " (" + p.id + "): " + bits.join(" "));
+    });
+    lines[0] += " (" + n + " of " + DATA.patches.length + " sounds marked)";
+    return lines.join("\n");
+  }
+  $("#copy").addEventListener("click", function () {
+    var text = notesText(), box = $("#copy-fallback");
+    function fallback() { box.hidden = false; box.value = text; box.focus(); box.select(); setState("Select all and copy the text below."); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { box.hidden = true; setState("Copied. Paste it into the chat."); }, fallback);
+    } else fallback();
+  });
+
+  function startDb() {
+    var use = window.claude && window.claude.use ? window.claude.use("db") : Promise.resolve(null);
+    use.then(function (db) {
+      if (!db) { setState("Your marks are kept in this browser only. Use Copy my notes to send them."); return; }
+      dbRef = db.collection("ratings");
+      var slow = setTimeout(function () { setState("The saved marks are slow to load. What you add is kept in this browser meanwhile."); }, 10000);
+      dbRef.onSnapshot(function (snap) {
+        clearTimeout(slow);
+        if (!snap.metadata.fromCache) setState("");
+        snap.docChanges().forEach(function (c) {
+          var id = c.doc.id; if (!rows.has(id)) return;
+          if (c.type === "removed") ratings.delete(id);
+          else if (!busy(id)) {
+            var d = c.doc.data() || {};
+            ratings.set(id, { verdict: d.verdict || "", tags: Array.isArray(d.tags) ? d.tags.slice() : [], note: String(d.note || "") });
+          }
+          paint(id);
+        });
+        refresh();
+      }, function () { clearTimeout(slow); dbRef = null; setState("Could not reach the saved marks. Yours stay in this browser; use Copy my notes.", true); });
+    }, function () { setState("Your marks are kept in this browser only. Use Copy my notes to send them."); });
+  }
+
+  loadLocal();
+  fetch("audition.json").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+    DATA = d; build(); startDb();
+  }).catch(function () {
+    $("#loading").textContent = "The list of sounds did not load. Reload the page to try again.";
+  });
+})();
+</script>
