@@ -1,0 +1,33 @@
+CATCHY PLAYER  -  play your instruments and the demo songs, no DAW needed
+==========================================================================
+
+1. Unzip ALL the zip files into ONE folder (let them merge into the same "Catchy-Player" folder).
+   The folder should then hold: index.html, instruments, songs, and the start files.
+
+2. Open the player. Pick ONE of these:
+
+   A. Easiest, nothing to install:
+      Open index.html in Chrome or Edge (double-click it, or drag it into the browser).
+      Click "Open pack folder..." and pick the Catchy-Player folder.
+      The files stay on your computer; nothing is uploaded.
+
+   B. If you have Python 3:
+      Windows:   double-click start-windows.bat
+      Mac/Linux: double-click start-mac-linux.command   (or run:  python3 serve.py)
+      Your browser opens the player by itself and finds the sounds and songs.
+
+3. Click Start.
+
+PLAY TAB
+  - Pick an instrument set, then a sound. The first load takes a few seconds (the samples are decoded).
+  - Play with a MIDI keyboard: plug it in BEFORE you open the page, click "MIDI: not connected", and allow it.
+    (MIDI needs Chrome or Edge.)
+  - No keyboard? Click the keys, or type A W S E D F G T Y H U J K O L P ;  - Z and X change the octave, Space holds the sustain.
+
+SONGS TAB
+  - Pick a song and press play. "Mastered mix" is the finished song. "Stems" gives you a mixer:
+    mute (M), solo (S), level per part.
+  - "Play it" on a part mutes that part and loads its sound on your keyboard, so you can play it yourself over the band.
+  - "Loop section" repeats the section you click in the timeline. The chord chart follows the song.
+
+If something does not work, tell me exactly what you see (browser, computer, what you clicked).

@@ -235,12 +235,18 @@ are checked by measurement (seam continuity) but not by ear.
 A manifest that uses `research-private` samples is only built with `--allow-private`, is written as
 `instrument.private.json`, and is kept out of git.
 
+## Playing without a DAW
+
+The browser player (`player/`) plays the instrument sets and the songs in Chrome or Edge. Build packs with `player/build_pack.py`, zip them
+with `player/package.py`, unzip into one folder and open `index.html` (or run `player/serve.py`). Details in `player/README.md`.
+
 ## Layout
 
 - `analysis/`: inventory of every sample (pitch, envelope, velocity layers, round robins, SFZ links)
 - `sample-mapping/`: turns an analyzed pack into zones (loop finding, tuning, velocity layers)
 - `instrument-builder/`: builds instrument manifests from specs; demo MIDI generators
 - `audio-engine/`: reference sampler engine (MIDI to audio); the VST3 comes later
+- `player/`: the browser player (play instruments with a MIDI keyboard, play the songs with a mixer), its pack builder and packager; see player/README.md
 - `generated-instruments/`: specs, built manifests and demo MIDI per genre
 - `tests/`: unit tests and render tests
 - `licenses/`: copies of the original license texts

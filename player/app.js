@@ -1,0 +1,708 @@
+/* Catchy Player: the screens. Play (instruments on a MIDI keyboard) and Songs (the library songs with a mixer).
+ * The sound comes from engine/ (the sampler engine as an AudioWorklet); this file is the interface and the pack reading.
+ */
+(function () {
+  "use strict";
+
+  const $ = (s) => document.querySelector(s);
+  const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+  const noteName = (k) => NOTE_NAMES[k % 12] + (Math.floor(k / 12) - 1);
+  const isBlack = (k) => [1, 3, 6, 8, 10].includes(k % 12);
+  const dbToLin = (db) => Math.pow(10, db / 20);
+  const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem("catchy." + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem("catchy." + k, JSON.stringify(v)); } catch (e) { /* storage can be off */ } },
+  };
+  function h(tag, attrs, ...kids) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (v !== false && v !== null && v !== undefined) e.setAttribute(k, v === true ? "" : v);
+    }
+    for (const kid of kids.flat()) if (kid !== null && kid !== undefined) e.append(kid.nodeType ? kid : document.createTextNode(kid));
+    return e;
+  }
+
+  // ------------------------------------------------------------------------------------------ pack sources
+  class HttpSource {
+    constructor(base) { this.base = base || ""; }
+    async read(path) {
+      const r = await fetch(this.base + path);
+      if (!r.ok) throw new Error(`${path}: ${r.status}`);
+      return r.arrayBuffer();
+    }
+    async json(path) { return JSON.parse(new TextDecoder().decode(await this.read(path))); }
+    async library() {
+      try {
+        const r = await fetch(this.base + "library.json", { cache: "no-store" });
+        return r.ok ? await r.json() : null;
+      } catch (e) { return null; }
+    }
+  }
+
+  class FolderSource {
+    constructor(fileList) {
+      const entries = [...fileList].map((f) => [f.webkitRelativePath || f.name, f]);
+      // the folder may be the pack itself or one above it: find where songs/ and instruments/ start
+      let prefix = null;
+      for (const [p] of entries) {
+        const m = p.match(/^(.*?)(songs|instruments)\/[^/]+\/(song|instrument)\.json$/);
+        if (m) { prefix = m[1]; break; }
+      }
+      this.files = new Map();
+      for (const [p, f] of entries) if (prefix === null || p.startsWith(prefix)) this.files.set(prefix === null ? p : p.slice(prefix.length), f);
+    }
+    async read(path) {
+      const f = this.files.get(path);
+      if (!f) throw new Error(`${path} is not in the folder`);
+      return f.arrayBuffer();
+    }
+    async json(path) { return JSON.parse(new TextDecoder().decode(await this.read(path))); }
+    async library() {
+      const lib = { songs: [], instruments: [] };
+      for (const path of [...this.files.keys()].sort()) {
+        let m = path.match(/^songs\/([^/]+)\/song\.json$/);
+        if (m) {
+          const s = await this.json(path);
+          lib.songs.push({ id: s.id, title: s.title, genre: s.genre, bpm: s.bpm, key: s.key, seconds: s.seconds, path });
+        }
+        m = path.match(/^instruments\/([^/]+)\/instrument\.json$/);
+        if (m) {
+          const i = await this.json(path);
+          lib.instruments.push({ id: i.id, name: i.name, genre: i.genre, path, patches: i.listed || [] });
+        }
+      }
+      return lib;
+    }
+  }
+
+  // ------------------------------------------------------------------------------------------ state
+  let source = null, library = { songs: [], instruments: [] };
+  let ctx = null, engine = null, master = null, instBus = null, songBus = null, masterAnalyser = null;
+  const instruments = new Map();            // set id -> { entry, inst (Instrument), dir }
+  const patchCache = new Map();             // "set/patch" -> { patch, used }
+  let current = null;                       // { key, setId, patchId, patch, def, inst }
+  let loadToken = 0;
+  let screen = "start";
+  const held = new Map();                   // input id -> sounding key
+  const down = new Map();                   // sounding key -> count, for the on-screen keys
+  let sustain = false;
+
+  // ------------------------------------------------------------------------------------------ start
+  async function boot() {
+    $("#folder-input").addEventListener("change", onFolder);
+    $("#start-btn").addEventListener("click", startFromServer);
+    if (location.protocol !== "file:") {
+      const lib = await new HttpSource("").library();
+      if (lib && (lib.songs.length || lib.instruments.length)) {
+        source = new HttpSource("");
+        library = lib;
+        $("#start-state").textContent = `Found ${lib.songs.length} song${lib.songs.length === 1 ? "" : "s"} and ${lib.instruments.length} instrument set${lib.instruments.length === 1 ? "" : "s"}.`;
+        $("#start-btn").hidden = false;
+        $("#folder-btn").hidden = false; $("#folder-btn").classList.remove("primary");
+        return;
+      }
+    }
+    $("#start-state").textContent = location.protocol === "file:"
+      ? "This page was opened from a folder, so it needs you to show it where your songs and instruments are."
+      : "No pack found next to this page. Pick the pack folder.";
+    $("#folder-btn").hidden = false;
+    $("#start-help").hidden = false;
+  }
+
+  async function onFolder(e) {
+    const files = e.target.files;
+    if (!files || !files.length) return;
+    $("#start-error").hidden = true;
+    $("#start-state").textContent = "Reading the folder…";
+    try {
+      const src = new FolderSource(files);
+      const lib = await src.library();
+      if (!lib.songs.length && !lib.instruments.length) throw new Error("There are no songs or instruments in that folder. Pick the folder that contains the songs and instruments folders.");
+      source = src; library = lib;
+      await startApp();
+    } catch (err) {
+      showStartError(err);
+    }
+  }
+
+  async function startFromServer() {
+    try { await startApp(); } catch (err) { showStartError(err); }
+  }
+
+  function showStartError(err) {
+    $("#start-state").textContent = "Something went wrong.";
+    $("#start-error").textContent = String(err && err.message ? err.message : err);
+    $("#start-error").hidden = false;
+    console.error(err);
+  }
+
+  async function startApp() {
+    ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" });
+    engine = new Catchy.Engine(ctx);
+    await engine.init();
+    master = engine.createMaster();
+    masterAnalyser = ctx.createAnalyser(); masterAnalyser.fftSize = 1024;
+    master.connect(masterAnalyser);
+    instBus = ctx.createGain(); instBus.connect(master);
+    songBus = ctx.createGain(); songBus.connect(master);
+    setMasterVolume(store.get("vol", 80));
+    await ctx.resume();
+    $("#screen-start").hidden = true;
+    $("#tabs").hidden = false; $("#status").hidden = false;
+    buildKeys();
+    buildInstrumentList();
+    buildSongList();
+    bindUi();
+    showScreen(library.instruments.length ? "play" : "songs");
+    requestAnimationFrame(frame);
+    if (ctx.state !== "running") document.addEventListener("pointerdown", () => ctx.resume(), { once: true });
+  }
+
+  function setMasterVolume(v) {
+    $("#master-vol").value = v;
+    master.gain.value = Math.pow(v / 100, 2) * 1.2;
+    store.set("vol", v);
+  }
+
+  function showScreen(name) {
+    screen = name;
+    for (const s of ["play", "songs"]) {
+      $("#screen-" + s).hidden = s !== name;
+      const t = $("#tab-" + s);
+      t.setAttribute("aria-selected", String(s === name));
+    }
+  }
+
+  // ------------------------------------------------------------------------------------------ Play: instruments
+  function buildInstrumentList() {
+    const sel = $("#inst-select");
+    sel.textContent = "";
+    for (const e of library.instruments) sel.append(h("option", { value: e.id }, e.name + (e.genre ? ` (${e.genre})` : "")));
+    if (!library.instruments.length) {
+      $("#patch-list").append(h("li", { class: "small" }, "This pack has no instruments. Use the Songs screen."));
+      return;
+    }
+    const saved = store.get("set", null);
+    if (saved && library.instruments.some((e) => e.id === saved)) sel.value = saved;
+    sel.addEventListener("change", () => { store.set("set", sel.value); renderPatchList(); });
+    renderPatchList();
+    const last = store.get("patch", null);
+    const entry = library.instruments.find((e) => e.id === sel.value);
+    const first = last && entry.patches.some((p) => p.id === last) ? last : (entry.patches[0] && entry.patches[0].id);
+    if (first) selectPatch(sel.value, first);
+  }
+
+  function renderPatchList() {
+    const entry = library.instruments.find((e) => e.id === $("#inst-select").value);
+    const ul = $("#patch-list");
+    ul.textContent = "";
+    let group = null;
+    for (const p of entry.patches) {
+      if (p.group && p.group !== group) { group = p.group; ul.append(h("li", { class: "group-label" }, group)); }
+      const b = h("button", { type: "button", "data-patch": p.id, onclick: () => selectPatch(entry.id, p.id) },
+        h("span", { class: "p-name" }, p.name.replace(/^[^:]*: /, "")), p.note ? h("span", { class: "p-sub" }, p.note.split(". ")[0]) : null);
+      if (current && current.setId === entry.id && current.patchId === p.id) b.setAttribute("aria-current", "true");
+      ul.append(h("li", {}, b));
+    }
+  }
+
+  async function getInstrument(setId) {
+    let rec = instruments.get(setId);
+    if (rec) return rec;
+    const entry = library.instruments.find((e) => e.id === setId);
+    const manifest = await source.json(entry.path);
+    const dir = entry.path.replace(/instrument\.json$/, "");
+    rec = { entry, manifest, inst: engine.loadInstrument(manifest, (p) => source.read(p), dir) };
+    instruments.set(setId, rec);
+    return rec;
+  }
+
+  async function selectPatch(setId, patchId) {
+    const token = ++loadToken;
+    const key = setId + "/" + patchId;
+    const load = $("#load");
+    try {
+      const rec = await getInstrument(setId);
+      const def = rec.inst.patches.get(patchId);
+      if (current) { current.patch.allOff(); current.patch.output.disconnect(); }
+      held.clear(); down.clear(); paintKeys();
+      current = null;
+      $("#now-set").textContent = rec.manifest.name;
+      $("#now-name").textContent = (def.name || patchId).replace(/^[^:]*: /, "");
+      $("#now-note").textContent = def.note || "";
+      let cached = patchCache.get(key);
+      if (!cached) {
+        load.hidden = false; $("#load-fill").style.width = "0%"; $("#load-text").textContent = "Loading sounds…";
+        const patch = await rec.inst.createPatch(patchId, {
+          onProgress: (d, n) => { if (token === loadToken) { $("#load-fill").style.width = (100 * d / n) + "%"; $("#load-text").textContent = `Loading sounds ${d} of ${n}`; } },
+        });
+        cached = { patch };
+        patchCache.set(key, cached);
+        if (patchCache.size > 3) {                  // keep the three most recent patches in memory
+          const oldest = [...patchCache.entries()].filter(([k]) => k !== key).sort((a, b) => a[1].used - b[1].used)[0];
+          if (oldest) { oldest[1].patch.dispose(); patchCache.delete(oldest[0]); }
+        }
+      }
+      cached.used = performance.now();
+      if (token !== loadToken) return;               // another patch was picked while this one loaded
+      load.hidden = true;
+      cached.patch.output.connect(instBus);
+      current = { key, setId, patchId, patch: cached.patch, def, inst: rec.inst };
+      store.set("set", setId); store.set("patch", patchId);
+      $("#inst-select").value = setId;
+      renderPatchList();
+      paintRange();
+    } catch (err) {
+      load.hidden = false; $("#load-fill").style.width = "0%";
+      $("#load-text").textContent = "Could not load: " + (err && err.message ? err.message : err);
+      console.error(err);
+    }
+  }
+
+  // The keys a patch can play: its zones, and the extra semitones it stretches beyond them.
+  function patchRange(def, inst) {
+    let lo = 128, hi = -1;
+    const add = (d, shift) => {
+      const ext = (d.voice && d.voice.extend_semitones !== undefined) ? d.voice.extend_semitones : 12;
+      for (const z of d.zones || []) { lo = Math.min(lo, z.lk - ext + shift); hi = Math.max(hi, z.hk + ext + shift); }
+    };
+    if (def.stack && def.stack.length) for (const l of def.stack) { const sub = inst.patches.get(l.patch); if (sub) add(sub, -(l.transpose || 0)); }
+    else add(def, 0);
+    return [lo, hi];
+  }
+
+  // ------------------------------------------------------------------------------------------ Play: keys
+  const KEY_LO = 36, KEY_HI = 96;
+  const keyEls = new Map();
+  function buildKeys() {
+    const box = $("#keys");
+    box.textContent = "";
+    const whites = [];
+    for (let k = KEY_LO; k <= KEY_HI; k++) if (!isBlack(k)) whites.push(k);
+    const ww = 100 / whites.length;
+    whites.forEach((k, i) => {
+      const e = h("button", { type: "button", class: "key white", "data-key": k, tabindex: "-1", "aria-label": noteName(k) }, k % 12 === 0 ? h("span", { class: "lbl" }, noteName(k)) : null);
+      e.style.left = (i * ww) + "%"; e.style.width = ww + "%";
+      keyEls.set(k, e); box.append(e);
+    });
+    let wi = -1;
+    for (let k = KEY_LO; k <= KEY_HI; k++) {
+      if (!isBlack(k)) { wi++; continue; }
+      const e = h("button", { type: "button", class: "key black", "data-key": k, tabindex: "-1", "aria-label": noteName(k) });
+      const bw = ww * 0.6;
+      e.style.left = ((wi + 1) * ww - bw / 2) + "%"; e.style.width = bw + "%";
+      keyEls.set(k, e); box.append(e);
+    }
+  }
+  function paintKeys() {
+    for (const [k, e] of keyEls) e.classList.toggle("down", (down.get(k) || 0) > 0);
+  }
+  function paintRange() {
+    if (!current) return;
+    const [lo, hi] = patchRange(current.def, current.inst);
+    for (const [k, e] of keyEls) e.classList.toggle("out", k < lo || k > hi);
+  }
+
+  function velocity() { return +$("#vel").value; }
+  function transpose() { return +$("#tr").value; }
+
+  function noteOn(id, key, vel) {
+    if (!current || held.has(id)) return;
+    const k = clamp(key + transpose(), 0, 127);
+    held.set(id, k);
+    down.set(k, (down.get(k) || 0) + 1);
+    current.patch.noteOn(k, vel);
+    $("#last-note").textContent = `${noteName(k)}  ${vel}`;
+    paintKeys();
+  }
+  function noteOff(id) {
+    if (!held.has(id)) return;
+    const k = held.get(id);
+    held.delete(id);
+    down.set(k, Math.max((down.get(k) || 1) - 1, 0));
+    if (current) current.patch.noteOff(k);
+    paintKeys();
+  }
+  function allOff() {
+    held.clear(); down.clear(); paintKeys();
+    if (current) { current.patch.pedal(false); current.patch.allOff(); }
+    sustain = false;
+  }
+  function setSustain(on) {
+    if (sustain === on) return;
+    sustain = on;
+    if (current) current.patch.pedal(on);
+  }
+
+  const KEYMAP = { KeyA: 0, KeyW: 1, KeyS: 2, KeyE: 3, KeyD: 4, KeyF: 5, KeyT: 6, KeyG: 7, KeyY: 8, KeyH: 9, KeyU: 10, KeyJ: 11, KeyK: 12, KeyO: 13, KeyL: 14, KeyP: 15, Semicolon: 16 };
+
+  function bindKeys() {
+    const box = $("#keys");
+    let mouse = null, dragging = false;
+    const keyAt = (e) => {
+      const t = document.elementFromPoint(e.clientX, e.clientY);
+      const b = t && t.closest ? t.closest(".key") : null;
+      return b ? +b.dataset.key : null;
+    };
+    const press = (k) => { mouse = k; noteOn("mouse", k, velocity()); };
+    const release = () => { if (mouse !== null) { noteOff("mouse"); mouse = null; } };
+    box.addEventListener("pointerdown", (e) => {
+      const k = keyAt(e);
+      if (k === null) return;
+      dragging = true;
+      try { box.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      press(k);
+      if (ctx && ctx.state !== "running") ctx.resume();
+      e.preventDefault();
+    });
+    box.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const k = keyAt(e);
+      if (k !== mouse) { release(); if (k !== null) press(k); }
+    });
+    const end = () => { dragging = false; release(); };
+    box.addEventListener("pointerup", end);
+    box.addEventListener("pointercancel", end);
+
+    const typing = (t) => t && (t.tagName === "SELECT" || (t.tagName === "INPUT" && t.type !== "range" && t.type !== "checkbox"));
+    document.addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || typing(e.target)) return;
+      if (screen === "play") {
+        if (e.code in KEYMAP) {
+          if (!e.repeat) noteOn("kbd:" + e.code, 60 + 12 * (+$("#oct").value) + KEYMAP[e.code], velocity());
+          e.preventDefault();
+        } else if (e.code === "KeyZ" || e.code === "KeyX") {
+          const o = $("#oct"); o.value = clamp(+o.value + (e.code === "KeyX" ? 1 : -1), -3, 3); $("#oct-val").textContent = o.value;
+        } else if (e.code === "Space") { setSustain(true); e.preventDefault(); }
+      } else if (screen === "songs" && e.code === "Space" && !(e.target && e.target.tagName === "BUTTON")) {
+        e.preventDefault(); togglePlay();
+      }
+    });
+    document.addEventListener("keyup", (e) => {
+      if (screen !== "play") return;
+      if (e.code in KEYMAP) noteOff("kbd:" + e.code);
+      else if (e.code === "Space") { setSustain(false); e.preventDefault(); }
+    });
+    window.addEventListener("blur", allOff);
+  }
+
+  // ------------------------------------------------------------------------------------------ MIDI
+  let midiAccess = null;
+  async function connectMidi() {
+    const btn = $("#midi-btn");
+    if (!navigator.requestMIDIAccess) { btn.textContent = "MIDI: this browser has none (use Chrome or Edge)"; return; }
+    try {
+      midiAccess = midiAccess || await navigator.requestMIDIAccess();
+    } catch (err) {
+      btn.textContent = "MIDI: blocked (allow it in the address bar)";
+      return;
+    }
+    const attach = () => {
+      const names = [];
+      for (const input of midiAccess.inputs.values()) { input.onmidimessage = onMidi; names.push(input.name); }
+      btn.textContent = names.length ? "MIDI: " + names.join(", ") : "MIDI: no keyboard found";
+      btn.classList.toggle("on", names.length > 0);
+    };
+    midiAccess.onstatechange = attach;
+    attach();
+  }
+  function onMidi(e) {
+    const [st, d1, d2] = e.data;
+    const cmd = st & 0xf0;
+    if (cmd === 0x90 && d2 > 0) noteOn("midi:" + d1, d1, d2);
+    else if (cmd === 0x80 || (cmd === 0x90 && d2 === 0)) noteOff("midi:" + d1);
+    else if (cmd === 0xb0) {
+      if (d1 === 64) setSustain(d2 >= 64);
+      else if (d1 === 123 || d1 === 120) allOff();
+    }
+  }
+
+  // ------------------------------------------------------------------------------------------ Songs
+  let S = null;            // the open song
+  let mode = "master";
+  function buildSongList() {
+    const ul = $("#song-list");
+    ul.textContent = "";
+    if (!library.songs.length) ul.append(h("li", { class: "small" }, "This pack has no songs."));
+    for (const s of library.songs) {
+      ul.append(h("li", {}, h("button", { type: "button", "data-song": s.id, onclick: () => openSong(s) },
+        h("span", { class: "p-name" }, s.title), h("span", { class: "p-sub" }, `${s.genre} · ${Math.round(s.bpm)} bpm · ${s.key} · ${fmtTime(s.seconds)}`))));
+    }
+  }
+
+  async function openSong(entry) {
+    if (S) stopPlayback(true);
+    $("#song-title").textContent = entry.title;
+    $("#song-meta").textContent = "Loading…";
+    for (const b of document.querySelectorAll("#song-list button")) b.setAttribute("aria-current", String(b.dataset.song === entry.id));
+    $("#t-play").disabled = true; $("#t-stop").disabled = true;
+    try {
+      const sj = await source.json(entry.path);
+      const dir = entry.path.replace(/song\.json$/, "");
+      const decode = async (file) => ctx.decodeAudioData(await source.read(dir + file));
+      const [masterBuf, ...stemBufs] = await Promise.all([decode(sj.master), ...sj.tracks.map((t) => decode(t.file))]);
+      const next = {
+        song: sj, entry, master: masterBuf, duration: masterBuf.duration, bufs: stemBufs, gen: 0, sources: [], playing: false, offset: 0, startedAt: 0,
+        loop: null, loopOn: false, mute: new Set(), solo: new Set(), vol: {}, tracks: [],
+      };
+      S = next;
+      buildSongGraph();
+      renderSong();
+      $("#t-play").disabled = false; $("#t-stop").disabled = false;
+      $("#song-meta").textContent = `${sj.genre} · ${Math.round(sj.bpm)} bpm · ${sj.key} · ${sj.bars} bars`;
+    } catch (err) {
+      $("#song-meta").textContent = "Could not load this song: " + (err && err.message ? err.message : err);
+      console.error(err);
+    }
+  }
+
+  function buildSongGraph() {
+    S.masterGain = ctx.createGain(); S.masterGain.connect(songBus);
+    S.stemsBus = ctx.createGain(); S.stemsBus.gain.value = dbToLin(S.song.stems_gain_db || 0); S.stemsBus.connect(songBus);
+    S.tracks = S.song.tracks.map((t, i) => {
+      const gain = ctx.createGain(); gain.connect(S.stemsBus);
+      const an = ctx.createAnalyser(); an.fftSize = 512; gain.connect(an);
+      S.vol[t.key] = 0;
+      return { key: t.key, t, buf: S.bufs[i], gain, an, data: new Float32Array(512), meter: null, db: null };
+    });
+    applyMode();
+    applyMix();
+  }
+
+  function applyMode() {
+    S.masterGain.gain.value = mode === "master" ? 1 : 0;
+    S.stemsBus.gain.value = mode === "stems" ? dbToLin(S.song.stems_gain_db || 0) : 0;
+  }
+  function applyMix() {
+    for (const t of S.tracks) {
+      const audible = !S.mute.has(t.key) && (S.solo.size === 0 || S.solo.has(t.key));
+      const target = audible && S.vol[t.key] > -40 ? dbToLin(S.vol[t.key]) : 0;
+      t.gain.gain.setTargetAtTime(target, ctx.currentTime, 0.015);
+    }
+  }
+
+  function renderSong() {
+    const sj = S.song;
+    // sections
+    const tl = $("#timeline");
+    tl.textContent = "";
+    S.secEls = sj.sections.map((s, i) => {
+      const b = h("button", { type: "button", class: "sec", onclick: () => seekSection(i), style: `flex:${s.bars} 1 0` },
+        s.name.replace(/_/g, " "), h("small", {}, `${s.bars} bars`));
+      tl.append(b);
+      return b;
+    });
+    S.playhead = h("div", { class: "playhead" });
+    tl.append(S.playhead);
+    // chord chart
+    const chart = $("#chart");
+    chart.textContent = "";
+    S.barEls = [];
+    for (const s of sj.sections) {
+      chart.append(h("div", { class: "chart-label" }, s.name.replace(/_/g, " ")));
+      s.chords.forEach((c, i) => {
+        const bar = s.first_bar - 1 + i;
+        const e = h("button", { type: "button", class: "bar", title: `Bar ${bar + 1}`, onclick: () => seek(bar * 240 / sj.bpm) }, c);
+        S.barEls[bar] = e;
+        chart.append(e);
+      });
+    }
+    // mixer
+    const mx = $("#mixer");
+    mx.textContent = "";
+    for (const t of S.tracks) {
+      const m = h("button", { type: "button", class: "mini m", "aria-pressed": "false", "aria-label": `Mute ${t.t.name}`, onclick: (ev) => { toggleSet(S.mute, t.key, ev.currentTarget); } }, "M");
+      const s = h("button", { type: "button", class: "mini s", "aria-pressed": "false", "aria-label": `Solo ${t.t.name}`, onclick: (ev) => { toggleSet(S.solo, t.key, ev.currentTarget); } }, "S");
+      const vol = h("input", { type: "range", class: "rng", min: "-40", max: "6", step: "0.5", value: "0", "aria-label": `${t.t.name} level` });
+      t.db = h("span", { class: "db" }, "0.0 dB");
+      vol.addEventListener("input", () => { S.vol[t.key] = +vol.value; t.db.textContent = vol.value <= -40 ? "off" : (+vol.value).toFixed(1) + " dB"; applyMix(); });
+      t.meter = h("i");
+      t.m = m; t.s = s;
+      const mine = findLivePatch(t.t.patch, sj.genre);
+      const play = mine ? h("button", { type: "button", class: "playme", title: "Mute this part and play it yourself", onclick: () => playThisPart(t, mine) }, "Play it") : h("span");
+      mx.append(h("div", { class: "strip" },
+        h("div", {}, h("span", { class: "nm" }, t.t.name), h("span", { class: "pt" }, t.t.patch)),
+        m, s, vol, t.db, h("div", { class: "lv lv-cell" }, t.meter), play));
+    }
+    $("#mixer-note").textContent = mode === "stems"
+      ? `Stems are the unmastered mix, raised ${(S.song.stems_gain_db || 0).toFixed(1)} dB to match the master.`
+      : "Switch to Stems to mute, solo and balance the parts.";
+    updateTime(0);
+  }
+
+  function toggleSet(set, key, btn) {
+    if (set.has(key)) set.delete(key); else set.add(key);
+    btn.setAttribute("aria-pressed", String(set.has(key)));
+    applyMix();
+    if (mode !== "stems") setMode("stems");
+  }
+
+  function findLivePatch(patchId, genre) {
+    const sets = library.instruments.filter((e) => e.patches.some((p) => p.id === patchId));
+    const own = sets.find((e) => e.genre === genre) || sets[0];       // the song's own genre first: Dream Rhodes differs from genre to genre
+    return own ? { setId: own.id, patchId } : null;
+  }
+  function playThisPart(t, mine) {
+    S.mute.add(t.key); t.m.setAttribute("aria-pressed", "true"); applyMix();
+    if (mode !== "stems") setMode("stems");
+    selectPatch(mine.setId, mine.patchId);
+    $("#mixer-note").textContent = `${t.t.name} is muted. Your keyboard now plays it: open the Play screen to see the keys.`;
+  }
+
+  function setMode(m) {
+    if (m === mode) return;
+    mode = m;
+    $("#mode-master").setAttribute("aria-pressed", String(m === "master"));
+    $("#mode-stems").setAttribute("aria-pressed", String(m === "stems"));
+    if (S) {
+      applyMode();
+      const was = S.playing, at = position();
+      if (was) startSources(at);           // the sources differ between the two modes
+      $("#mixer-note").textContent = m === "stems"
+        ? `Stems are the unmastered mix, raised ${(S.song.stems_gain_db || 0).toFixed(1)} dB to match the master.`
+        : "Switch to Stems to mute, solo and balance the parts.";
+    }
+  }
+
+  function stopSources() {
+    S.gen++;
+    for (const s of S.sources) { try { s.stop(); } catch (e) { /* already stopped */ } s.disconnect(); }
+    S.sources = [];
+  }
+  function startSources(offset) {
+    stopSources();
+    const gen = S.gen;
+    const t0 = ctx.currentTime + 0.05;
+    if (S.loopOn && S.loop && (offset < S.loop.start || offset >= S.loop.end)) offset = S.loop.start;
+    const list = mode === "master" ? [[S.master, S.masterGain]] : S.tracks.map((t) => [t.buf, t.gain]);
+    list.forEach(([buf, node], i) => {
+      const src = ctx.createBufferSource();
+      src.buffer = buf; src.connect(node);
+      if (S.loopOn && S.loop) { src.loop = true; src.loopStart = S.loop.start; src.loopEnd = S.loop.end; }
+      if (i === 0) src.onended = () => { if (gen === S.gen && S.playing) { S.playing = false; S.offset = 0; updatePlayButton(); } };
+      src.start(t0, offset);
+      S.sources.push(src);
+    });
+    S.startedAt = t0; S.offset = offset; S.playing = true;
+    updatePlayButton();
+  }
+  function position() {
+    if (!S) return 0;
+    if (!S.playing) return S.offset;
+    let t = S.offset + Math.max(ctx.currentTime - S.startedAt, 0);
+    if (S.loopOn && S.loop && t >= S.loop.end) {
+      const L = S.loop.end - S.loop.start;
+      t = S.loop.start + ((t - S.loop.start) % L);
+    }
+    return Math.min(t, S.duration);
+  }
+  function togglePlay() {
+    if (!S) return;
+    if (ctx.state !== "running") ctx.resume();
+    if (S.playing) { S.offset = position(); stopSources(); S.playing = false; updatePlayButton(); }
+    else startSources(S.offset >= S.duration - 0.05 ? 0 : S.offset);
+  }
+  function stopPlayback(reset) {
+    if (!S) return;
+    if (S.playing) { stopSources(); S.playing = false; }
+    if (reset) S.offset = 0;
+    updatePlayButton();
+  }
+  function seek(t) {
+    if (!S) return;
+    t = clamp(t, 0, S.duration - 0.05);
+    if (S.loopOn) setLoopAround(t);
+    if (S.playing) startSources(t); else { S.offset = t; updateTime(t); }
+  }
+  function sectionAt(t) {
+    const sj = S.song, spb = 240 / sj.bpm;
+    let idx = 0;
+    sj.sections.forEach((s, i) => { if (t >= s.start_s - 0.001) idx = i; });
+    const s = sj.sections[idx];
+    return { idx, start: s.start_s, end: Math.min(s.start_s + s.bars * spb, S.duration) };
+  }
+  function setLoopAround(t) {
+    const s = sectionAt(t);
+    S.loop = { start: s.start, end: s.end };
+  }
+  function seekSection(i) {
+    const s = S.song.sections[i];
+    seek(s.start_s);
+  }
+  function setLoopOn(on) {
+    if (!S) return;
+    const here = position();
+    S.loopOn = on;
+    if (on) setLoopAround(here);
+    // change the loop of the sources that are already playing, and count the time from here on
+    if (S.playing) {
+      S.offset = here; S.startedAt = ctx.currentTime;
+      for (const src of S.sources) {
+        if (on) { src.loopStart = S.loop.start; src.loopEnd = S.loop.end; src.loop = true; } else src.loop = false;
+      }
+    }
+  }
+  function updatePlayButton() {
+    const b = $("#t-play");
+    b.innerHTML = S && S.playing ? "&#10074;&#10074;" : "&#9654;";
+    b.setAttribute("aria-label", S && S.playing ? "Pause" : "Play");
+  }
+  function updateTime(t) {
+    $("#t-time").textContent = `${fmtTime(t)} / ${fmtTime(S ? S.duration : 0)}`;
+  }
+
+  // ------------------------------------------------------------------------------------------ UI loop
+  function level(an, data) {
+    an.getFloatTimeDomainData(data);
+    let m = 0;
+    for (let i = 0; i < data.length; i++) { const v = Math.abs(data[i]); if (v > m) m = v; }
+    return m;
+  }
+  const mdata = new Float32Array(1024);
+  function frame() {
+    requestAnimationFrame(frame);
+    if (document.hidden) return;
+    $("#meter").style.width = clamp(level(masterAnalyser, mdata) * 100, 0, 100) + "%";
+    if (screen !== "songs" || !S) return;
+    const t = position();
+    updateTime(t);
+    const cur = sectionAt(t);
+    S.secEls.forEach((e, i) => e.classList.toggle("current", i === cur.idx));
+    const e = S.secEls[cur.idx];
+    const frac = clamp((t - cur.start) / Math.max(cur.end - cur.start, 0.001), 0, 1);
+    S.playhead.style.left = (e.offsetLeft + frac * e.offsetWidth) + "px";
+    const bar = Math.floor(t * S.song.bpm / 240);
+    if (S.lastBar !== bar) {
+      if (S.barEls[S.lastBar]) S.barEls[S.lastBar].classList.remove("now-bar");
+      if (S.barEls[bar]) S.barEls[bar].classList.add("now-bar");
+      S.lastBar = bar;
+    }
+    if (mode === "stems") for (const tr of S.tracks) tr.meter.style.width = clamp(level(tr.an, tr.data) * 140, 0, 100) + "%";
+  }
+
+  // ------------------------------------------------------------------------------------------ wiring
+  function bindUi() {
+    for (const t of document.querySelectorAll("#tabs button")) t.addEventListener("click", () => showScreen(t.dataset.screen));
+    $("#midi-btn").addEventListener("click", connectMidi);
+    $("#master-vol").addEventListener("input", (e) => setMasterVolume(+e.target.value));
+    $("#vel").addEventListener("input", (e) => { $("#vel-val").textContent = e.target.value; store.set("vel", +e.target.value); });
+    $("#oct").addEventListener("input", (e) => { $("#oct-val").textContent = e.target.value; });
+    $("#tr").addEventListener("input", (e) => { $("#tr-val").textContent = e.target.value; allOff(); });
+    $("#panic").addEventListener("click", allOff);
+    $("#t-play").addEventListener("click", togglePlay);
+    $("#t-stop").addEventListener("click", () => stopPlayback(true));
+    $("#mode-master").addEventListener("click", () => setMode("master"));
+    $("#mode-stems").addEventListener("click", () => setMode("stems"));
+    $("#loop-on").addEventListener("change", (e) => setLoopOn(e.target.checked));
+    const v = store.get("vel", 90); $("#vel").value = v; $("#vel-val").textContent = v;
+    bindKeys();
+    if (navigator.requestMIDIAccess && navigator.permissions && navigator.permissions.query) {
+      navigator.permissions.query({ name: "midi" }).then((p) => { if (p.state === "granted") connectMidi(); }).catch(() => {});
+    }
+  }
+
+  window.CatchyApp = { boot, get state() { return { ctx, S, current, mode, screen, sustain }; }, noteOn, noteOff, onMidi, openSong, selectPatch, togglePlay, seek, setMode };
+  boot();
+})();

@@ -119,6 +119,10 @@ user's own recordings, which is a separate project with its own data, consent an
 
 ## 7. Standalone player
 
+**Browser player v0.1 is done** (`player/`): Play with a MIDI keyboard, Songs with a mixer, a JavaScript port of the engine checked
+against the Python one. It runs on any computer with Chrome or Edge and is the quick way to hear everything. The native app below
+is still the goal, for lower latency, streaming of full-size samples, the effects the browser port lacks, and the VST3.
+
 The same JUCE code builds a standalone app and a VST3, so the standalone is not a separate project. It opens the computer's
 audio output, takes notes from any connected MIDI keyboard or controller, and has a song player that plays the library songs:
 either the MIDI through the instruments live (so the player can mute a part and play it themselves) or the stems and the full
