@@ -30,4 +30,8 @@ SONGS TAB
   - "Play it" on a part mutes that part and loads its sound on your keyboard, so you can play it yourself over the band.
   - "Loop section" repeats the section you click in the timeline. The chord chart follows the song.
 
+PLAYING IN FL STUDIO
+  The .sfz files beside each instrument's samples let a free SFZ player (sfizz or Sforzando) play the same sounds in any DAW.
+  Read SFZ-HOW-TO.txt.
+
 If something does not work, tell me exactly what you see (browser, computer, what you clicked).

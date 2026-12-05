@@ -1,0 +1,30 @@
+PLAYING THE INSTRUMENTS IN FL STUDIO (OR ANY DAW) WITH SFZ
+===========================================================
+
+Each instrument folder (Catchy-Player/instruments/<set>/) holds the sounds as .sfz files next to the samples/ folder.
+An SFZ file is a recipe that tells a free SFZ player which sample to play for each key and how hard it is hit.
+
+1. Get a free SFZ player (one is enough):
+   - sfizz        https://sfz.tools/sfizz/   (VST3, AU, LV2, standalone; Windows, Mac, Linux)
+   - Sforzando    https://www.plogue.com/products/sforzando.html   (VST3, AU; Windows, Mac)
+2. In FL Studio: add the player to the Channel Rack (Add > More plugins > sfizz or Sforzando).
+3. In the player, load one of the .sfz files, for example
+   Catchy-Player/instruments/afrobeat-soft/rhodes.dream.sfz
+   Keep every .sfz file where it is: the player finds the sounds in the samples/ folder beside it.
+4. Play it from your MIDI keyboard or the piano roll. Drop the band.mid of a song (songs/<id>/band.mid) on the Channel Rack
+   to get one channel per part and put an SFZ sound on each.
+
+WHAT YOU GET
+  The samples with their key ranges, velocity layers, round robins, loops, tuning, attack and release, the one-pole filters, mono
+  and choke groups, and the layers of stacked sounds (bass finger + sub, horn section).
+
+WHAT YOU DO NOT GET
+  The effects that the Catchy Player adds after the samples (EQ, saturation, compression, tape, chorus, delay, reverb, width).
+  SFZ cannot carry them, so the sounds come out drier and plainer. The first lines of each .sfz file list the effects the sound
+  uses, with the reverb length and mix; add FL Studio's own Reverb 2, Fruity Chorus, Soundgoodizer and so on to get close.
+  Glide, the faster decay of muted guitar and the slow fade of long looped notes are not included either.
+
+NOT TESTED IN A REAL PLAYER YET
+  These files were checked against the Catchy engine (same samples, pitch, level, loops and offsets for every key and velocity) but
+  have not been opened in sfizz or Sforzando. If a sound is silent, sounds wrong, or the player complains, tell me the player, the
+  file, and what you see. The samples are Ogg Vorbis: sfizz reads them; if Sforzando stays silent, try sfizz.

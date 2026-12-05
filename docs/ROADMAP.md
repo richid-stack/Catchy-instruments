@@ -39,7 +39,8 @@ What is not done, in order of how much it holds the quality back:
 ### Sampler engine
 - Build our own on JUCE (voices, streaming, our manifest format). This keeps full control and is the Kontakt-like route.
 - **sfizz** (SFZ player, open source) and **Decent Sampler** (free, own XML format) as quick proofs: an SFZ exporter lets you hear
-  every instrument in FL Studio or any DAW before the C++ engine exists. Not yet written.
+  every instrument in FL Studio or any DAW before the C++ engine exists. **SFZ exporter written** (`exporters/sfz_export.py`, v0: samples,
+  velocity layers, loops, round robins, envelopes, filters, mono and choke groups, stacks; no effects chain). Checked against the engine, not yet in a real player.
 - **Sforzando** (free SFZ player) for comparing.
 
 ### Sound quality and effects
@@ -73,7 +74,7 @@ What is not done, in order of how much it holds the quality back:
 1. **Listening review** of every instrument by the user, one genre at a time, with notes per patch (too dull, too short, too loud).
 2. **Better source material:** more velocity layers and round robins from the packs, sustain extension for guitar and keys, release samples,
    and replacing stretched single samples (trap and drill keys) with multi-pitch material where the packs allow.
-3. **SFZ export** so the instruments can be played in a real DAW now.
+3. **SFZ export** so the instruments can be played in a real DAW now. Written (v0, without the effects chain); waiting for a trial in sfizz or Sforzando.
 4. **Macro controls and tagging** in the manifest (Tone, Space, Warmth, Attack, Release, Width, Drive) so a UI can be generated from data.
 5. **Real-time C++ engine** on JUCE reading the same manifests, with streaming and live effects, then a standalone app.
 6. **UI design and build** (section 4), then VST3 first, then AU and CLAP.
