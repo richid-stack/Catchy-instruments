@@ -38,7 +38,7 @@ npm test                  # the sound-folder code (pack, zip import, path safety
 npm run dist              # on Windows: the installer and the portable file, in dist/
 ```
 
-GitHub builds it on a Windows machine: `.github/workflows/build-desktop.yml` (Actions tab, "Build Windows app", Run workflow). The
+GitHub builds it on a Windows machine (first full run 2026-12-05, run 47557523524: tests, installer and portable file built, installer installed to `%LOCALAPPDATA%\Programs\catchy-player-desktop`, both started in `--selftest` mode on Windows and passed): `.github/workflows/build-desktop.yml` (Actions tab, "Build Windows app", Run workflow). The
 installer and the portable file are under Artifacts on the run's page. The run also installs the installer and starts the app in
 test mode (`--selftest`) before it keeps the files. A tag that starts with `desktop-v` also puts them on a GitHub release.
 
@@ -56,7 +56,7 @@ SMOKE_ZIPS=zip1,zip2,... [SMOKE_BUILT=<dist>/win-unpacked/resources] xvfb-run -a
 ## Known limits
 
 - Not signed, so Windows warns on the first run.
-- A real MIDI keyboard has not been tried in it yet (the build machine has no MIDI); the page's MIDI code is the browser player's, tested
+- A real MIDI keyboard and real sound output have not been tried in it yet (the Windows build machine has neither); the page's MIDI code is the browser player's, tested
   with a simulated keyboard, and the permission it needs is allowed.
 - No automatic updates. A new version is a new installer.
 - Windows only for now. A Mac build would need a Mac builder and, to open without a warning, an Apple developer account.
