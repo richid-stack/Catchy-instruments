@@ -42,8 +42,17 @@ jobs:
           $setup = Get-ChildItem dist -Filter "Catchy-Player-Setup-*.exe" | Select-Object -First 1
           Write-Host "Installing $($setup.Name) ($([math]::Round($setup.Length / 1MB)) MB)"
           Start-Process -FilePath $setup.FullName -ArgumentList "/S" -Wait
-          $exe = Join-Path $env:LOCALAPPDATA "Programs\Catchy Player\Catchy Player.exe"
-          if (-not (Test-Path $exe)) { throw "The installer did not put Catchy Player.exe at $exe" }
+          $exe = $null
+          for ($i = 0; $i -lt 30 -and -not $exe; $i++) {          # the installer can finish a moment after it returns
+            $hit = Get-ChildItem $env:LOCALAPPDATA, $env:ProgramFiles -Recurse -Filter "Catchy Player.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($hit) { $exe = $hit.FullName } else { Start-Sleep -Seconds 2 }
+          }
+          if (-not $exe) {
+            Write-Host "Folders under Programs:"; Get-ChildItem (Join-Path $env:LOCALAPPDATA "Programs") -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "  $($_.FullName)" }
+            Write-Host "Any Catchy file under AppData:"; Get-ChildItem $env:LOCALAPPDATA -Recurse -Filter "*atchy*" -ErrorAction SilentlyContinue | Select-Object -First 15 | ForEach-Object { Write-Host "  $($_.FullName)" }
+            throw "The installer did not put Catchy Player.exe anywhere under AppData or Program Files"
+          }
+          Write-Host "Installed at $exe"
           $env:CATCHY_USER_DATA = Join-Path $env:RUNNER_TEMP "catchy-userdata"
           $env:CATCHY_SOUNDS = Join-Path $env:RUNNER_TEMP "catchy-sounds"
           $env:CATCHY_SELFTEST_OUT = Join-Path $env:RUNNER_TEMP "selftest.txt"
