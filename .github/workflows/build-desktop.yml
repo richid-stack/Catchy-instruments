@@ -1,0 +1,78 @@
+# Builds the Catchy Player desktop app for Windows on GitHub's own Windows machine.
+# Run it by hand: Actions tab -> "Build Windows app" -> Run workflow. The installer is under "Artifacts" on the run's page.
+# Pushing a tag that starts with desktop-v (for example desktop-v0.1.0) also puts the files on a GitHub release.
+# The files hold the app only. The sounds are never in this repository, so they are not in these files.
+name: Build Windows app
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["desktop-v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Test the sound-folder code
+        run: npm test
+
+      - name: Build the installer and the portable file
+        run: npm run dist
+
+      - name: Install it the way a person would, then start it in test mode
+        run: |
+          $setup = Get-ChildItem dist -Filter "Catchy-Player-Setup-*.exe" | Select-Object -First 1
+          Write-Host "Installing $($setup.Name) ($([math]::Round($setup.Length / 1MB)) MB)"
+          Start-Process -FilePath $setup.FullName -ArgumentList "/S" -Wait
+          $exe = Join-Path $env:LOCALAPPDATA "Programs\Catchy Player\Catchy Player.exe"
+          if (-not (Test-Path $exe)) { throw "The installer did not put Catchy Player.exe at $exe" }
+          $env:CATCHY_USER_DATA = Join-Path $env:RUNNER_TEMP "catchy-userdata"
+          $env:CATCHY_SOUNDS = Join-Path $env:RUNNER_TEMP "catchy-sounds"
+          $env:CATCHY_SELFTEST_OUT = Join-Path $env:RUNNER_TEMP "selftest.txt"
+          $p = Start-Process -FilePath $exe -ArgumentList "--selftest" -Wait -PassThru
+          if (Test-Path $env:CATCHY_SELFTEST_OUT) { Get-Content $env:CATCHY_SELFTEST_OUT } else { Write-Host "The test mode wrote no result." }
+          Write-Host "Exit code: $($p.ExitCode)"
+          if (-not (Test-Path $env:CATCHY_SELFTEST_OUT) -or -not (Select-String -Path $env:CATCHY_SELFTEST_OUT -Pattern '"ok":true' -Quiet)) { throw "The installed app failed its self-test." }
+
+      - name: Same test for the portable file
+        run: |
+          $portable = Get-ChildItem dist -Filter "Catchy-Player-Portable-*.exe" | Select-Object -First 1
+          $env:CATCHY_USER_DATA = Join-Path $env:RUNNER_TEMP "catchy-userdata2"
+          $env:CATCHY_SOUNDS = Join-Path $env:RUNNER_TEMP "catchy-sounds2"
+          $env:CATCHY_SELFTEST_OUT = Join-Path $env:RUNNER_TEMP "selftest2.txt"
+          $p = Start-Process -FilePath $portable.FullName -ArgumentList "--selftest" -Wait -PassThru
+          if (Test-Path $env:CATCHY_SELFTEST_OUT) { Get-Content $env:CATCHY_SELFTEST_OUT } else { Write-Host "The test mode wrote no result." }
+          Write-Host "Exit code: $($p.ExitCode)"
+          if (-not (Test-Path $env:CATCHY_SELFTEST_OUT) -or -not (Select-String -Path $env:CATCHY_SELFTEST_OUT -Pattern '"ok":true' -Quiet)) { throw "The portable app failed its self-test." }
+
+      - name: Keep the files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Catchy-Player-Windows
+          path: desktop/dist/*.exe
+          if-no-files-found: error
+
+      - name: Put them on a release
+        if: startsWith(github.ref, 'refs/tags/desktop-v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$env:GITHUB_REF_NAME" (Get-ChildItem dist -Filter *.exe).FullName --title "Catchy Player $env:GITHUB_REF_NAME" --notes "Windows app. It holds the player only; add your sound zips from File > Add sound zips."

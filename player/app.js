@@ -93,16 +93,27 @@
   async function boot() {
     $("#folder-input").addEventListener("change", onFolder);
     $("#start-btn").addEventListener("click", startFromServer);
+    const desktop = window.catchyDesktop || null;       // the desktop app: sounds come from its sounds folder, nothing to pick
+    if (desktop) {
+      $("#import-btn").addEventListener("click", () => desktop.importZips());
+      $("#sounds-btn").addEventListener("click", () => desktop.openSounds());
+    }
     if (location.protocol !== "file:") {
       const lib = await new HttpSource("").library();
       if (lib && (lib.songs.length || lib.instruments.length)) {
         source = new HttpSource("");
         library = lib;
+        if (desktop) { await startFromServer(); if (!$("#screen-start").hidden) $("#start-btn").hidden = false; return; }
         $("#start-state").textContent = `Found ${lib.songs.length} song${lib.songs.length === 1 ? "" : "s"} and ${lib.instruments.length} instrument set${lib.instruments.length === 1 ? "" : "s"}.`;
         $("#start-btn").hidden = false;
         $("#folder-btn").hidden = false; $("#folder-btn").classList.remove("primary");
         return;
       }
+    }
+    if (desktop) {
+      $("#start-state").textContent = "There are no sounds yet. Add the sound zips you were sent, or put the songs and instruments folders in the sounds folder.";
+      $("#import-btn").hidden = false; $("#sounds-btn").hidden = false;
+      return;
     }
     $("#start-state").textContent = location.protocol === "file:"
       ? "This page was opened from a folder, so it needs you to show it where your songs and instruments are."
@@ -396,7 +407,9 @@
     try {
       midiAccess = midiAccess || await navigator.requestMIDIAccess();
     } catch (err) {
-      btn.textContent = "MIDI: blocked (allow it in the address bar)";
+      const denied = err && (err.name === "NotAllowedError" || err.name === "SecurityError");
+      btn.textContent = !denied ? "MIDI: not available on this computer"
+        : window.catchyDesktop ? "MIDI: blocked" : "MIDI: blocked (allow it in the address bar)";
       return;
     }
     const attach = () => {

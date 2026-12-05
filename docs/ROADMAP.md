@@ -21,7 +21,7 @@ What is not done, in order of how much it holds the quality back:
 4. **Performance features.** Strum, legato and glide, key switches, arpeggiator and chord memory, velocity curves, round-robin
    reset, release triggers. Kontakt scripting is a large part of why its instruments feel alive.
 5. **UI.** None yet (section 4).
-6. **Plugin formats and shipping.** No VST3, AU, CLAP or standalone build yet; no installer, signing or copy protection.
+6. **Plugin formats and shipping.** No VST3, AU, CLAP or native standalone build yet; a Windows desktop app (browser engine) has an installer but is unsigned; no copy protection.
 7. **Sample rights.** The `research-private` builds cannot be sold or shared. Before release every sample is either cleared for
    redistribution or replaced.
 
@@ -79,6 +79,10 @@ What is not done, in order of how much it holds the quality back:
 5. **Real-time C++ engine** on JUCE reading the same manifests, with streaming and live effects, then a standalone app.
 6. **UI design and build** (section 4), then VST3 first, then AU and CLAP.
 7. **Rights clean-up, installer, signing, licensing, beta test.**
+
+Quick route in between: **Catchy Player for the desktop** (`desktop/`), the browser player in a Windows program with an installer and a
+portable .exe, built on GitHub's Windows machine (`.github/workflows/build-desktop.yml`). It is not a plug-in. The native JUCE app and
+VST3 (steps 5 and 6) come after it and make both from one C++ project.
 
 ## 4. UI
 

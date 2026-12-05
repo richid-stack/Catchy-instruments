@@ -1,0 +1,23 @@
+{
+  "name": "catchy-player-desktop",
+  "productName": "Catchy Player",
+  "version": "0.1.0",
+  "description": "Catchy Player for the desktop: play the Catchy instruments with a MIDI keyboard and the demo songs with a mixer.",
+  "private": true,
+  "main": "main.js",
+  "license": "UNLICENSED",
+  "author": "Catchy Instruments",
+  "scripts": {
+    "start": "electron . --no-sandbox",
+    "test": "node --test test/pack.test.js",
+    "dist": "electron-builder --win --x64 --config electron-builder.config.js",
+    "dist:portable-on-linux": "electron-builder --win portable --x64 --config electron-builder.config.js -c.win.signAndEditExecutable=false"
+  },
+  "dependencies": {
+    "adm-zip": "0.5.16"
+  },
+  "devDependencies": {
+    "electron": "38.8.6",
+    "electron-builder": "26.0.12"
+  }
+}

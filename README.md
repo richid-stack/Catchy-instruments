@@ -247,6 +247,7 @@ with `player/package.py`, unzip into one folder and open `index.html` (or run `p
 - `instrument-builder/`: builds instrument manifests from specs; demo MIDI generators
 - `audio-engine/`: reference sampler engine (MIDI to audio); the VST3 comes later
 - `exporters/`: SFZ export, to play the instruments in FL Studio or any DAW with a free SFZ player (sfizz, Sforzando)
+- `desktop/`: the browser player as a Windows program (installer and portable .exe, built on GitHub)
 - `player/`: the browser player (play instruments with a MIDI keyboard, play the songs with a mixer), its pack builder and packager; see player/README.md
 - `generated-instruments/`: specs, built manifests and demo MIDI per genre
 - `tests/`: unit tests and render tests
