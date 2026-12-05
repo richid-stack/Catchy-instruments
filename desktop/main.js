@@ -5,7 +5,7 @@
  *   --selftest   start, load the page, check it, print the result as JSON (and write it to CATCHY_SELFTEST_OUT) and exit; used by the
  *                build on Windows, where a program like this prints nothing to the console
  *
- * Environment (for tests): CATCHY_SOUNDS = the sounds folder to use, CATCHY_USER_DATA = the settings folder to use,
+ * Environment (for tests): CATCHY_EXPECT_SOUNDS = with --selftest, also require that bundled sounds are found, CATCHY_SOUNDS = the sounds folder to use, CATCHY_USER_DATA = the settings folder to use,
  * CATCHY_RESOURCES = the "resources" folder of a built app (to run its code and files with another Electron).
  */
 const { app, BrowserWindow, Menu, dialog, shell, session, ipcMain } = require("electron");
@@ -198,6 +198,12 @@ async function selftest() {
   try {
     const lib = await win.webContents.executeJavaScript("fetch('/library.json').then(r => r.json())");
     out.checks.library = !!lib && lib.format === packlib.PACK_FORMAT;
+    out.counts = { songs: lib && lib.songs ? lib.songs.length : 0, instruments: lib && lib.instruments ? lib.instruments.length : 0 };
+    if (process.env.CATCHY_EXPECT_SOUNDS) {          // a build that carries the sounds inside: they must be found, and their files served
+      out.checks.bundledSounds = out.counts.songs > 0 && out.counts.instruments > 0;
+      const first = [...(lib.songs || []), ...(lib.instruments || [])].map((e) => e.path);
+      out.checks.soundFilesServed = first.length > 0 && (await Promise.all(first.map((p) => win.webContents.executeJavaScript(`fetch(${JSON.stringify("/" + p)}).then(r => r.ok)`)))).every(Boolean);
+    }
     out.checks.title = (await win.webContents.executeJavaScript("document.title")) === "Catchy Player";
     out.checks.bridge = await win.webContents.executeJavaScript("typeof window.catchyDesktop === 'object' && typeof window.catchyDesktop.importZips === 'function'");
     out.checks.worklet = await win.webContents.executeJavaScript("fetch('/engine/worklet.js').then(r => r.ok)");
