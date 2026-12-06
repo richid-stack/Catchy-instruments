@@ -1,0 +1,45 @@
+# Finds instrument photos on Wikimedia Commons (only CC0, public domain and CC BY), because the Claude sandbox cannot reach Commons.
+#   step "candidates": puts numbered contact sheets and candidates.json on the branch photo-candidates, for choosing.
+#   step "final": reads player/photo_choice.json and commits the chosen photos and their credits to player/photos/ on main.
+name: Fetch instrument photos
+
+on:
+  workflow_dispatch:
+    inputs:
+      step:
+        description: "candidates (search and make contact sheets) or final (download the chosen photos)"
+        type: choice
+        options: [candidates, final]
+        default: candidates
+
+permissions:
+  contents: write
+
+jobs:
+  photos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests pillow
+      - name: Candidates
+        if: ${{ inputs.step == 'candidates' }}
+        run: |
+          python3 scripts/fetch_photos.py candidates
+          git config user.name "photo-fetch"; git config user.email "noreply@github.com"
+          git checkout --orphan photo-candidates
+          git rm -rf --cached . >/dev/null 2>&1 || true
+          git add -f photo-work
+          git commit -q -m "Photo candidates"
+          git push -f origin photo-candidates
+      - name: Final
+        if: ${{ inputs.step == 'final' }}
+        run: |
+          python3 scripts/fetch_photos.py final
+          git config user.name "photo-fetch"; git config user.email "noreply@github.com"
+          git add player/photos
+          git commit -m "Instrument photos with their credits (Wikimedia Commons, CC0 / public domain / CC BY)"
+          git push origin HEAD:${{ github.ref_name }}
