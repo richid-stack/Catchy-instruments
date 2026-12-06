@@ -11,6 +11,10 @@ on:
         type: choice
         options: [candidates, final]
         default: candidates
+      only:
+        description: "candidates only: slots to search again, separated by commas (empty means all)"
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -27,8 +31,10 @@ jobs:
       - run: pip install requests pillow
       - name: Candidates
         if: ${{ inputs.step == 'candidates' }}
+        env:
+          ONLY: ${{ inputs.only }}
         run: |
-          python3 scripts/fetch_photos.py candidates
+          python3 scripts/fetch_photos.py candidates "$ONLY"
           git config user.name "photo-fetch"; git config user.email "noreply@github.com"
           git checkout --orphan photo-candidates
           git rm -rf --cached . >/dev/null 2>&1 || true

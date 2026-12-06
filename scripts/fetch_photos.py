@@ -9,7 +9,7 @@ Runs on a GitHub runner (the sandbox this was written in cannot reach Commons). 
   final        read player/photo_choice.json ({slot: "File:Title.jpg"}), download each at up to 1800 px wide, save as
                player/photos/<slot>.jpg (no metadata) and player/photos/credits.json (author, licence, link).
 
-    python3 scripts/fetch_photos.py candidates
+    python3 scripts/fetch_photos.py candidates [slot,slot,...]    (only the named slots, to try new queries)
     python3 scripts/fetch_photos.py final
 """
 import io
@@ -102,6 +102,9 @@ def score(c):
 
 def candidates():
     slots = json.load(open(SLOTS))
+    only = [x for x in (sys.argv[2].split(",") if len(sys.argv) > 2 else []) if x.strip()]
+    if only:
+        slots = {k: v for k, v in slots.items() if k in only}
     os.makedirs(OUT_WORK, exist_ok=True)
     result = {}
     for slot, spec in slots.items():
