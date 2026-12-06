@@ -377,7 +377,7 @@ class PlayerScreensTests(unittest.TestCase):
         cls.tmp = tempfile.mkdtemp(prefix="catchy-player-ui-")
         make_pack(cls.tmp)
         cls.copy = tempfile.mkdtemp(prefix="catchy-player-app-")          # the page with its pack beside it, as downloaded
-        for name in ("index.html", "player.css", "app.js"):
+        for name in ("index.html", "player.css", "app.js", "visuals.js"):
             shutil.copy(ROOT / "player" / name, cls.copy)
         shutil.copytree(ROOT / "player" / "engine", Path(cls.copy) / "engine")
         shutil.copytree(Path(cls.tmp) / "instruments", Path(cls.copy) / "instruments")
@@ -509,6 +509,60 @@ class PlayerScreensTests(unittest.TestCase):
         self.assertTrue(page.evaluate("CatchyApp.state.S.playing"))
         self.assertEqual(self.errors, [])
 
+    def test_browser_lists_the_sets_and_songs_and_opens_them(self):
+        page = self.open()
+        page.goto(f"http://127.0.0.1:{self.port}/")
+        page.wait_for_function("document.querySelector('#start-state').textContent.startsWith('Found')")
+        page.click("#start-btn")
+        self.started(page)
+        page.click("#tab-browser")
+        self.assertEqual(page.eval_on_selector_all("#b-grid .card", "e => e.length"), 1)
+        self.assertEqual(page.eval_on_selector_all("#b-songs .card", "e => e.length"), 1)
+        page.fill("#b-search", "zzzz")                                 # nothing matches: the screen says so
+        self.assertEqual(page.eval_on_selector_all("#b-grid .card", "e => e.length"), 0)
+        self.assertIn("No instrument matches", page.inner_text("#b-grid"))
+        self.assertIn("No song matches", page.inner_text("#b-songs"))
+        page.fill("#b-search", "")
+        page.click("#b-songs .card")                                   # a song card opens the Songs screen on that song
+        page.wait_for_function("!document.querySelector('#t-play').disabled", timeout=30000)
+        self.assertTrue(page.is_visible("#screen-songs"))
+        page.click("#tab-browser")
+        page.click("#b-grid .card")                                    # a set card opens it on the Play screen
+        page.wait_for_selector("#screen-play:not([hidden])")
+        self.assertEqual(self.errors, [])
+
+    def test_the_knobs_turn_the_values_the_player_reads(self):
+        page = self.open()
+        page.goto(f"http://127.0.0.1:{self.port}/")
+        page.wait_for_function("document.querySelector('#start-state').textContent.startsWith('Found')")
+        page.click("#start-btn")
+        self.started(page)
+        page.focus("#knobs .knob >> nth=0")                            # velocity
+        page.keyboard.press("ArrowUp")
+        self.assertEqual(page.input_value("#vel"), "91")
+        self.assertEqual(page.get_attribute("#knobs .knob >> nth=0", "aria-valuenow"), "91")
+        page.dblclick("#knobs .knob >> nth=0")                         # a double click puts it back
+        self.assertEqual(page.input_value("#vel"), "90")
+        page.focus("#knobs .knob >> nth=1")                            # octave, which the computer keyboard (X) also moves
+        page.keyboard.press("ArrowUp")
+        self.assertEqual(page.input_value("#oct"), "1")
+        page.keyboard.press("Home")
+        self.assertEqual(page.input_value("#oct"), "-3")               # the bottom of the range ...
+        page.keyboard.press("ArrowDown")
+        self.assertEqual(page.input_value("#oct"), "-3")               # ... and it stops there
+        self.assertEqual(self.errors, [])
+
+    def test_photos_follow_the_sound(self):
+        page = self.open()
+        page.goto(f"http://127.0.0.1:{self.port}/")
+        page.wait_for_function("window.CatchyVisuals !== undefined")
+        got = page.evaluate("""['piano.wurlitzer Piano: Wurlitzer', 'mallets.sun_pan Mallets and Bells: Sunny Pan', 'strings.cellos Strings: Cellos',
+            'bass.upright Bass: Upright', 'piano.grand Piano: Grand', 'rhodes.dream Rhodes: Dream Rhodes', 'nothing at all'].map((t) => CatchyVisuals.slotFor(t))""")
+        self.assertEqual(got, ["wurlitzer", "steelpan", "cello", "double-bass", "grand-piano", "rhodes", None])
+        # a song keeps the same picture, whichever time it is asked
+        a, b = page.evaluate("[0, 1].map(() => new CatchyVisuals.Photos().forSong('golden-hour-accra', 'Afrobeat'))")
+        self.assertEqual(a, b)
+
     def test_a_folder_without_a_pack_is_explained(self):
         page = self.open()
         empty = tempfile.mkdtemp(prefix="catchy-empty-")
@@ -547,7 +601,8 @@ class PackagingTests(unittest.TestCase):
         import subprocess
         out = tempfile.mkdtemp(prefix="catchy-zips-")
         inst = sum(f.stat().st_size for f in Path(self.pack, "instruments").rglob("*") if f.is_file())
-        limit = inst + 10_000 + 256 * 1024                 # the instrument set fits a zip alone, but not next to the app
+        biggest_photo = max([f.stat().st_size for f in Path(ROOT, "player", "photos").glob("*") if f.is_file()] or [0])
+        limit = max(inst, biggest_photo) + 10_000 + 256 * 1024     # the instrument set fits a zip alone, but not next to the app
         try:
             subprocess.run([sys.executable, "-I", str(ROOT / "player" / "package.py"), "--pack", self.pack, "--out", out,
                             "--max-mib", str(limit / 1048576)], check=True, capture_output=True)
@@ -562,7 +617,7 @@ class PackagingTests(unittest.TestCase):
                         names.add(info.filename)
                         if info.filename.endswith(".command"):
                             self.assertEqual((info.external_attr >> 16) & 0o111, 0o111, "the Mac launcher must be executable")
-            for need in ("index.html", "app.js", "serve.py", "library.py", "engine/worklet-src.js", "START-HERE.txt",
+            for need in ("index.html", "app.js", "visuals.js", "fonts/inter.woff2", "fonts/LICENSE-inter.txt", "photos/credits.json", "serve.py", "library.py", "engine/worklet-src.js", "START-HERE.txt",
                          "start-windows.bat", "songs/demo/song.json", "songs/demo/master.ogg", "instruments/test/instrument.json"):
                 self.assertIn("Catchy-Player/" + need, names)
             self.assertTrue(any(n.endswith("/index.html") for n in zipfile.ZipFile(zips[0]).namelist()), "the first zip holds the app")

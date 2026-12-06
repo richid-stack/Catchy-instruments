@@ -78,6 +78,10 @@
   }
 
   // ------------------------------------------------------------------------------------------ state
+  const V = window.CatchyVisuals;
+  const photos = new V.Photos();
+  const STEM_COLOURS = ["#E27396", "#E8A33D", "#8F7CF0", "#4FC3A9", "#6FA8DC", "#F0845C"];
+  let scope = null;
   let source = null, library = { songs: [], instruments: [] };
   let ctx = null, engine = null, master = null, instBus = null, songBus = null, masterAnalyser = null;
   const instruments = new Map();            // set id -> { entry, inst (Instrument), dir }
@@ -154,7 +158,7 @@
     engine = new Catchy.Engine(ctx);
     await engine.init();
     master = engine.createMaster();
-    masterAnalyser = ctx.createAnalyser(); masterAnalyser.fftSize = 1024;
+    masterAnalyser = ctx.createAnalyser(); masterAnalyser.fftSize = 2048; masterAnalyser.smoothingTimeConstant = 0.72;
     master.connect(masterAnalyser);
     instBus = ctx.createGain(); instBus.connect(master);
     songBus = ctx.createGain(); songBus.connect(master);
@@ -162,9 +166,14 @@
     await ctx.resume();
     $("#screen-start").hidden = true;
     $("#tabs").hidden = false; $("#status").hidden = false;
+    await Promise.race([photos.ready, new Promise((r) => setTimeout(r, 1500))]);     // the photo list is small; never hold the start for it
+    scope = new V.Scope($("#scope"), masterAnalyser);
+    buildKnobs();
     buildKeys();
     buildInstrumentList();
     buildSongList();
+    buildBrowser();
+    buildCredits();
     bindUi();
     showScreen(library.instruments.length ? "play" : "songs");
     requestAnimationFrame(frame);
@@ -179,11 +188,121 @@
 
   function showScreen(name) {
     screen = name;
-    for (const s of ["play", "songs"]) {
+    for (const s of ["browser", "play", "songs"]) {
       $("#screen-" + s).hidden = s !== name;
       const t = $("#tab-" + s);
       t.setAttribute("aria-selected", String(s === name));
     }
+    if (name === "songs" && S) requestAnimationFrame(drawSongWaves);
+  }
+
+  // ------------------------------------------------------------------------------------------ pictures
+  const cleanTitle = (t) => String(t || "").replace(/^File:/, "").replace(/\.(jpe?g|png)$/i, "").replace(/\s*\(\d{4}-\d{2}-\d{2}[^)]*\)\s*/g, " ").replace(/_/g, " ").trim();
+  const cleanAuthor = (a) => {
+    a = String(a || "").replace(/\bUnknown author\b(\s*Unknown author)*/gi, "Unknown author").replace(/\s+/g, " ").trim();
+    return a.length > 48 ? a.slice(0, 46) + "…" : a;
+  };
+  function creditLine(slot) {
+    const c = photos.credit(slot);
+    return c ? `Photo: ${cleanTitle(c.title)} · ${cleanAuthor(c.author) || "Unknown author"} · ${c.licence}` : "";
+  }
+  function slotOfPatch(entry, p) { return photos.forSound(p.id, p.name, p.group) || photos.forSound(entry.id, entry.name) || photos.forGenre(entry.genre); }
+  function slotOfSet(entry) {
+    const first = entry.patches && entry.patches[0];
+    return (first && photos.forSound(first.id, first.name, first.group)) || photos.forSound(entry.id, entry.name) || photos.forGenre(entry.genre);
+  }
+  // an instrument set shows up to four of the instruments inside it
+  function mosaic(entry) {
+    const seen = [];
+    for (const p of entry.patches) {
+      const slot = photos.resolve(slotOfPatch(entry, p));
+      if (slot && !seen.includes(slot)) seen.push(slot);
+      if (seen.length === 4) break;
+    }
+    const box = h("span", { class: "mosaic n" + Math.max(1, seen.length) });
+    if (!seen.length) box.append(h("span", { class: "m plain" }));
+    for (const slot of seen) { const m = h("span", { class: "m" }); m.style.backgroundImage = `url("${photos.url(slot)}")`; box.append(m); }
+    return box;
+  }
+  function withPhoto(box, slot) { V.setPhoto(box, photos.url(slot), slot); return box; }
+
+  // ------------------------------------------------------------------------------------------ knobs
+  function buildKnobs() {
+    const box = $("#knobs");
+    box.append(
+      V.makeKnob($("#vel"), "Velocity", { def: 90, aria: "Velocity for the mouse and the computer keyboard" }),
+      V.makeKnob($("#oct"), "Octave", { def: 0, centered: true, fmt: (v) => (v > 0 ? "+" : "") + v, aria: "Octave shift for the computer keyboard" }),
+      V.makeKnob($("#tr"), "Transpose", { def: 0, centered: true, fmt: (v) => (v > 0 ? "+" : "") + v, aria: "Transpose in semitones" }),
+    );
+  }
+
+  // ------------------------------------------------------------------------------------------ Browser
+  const filter = { genre: "", q: "" };
+  const norm = (s) => String(s || "").toLowerCase();
+  function buildBrowser() {
+    const genres = [];
+    for (const g of [...library.instruments.map((e) => e.genre), ...library.songs.map((s) => s.genre)]) if (g && !genres.includes(g)) genres.push(g);
+    const ul = $("#b-genres");
+    ul.textContent = "";
+    const count = (g) => library.instruments.filter((e) => !g || e.genre === g).length + library.songs.filter((s) => !g || s.genre === g).length;
+    for (const g of ["", ...genres]) {
+      const b = h("button", { type: "button", "aria-pressed": String(filter.genre === g), onclick: () => { filter.genre = g; buildBrowser(); } },
+        h("span", {}, g || "Everything"), h("span", { class: "n" }, String(count(g))));
+      ul.append(h("li", {}, b));
+    }
+    const q = $("#b-search");
+    if (!q.dataset.bound) { q.dataset.bound = "1"; q.addEventListener("input", () => { filter.q = norm(q.value); renderBrowserCards(); }); }
+    renderBrowserCards();
+  }
+  function renderBrowserCards() {
+    const match = (parts) => !filter.q || norm(parts.join(" ")).includes(filter.q);
+    const insts = library.instruments.filter((e) => (!filter.genre || e.genre === filter.genre) &&
+      match([e.name, e.genre, ...e.patches.flatMap((p) => [p.name, p.group])]));
+    const songs = library.songs.filter((s) => (!filter.genre || s.genre === filter.genre) && match([s.title, s.genre, s.key]));
+    const grid = $("#b-grid"), sg = $("#b-songs");
+    grid.textContent = ""; sg.textContent = "";
+    $("#b-count-inst").textContent = `${insts.length} ${insts.length === 1 ? "set" : "sets"}`;
+    $("#b-count-song").textContent = `${songs.length} ${songs.length === 1 ? "song" : "songs"}`;
+    for (const e of insts) {
+      const groups = [...new Set(e.patches.map((p) => p.group).filter(Boolean))];
+      const card = h("button", { type: "button", class: "card", onclick: () => openSet(e) },
+        h("span", { class: "c-badge" }, `${e.patches.length} ${e.patches.length === 1 ? "sound" : "sounds"}`),
+        h("span", { class: "c-body" }, h("span", { class: "c-genre" }, e.genre || "Instruments"), h("span", { class: "c-name" }, e.name), h("span", { class: "c-sub" }, groups.join(" · ") || "")));
+      card.prepend(mosaic(e));
+      grid.append(card);
+    }
+    if (!insts.length) grid.append(h("p", { class: "empty" }, library.instruments.length ? "No instrument matches that search." : "This pack has no instruments."));
+    for (const s of songs) {
+      const card = h("button", { type: "button", class: "card", onclick: () => { showScreen("songs"); openSong(s); } },
+        h("span", { class: "c-badge" }, fmtTime(s.seconds)),
+        h("span", { class: "c-body" }, h("span", { class: "c-genre" }, s.genre), h("span", { class: "c-name" }, s.title), h("span", { class: "c-sub" }, `${Math.round(s.bpm)} bpm · ${s.key}`)));
+      sg.append(withPhoto(card, photos.forSong(s.id, s.genre)));
+    }
+    if (!songs.length) sg.append(h("p", { class: "empty" }, library.songs.length ? "No song matches that search." : "This pack has no songs."));
+  }
+  function openSet(entry) {
+    const last = store.get("patch", null);
+    const first = entry.patches.find((p) => p.id === last) || entry.patches[0];
+    $("#inst-select").value = entry.id; store.set("set", entry.id);
+    renderPatchList();
+    showScreen("play");
+    if (first) selectPatch(entry.id, first.id);
+  }
+
+  // ------------------------------------------------------------------------------------------ credits
+  function buildCredits() {
+    $("#credits-btn").addEventListener("click", () => $("#credits").showModal());
+    const body = $("#credits-body");
+    body.textContent = "";
+    const link = (url, text) => (typeof url === "string" && url.startsWith("https://")) ? h("a", { href: url, target: "_blank", rel: "noopener" }, text) : text;
+    body.append(h("h3", {}, "Photos"), h("p", {}, "Instrument photographs from Wikimedia Commons, used under the licence shown for each."));
+    const entries = Object.entries(photos.credits);
+    if (!entries.length) body.append(h("p", {}, "No photos are installed with this copy."));
+    for (const [slot, c] of entries) {
+      body.append(h("p", {}, link(c.page, cleanTitle(c.title)), ` — ${cleanAuthor(c.author) || "Unknown author"}, `, link(c.licence_url, c.licence)));
+    }
+    body.append(h("h3", {}, "Fonts"),
+      h("p", {}, "Inter, Sora, JetBrains Mono and Barlow Condensed, under the SIL Open Font License 1.1. The licence texts are in the fonts folder."));
   }
 
   // ------------------------------------------------------------------------------------------ Play: instruments
@@ -213,7 +332,8 @@
     for (const p of entry.patches) {
       if (p.group && p.group !== group) { group = p.group; ul.append(h("li", { class: "group-label" }, group)); }
       const b = h("button", { type: "button", "data-patch": p.id, onclick: () => selectPatch(entry.id, p.id) },
-        h("span", { class: "p-name" }, p.name.replace(/^[^:]*: /, "")), p.note ? h("span", { class: "p-sub" }, p.note.split(". ")[0]) : null);
+        withPhoto(h("span", { class: "thumb" }), slotOfPatch(entry, p)),
+        h("span", {}, h("span", { class: "p-name" }, p.name.replace(/^[^:]*: /, "")), p.note ? h("span", { class: "p-sub" }, p.note.split(". ")[0]) : null));
       if (current && current.setId === entry.id && current.patchId === p.id) b.setAttribute("aria-current", "true");
       ul.append(h("li", {}, b));
     }
@@ -243,6 +363,9 @@
       $("#now-set").textContent = rec.manifest.name;
       $("#now-name").textContent = (def.name || patchId).replace(/^[^:]*: /, "");
       $("#now-note").textContent = def.note || "";
+      const slot = slotOfPatch(rec.entry, { id: patchId, name: def.name, group: (rec.entry.patches.find((p) => p.id === patchId) || {}).group });
+      withPhoto($("#hero"), slot);
+      $("#photo-credit").textContent = creditLine(slot);
       let cached = patchCache.get(key);
       if (!cached) {
         load.hidden = false; $("#load-fill").style.width = "0%"; $("#load-text").textContent = "Loading sounds…";
@@ -340,10 +463,12 @@
     held.clear(); down.clear(); paintKeys();
     if (current) { current.patch.pedal(false); current.patch.allOff(); }
     sustain = false;
+    $("#sustain-led").classList.remove("lit");
   }
   function setSustain(on) {
     if (sustain === on) return;
     sustain = on;
+    $("#sustain-led").classList.toggle("lit", on);
     if (current) current.patch.pedal(on);
   }
 
@@ -385,7 +510,7 @@
           if (!e.repeat) noteOn("kbd:" + e.code, 60 + 12 * (+$("#oct").value) + KEYMAP[e.code], velocity());
           e.preventDefault();
         } else if (e.code === "KeyZ" || e.code === "KeyX") {
-          const o = $("#oct"); o.value = clamp(+o.value + (e.code === "KeyX" ? 1 : -1), -3, 3); $("#oct-val").textContent = o.value;
+          const o = $("#oct"); o.value = clamp(+o.value + (e.code === "KeyX" ? 1 : -1), -3, 3); o.dispatchEvent(new Event("input"));
         } else if (e.code === "Space") { setSustain(true); e.preventDefault(); }
       } else if (screen === "songs" && e.code === "Space" && !(e.target && e.target.tagName === "BUTTON")) {
         e.preventDefault(); togglePlay();
@@ -421,9 +546,11 @@
     midiAccess.onstatechange = attach;
     attach();
   }
+  let midiBlink = 0;
   function onMidi(e) {
     const [st, d1, d2] = e.data;
     const cmd = st & 0xf0;
+    if (cmd === 0x90 && d2 > 0) { $("#midi-led").classList.add("lit"); clearTimeout(midiBlink); midiBlink = setTimeout(() => $("#midi-led").classList.remove("lit"), 90); }
     if (cmd === 0x90 && d2 > 0) noteOn("midi:" + d1, d1, d2);
     else if (cmd === 0x80 || (cmd === 0x90 && d2 === 0)) noteOff("midi:" + d1);
     else if (cmd === 0xb0) {
@@ -441,7 +568,8 @@
     if (!library.songs.length) ul.append(h("li", { class: "small" }, "This pack has no songs."));
     for (const s of library.songs) {
       ul.append(h("li", {}, h("button", { type: "button", "data-song": s.id, onclick: () => openSong(s) },
-        h("span", { class: "p-name" }, s.title), h("span", { class: "p-sub" }, `${s.genre} · ${Math.round(s.bpm)} bpm · ${s.key} · ${fmtTime(s.seconds)}`))));
+        withPhoto(h("span", { class: "thumb" }), photos.forSong(s.id, s.genre)),
+        h("span", {}, h("span", { class: "p-name" }, s.title), h("span", { class: "p-sub" }, `${s.genre} · ${Math.round(s.bpm)} bpm · ${s.key} · ${fmtTime(s.seconds)}`)))));
     }
   }
 
@@ -498,51 +626,71 @@
 
   function renderSong() {
     const sj = S.song;
-    // sections
+    withPhoto($("#song-hero"), photos.forSong(S.entry.id, sj.genre));
+    // sections: each one as wide as it is long, so the strip lines up with the waveform under it
     const tl = $("#timeline");
     tl.textContent = "";
+    S.spans = sj.sections.map((s, i) => [i === 0 ? 0 : s.start_s, i + 1 < sj.sections.length ? sj.sections[i + 1].start_s : S.duration]);
     S.secEls = sj.sections.map((s, i) => {
-      const b = h("button", { type: "button", class: "sec", onclick: () => seekSection(i), style: `flex:${s.bars} 1 0` },
-        s.name.replace(/_/g, " "), h("small", {}, `${s.bars} bars`));
+      const b = h("button", { type: "button", class: "sec", onclick: () => seekSection(i), title: `${s.name.replace(/_/g, " ")}, ${s.bars} bars`,
+        style: `flex:${Math.max(S.spans[i][1] - S.spans[i][0], 0.01)} 1 0` }, s.name.replace(/_/g, " "), h("small", {}, String(s.bars)));
       tl.append(b);
       return b;
     });
-    S.playhead = h("div", { class: "playhead" });
-    tl.append(S.playhead);
+    S.playhead = $("#playhead"); S.shade = $("#cur-shade"); S.shadeIdx = -1;
+    S.peaks = V.peaksOf(S.master, 1600);
+    let pk = 0; for (let i = 0; i < S.peaks.length; i++) pk = Math.max(pk, Math.abs(S.peaks[i]));
+    S.peakMax = pk || 1;
+    drawSongWaves();
     // chord chart
     const chart = $("#chart");
     chart.textContent = "";
     S.barEls = [];
     for (const s of sj.sections) {
-      chart.append(h("div", { class: "chart-label" }, s.name.replace(/_/g, " ")));
+      const row = h("div", { class: "chart-bars" });
       s.chords.forEach((c, i) => {
         const bar = s.first_bar - 1 + i;
         const e = h("button", { type: "button", class: "bar", title: `Bar ${bar + 1}`, onclick: () => seek(bar * 240 / sj.bpm) }, c);
         S.barEls[bar] = e;
-        chart.append(e);
+        row.append(e);
       });
+      chart.append(h("div", { class: "chart-row" }, h("div", { class: "chart-label" }, s.name.replace(/_/g, " ")), row));
     }
-    // mixer
+    // mixer: a strip for each part, with the part's own waveform
     const mx = $("#mixer");
     mx.textContent = "";
-    for (const t of S.tracks) {
+    S.tracks.forEach((t, i) => {
+      const colour = STEM_COLOURS[i % STEM_COLOURS.length];
       const m = h("button", { type: "button", class: "mini m", "aria-pressed": "false", "aria-label": `Mute ${t.t.name}`, onclick: (ev) => { toggleSet(S.mute, t.key, ev.currentTarget); } }, "M");
-      const s = h("button", { type: "button", class: "mini s", "aria-pressed": "false", "aria-label": `Solo ${t.t.name}`, onclick: (ev) => { toggleSet(S.solo, t.key, ev.currentTarget); } }, "S");
+      const sb = h("button", { type: "button", class: "mini s", "aria-pressed": "false", "aria-label": `Solo ${t.t.name}`, onclick: (ev) => { toggleSet(S.solo, t.key, ev.currentTarget); } }, "S");
       const vol = h("input", { type: "range", class: "rng", min: "-40", max: "6", step: "0.5", value: "0", "aria-label": `${t.t.name} level` });
       t.db = h("span", { class: "db" }, "0.0 dB");
       vol.addEventListener("input", () => { S.vol[t.key] = +vol.value; t.db.textContent = vol.value <= -40 ? "off" : (+vol.value).toFixed(1) + " dB"; applyMix(); });
       t.meter = h("i");
-      t.m = m; t.s = s;
+      t.m = m; t.s = sb;
+      const peaks = V.peaksOf(t.buf, 520);
+      let tp = 0; for (let k = 0; k < peaks.length; k++) tp = Math.max(tp, Math.abs(peaks[k]));
+      const cv = h("canvas", { "aria-hidden": "true" });
+      V.watchSize(cv, () => V.drawPeaks(cv, peaks, colour, { barWidth: 2, gap: 1, gain: 0.95 / (tp || 1) }));
       const mine = findLivePatch(t.t.patch, sj.genre);
       const play = mine ? h("button", { type: "button", class: "playme", title: "Mute this part and play it yourself", onclick: () => playThisPart(t, mine) }, "Play it") : h("span");
+      const lv = h("div", { class: "lv lv-cell" }, t.meter);
+      lv.style.setProperty("--c", colour);
       mx.append(h("div", { class: "strip" },
         h("div", {}, h("span", { class: "nm" }, t.t.name), h("span", { class: "pt" }, t.t.patch)),
-        m, s, vol, t.db, h("div", { class: "lv lv-cell" }, t.meter), play));
-    }
+        m, sb, cv, vol, t.db, lv, play));
+    });
     $("#mixer-note").textContent = mode === "stems"
       ? `Stems are the unmastered mix, raised ${(S.song.stems_gain_db || 0).toFixed(1)} dB to match the master.`
       : "Switch to Stems to mute, solo and balance the parts.";
     updateTime(0);
+  }
+
+  function drawSongWaves() {
+    if (!S || !S.peaks) return;
+    const gain = 0.94 / S.peakMax;
+    V.drawPeaks($("#wave-base"), S.peaks, "#54463f", { barWidth: 3, gap: 1.5, gain });
+    V.drawPeaks($("#wave-played"), S.peaks, (g, w) => { const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, "#F28FB0"); gr.addColorStop(1, "#E8A33D"); return gr; }, { barWidth: 3, gap: 1.5, gain });
   }
 
   function toggleSet(set, key, btn) {
@@ -673,19 +821,31 @@
     for (let i = 0; i < data.length; i++) { const v = Math.abs(data[i]); if (v > m) m = v; }
     return m;
   }
-  const mdata = new Float32Array(1024);
+  const mdata = new Float32Array(2048);
+  let heroGlow = 0;
   function frame() {
     requestAnimationFrame(frame);
     if (document.hidden) return;
-    $("#meter").style.width = clamp(level(masterAnalyser, mdata) * 100, 0, 100) + "%";
+    let lvl;
+    if (screen === "play") lvl = scope.draw(); else lvl = level(masterAnalyser, mdata);
+    $("#meter").style.width = clamp(lvl * 160, 0, 100) + "%";
+    if (screen === "play") {                            // the photo's glow follows the loudness
+      heroGlow += (clamp(lvl * 5, 0, 1) - heroGlow) * 0.2;
+      $("#hero").style.setProperty("--glow", heroGlow.toFixed(3));
+    }
     if (screen !== "songs" || !S) return;
     const t = position();
     updateTime(t);
     const cur = sectionAt(t);
-    S.secEls.forEach((e, i) => e.classList.toggle("current", i === cur.idx));
-    const e = S.secEls[cur.idx];
-    const frac = clamp((t - cur.start) / Math.max(cur.end - cur.start, 0.001), 0, 1);
-    S.playhead.style.left = (e.offsetLeft + frac * e.offsetWidth) + "px";
+    if (S.shadeIdx !== cur.idx) {
+      S.shadeIdx = cur.idx;
+      S.secEls.forEach((e, i) => e.classList.toggle("current", i === cur.idx));
+      const [a, b] = S.spans[cur.idx];
+      S.shade.style.left = (100 * a / S.duration) + "%"; S.shade.style.width = (100 * (b - a) / S.duration) + "%";
+    }
+    const pct = clamp(100 * t / S.duration, 0, 100);
+    S.playhead.style.left = pct + "%";
+    $("#wave-played").style.clipPath = `inset(0 ${(100 - pct).toFixed(2)}% 0 0)`;
     const bar = Math.floor(t * S.song.bpm / 240);
     if (S.lastBar !== bar) {
       if (S.barEls[S.lastBar]) S.barEls[S.lastBar].classList.remove("now-bar");
@@ -698,24 +858,30 @@
   // ------------------------------------------------------------------------------------------ wiring
   function bindUi() {
     for (const t of document.querySelectorAll("#tabs button")) t.addEventListener("click", () => showScreen(t.dataset.screen));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#credits").open) $("#credits").close(); });
     $("#midi-btn").addEventListener("click", connectMidi);
     $("#master-vol").addEventListener("input", (e) => setMasterVolume(+e.target.value));
-    $("#vel").addEventListener("input", (e) => { $("#vel-val").textContent = e.target.value; store.set("vel", +e.target.value); });
-    $("#oct").addEventListener("input", (e) => { $("#oct-val").textContent = e.target.value; });
-    $("#tr").addEventListener("input", (e) => { $("#tr-val").textContent = e.target.value; allOff(); });
+    $("#vel").addEventListener("input", (e) => store.set("vel", +e.target.value));
+    $("#tr").addEventListener("input", () => allOff());
     $("#panic").addEventListener("click", allOff);
     $("#t-play").addEventListener("click", togglePlay);
     $("#t-stop").addEventListener("click", () => stopPlayback(true));
     $("#mode-master").addEventListener("click", () => setMode("master"));
     $("#mode-stems").addEventListener("click", () => setMode("stems"));
     $("#loop-on").addEventListener("change", (e) => setLoopOn(e.target.checked));
-    const v = store.get("vel", 90); $("#vel").value = v; $("#vel-val").textContent = v;
+    const wave = $("#wave"), hover = $("#hover-line");
+    const at = (e) => { const r = wave.getBoundingClientRect(); return clamp((e.clientX - r.left) / r.width, 0, 1); };
+    wave.addEventListener("pointermove", (e) => { if (!S) return; const f = at(e); hover.style.display = "block"; hover.style.left = (f * 100) + "%"; $("#hover-time").textContent = fmtTime(f * S.duration); });
+    wave.addEventListener("pointerleave", () => { hover.style.display = "none"; });
+    wave.addEventListener("click", (e) => { if (S) seek(at(e) * S.duration); });
+    V.watchSize($("#wave-base"), drawSongWaves);
+    const v = store.get("vel", 90); $("#vel").value = v; $("#vel").dispatchEvent(new Event("input"));
     bindKeys();
     if (navigator.requestMIDIAccess && navigator.permissions && navigator.permissions.query) {
       navigator.permissions.query({ name: "midi" }).then((p) => { if (p.state === "granted") connectMidi(); }).catch(() => {});
     }
   }
 
-  window.CatchyApp = { boot, get state() { return { ctx, S, current, mode, screen, sustain }; }, noteOn, noteOff, onMidi, openSong, selectPatch, togglePlay, seek, setMode };
+  window.CatchyApp = { boot, get state() { return { ctx, S, current, mode, screen, sustain }; }, noteOn, noteOff, onMidi, openSong, selectPatch, togglePlay, seek, setMode, showScreen };
   boot();
 })();

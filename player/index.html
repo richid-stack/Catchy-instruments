@@ -9,23 +9,27 @@
 <body>
 <header class="top">
   <div class="brand">
-    <svg width="30" height="30" viewBox="0 0 30 30" role="img" aria-label="Catchy Instruments logo">
-      <rect width="30" height="30" rx="8" fill="#E27396"></rect>
-      <rect x="7" y="12" width="3.4" height="8" rx="1.7" fill="#12100E"></rect>
-      <rect x="13.3" y="7" width="3.4" height="16" rx="1.7" fill="#12100E"></rect>
-      <rect x="19.6" y="10" width="3.4" height="11" rx="1.7" fill="#12100E"></rect>
+    <svg width="32" height="32" viewBox="0 0 32 32" role="img" aria-label="Catchy Instruments logo">
+      <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F28FB0"/><stop offset="1" stop-color="#E8A33D"/></linearGradient></defs>
+      <rect width="32" height="32" rx="9" fill="url(#lg)"></rect>
+      <rect x="7.5" y="13" width="3.6" height="8.5" rx="1.8" fill="#14100E"></rect>
+      <rect x="14.2" y="7.5" width="3.6" height="17" rx="1.8" fill="#14100E"></rect>
+      <rect x="20.9" y="10.5" width="3.6" height="11.5" rx="1.8" fill="#14100E"></rect>
     </svg>
-    <div class="brand-text"><span class="b1">Catchy</span><span class="b2">PLAYER</span></div>
+    <div class="brand-text"><span class="b1">Catchy</span><span class="b2">Player</span></div>
   </div>
   <nav class="tabs" role="tablist" aria-label="Screens" id="tabs" hidden>
+    <button role="tab" id="tab-browser" aria-controls="screen-browser" aria-selected="false" data-screen="browser">Browser</button>
     <button role="tab" id="tab-play" aria-controls="screen-play" aria-selected="true" data-screen="play">Play</button>
     <button role="tab" id="tab-songs" aria-controls="screen-songs" aria-selected="false" data-screen="songs">Songs</button>
   </nav>
   <div class="spacer"></div>
   <div class="status" id="status" hidden>
+    <span class="led" id="midi-led" title="MIDI notes in" aria-hidden="true"></span>
     <button class="pill" id="midi-btn" title="Connect a MIDI keyboard">MIDI: not connected</button>
     <label class="vol" title="Master volume"><span>Volume</span><input type="range" id="master-vol" class="rng" min="0" max="100" value="80" aria-label="Master volume"></label>
     <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+    <button class="pill quiet" id="credits-btn" title="Photo and font credits">Credits</button>
   </div>
 </header>
 
@@ -49,17 +53,34 @@
     </div>
   </section>
 
-  <section id="screen-play" class="screen" hidden aria-labelledby="tab-play">
-    <div class="play-grid">
-      <aside class="panel" aria-label="Instruments">
-        <h2>Instrument</h2>
-        <select id="inst-select" aria-label="Instrument set"></select>
-        <ul class="patches" id="patch-list"></ul>
-      </aside>
-      <div class="stage">
-        <div class="now panel">
-          <div>
-            <div class="eyebrow" id="now-set">&nbsp;</div>
+  <!-- Browser: every instrument set and every song, with a picture each -->
+  <section id="screen-browser" class="screen browser" hidden aria-labelledby="tab-browser">
+    <aside class="b-rail" aria-label="Filter">
+      <input type="search" id="b-search" class="search" placeholder="Search sounds and songs" aria-label="Search sounds and songs" autocomplete="off">
+      <ul class="genres" id="b-genres" aria-label="Genre"></ul>
+    </aside>
+    <div class="b-main">
+      <div class="b-head"><h2>Instruments</h2><span class="small" id="b-count-inst"></span></div>
+      <div class="cards" id="b-grid"></div>
+      <div class="b-head"><h2>Songs</h2><span class="small" id="b-count-song"></span></div>
+      <div class="cards songs" id="b-songs"></div>
+    </div>
+  </section>
+
+  <!-- Play: the instrument, its sounds, the keyboard -->
+  <section id="screen-play" class="screen play" hidden aria-labelledby="tab-play">
+    <aside class="rail" aria-label="Instruments">
+      <div class="rail-head">
+        <label class="sel"><span class="cap">Instrument set</span><select id="inst-select" aria-label="Instrument set"></select></label>
+      </div>
+      <ul class="patches" id="patch-list"></ul>
+    </aside>
+    <div class="stage">
+      <div class="hero" id="hero">
+        <canvas class="scope" id="scope" aria-hidden="true"></canvas>
+        <div class="hero-body">
+          <div class="hero-text">
+            <div class="now-set" id="now-set">&nbsp;</div>
             <div class="now-name" id="now-name">No sound loaded</div>
             <div class="now-note" id="now-note"></div>
           </div>
@@ -68,57 +89,85 @@
             <div class="lastnote" id="last-note" aria-live="off">&nbsp;</div>
           </div>
         </div>
-        <div class="controls panel">
-          <label>Velocity<span class="val" id="vel-val">90</span><input type="range" class="rng" id="vel" min="20" max="127" value="90" aria-label="Velocity for the mouse and the computer keyboard"></label>
-          <label>Octave<span class="val" id="oct-val">0</span><input type="range" class="rng" id="oct" min="-3" max="3" value="0" step="1" aria-label="Octave shift for the computer keyboard"></label>
-          <label>Transpose<span class="val" id="tr-val">0</span><input type="range" class="rng" id="tr" min="-12" max="12" value="0" step="1" aria-label="Transpose in semitones"></label>
+        <div class="photo-credit" id="photo-credit"></div>
+      </div>
+      <div class="rack">
+        <div class="knobs" id="knobs">
+          <input type="range" id="vel" min="20" max="127" value="90" aria-hidden="true" tabindex="-1" class="ghost">
+          <input type="range" id="oct" min="-3" max="3" value="0" step="1" aria-hidden="true" tabindex="-1" class="ghost">
+          <input type="range" id="tr" min="-12" max="12" value="0" step="1" aria-hidden="true" tabindex="-1" class="ghost">
+        </div>
+        <div class="rack-note">
+          <span class="led" id="sustain-led" aria-hidden="true"></span><span class="cap">Sustain</span>
           <button class="btn small-btn" id="panic">All notes off</button>
         </div>
-        <div class="keys-wrap panel">
-          <div class="keys" id="keys" role="group" aria-label="Piano keyboard"></div>
-          <p class="small hint">Click the keys, type on the computer keyboard (A W S E D F G T Y H U J K O L), or connect a MIDI keyboard. Z and X change the octave. Space holds the sustain.</p>
-        </div>
       </div>
+      <div class="keys-wrap">
+        <div class="keys" id="keys" role="group" aria-label="Piano keyboard"></div>
+      </div>
+      <p class="small hint">Click the keys, type on the computer keyboard (A W S E D F G T Y H U J K O L), or connect a MIDI keyboard. Z and X change the octave. Space holds the sustain.</p>
     </div>
   </section>
 
-  <section id="screen-songs" class="screen" hidden aria-labelledby="tab-songs">
-    <div class="songs-grid">
-      <aside class="panel" aria-label="Songs">
-        <h2>Songs</h2>
-        <ul class="songlist" id="song-list"></ul>
-      </aside>
-      <div class="stage">
-        <div class="panel song-head">
-          <div>
-            <div class="eyebrow" id="song-meta">&nbsp;</div>
+  <!-- Songs: the waveform, the sections and the mixer -->
+  <section id="screen-songs" class="screen songs-screen" hidden aria-labelledby="tab-songs">
+    <aside class="rail" aria-label="Songs">
+      <div class="rail-head"><h2>Songs</h2></div>
+      <ul class="songlist" id="song-list"></ul>
+    </aside>
+    <div class="stage">
+      <div class="hero song-hero" id="song-hero">
+        <div class="hero-body">
+          <div class="hero-text">
+            <div class="now-set" id="song-meta">&nbsp;</div>
             <h2 class="song-title" id="song-title">Pick a song</h2>
           </div>
           <div class="transport">
             <button class="btn round" id="t-play" aria-label="Play" disabled>&#9654;</button>
             <button class="btn round" id="t-stop" aria-label="Stop" disabled>&#9632;</button>
             <div class="time" id="t-time">0:00 / 0:00</div>
-            <div class="seg" role="group" aria-label="What to play">
-              <button id="mode-master" aria-pressed="true">Mastered mix</button>
-              <button id="mode-stems" aria-pressed="false">Stems</button>
-            </div>
-            <label class="check"><input type="checkbox" id="loop-on"> Loop section</label>
           </div>
         </div>
-        <div class="panel timeline-panel">
-          <div class="timeline" id="timeline" role="group" aria-label="Sections"></div>
-          <div class="chart" id="chart" aria-label="Chords"></div>
+        <div class="song-opts">
+          <div class="seg" role="group" aria-label="What to play">
+            <button id="mode-master" aria-pressed="true">Mastered mix</button>
+            <button id="mode-stems" aria-pressed="false">Stems</button>
+          </div>
+          <label class="check"><input type="checkbox" id="loop-on"> Loop section</label>
         </div>
-        <div class="panel mixer-panel">
-          <div class="mixer-head"><h2>Mixer</h2><span class="small" id="mixer-note"></span></div>
-          <div class="mixer" id="mixer"></div>
+      </div>
+      <div class="panel wave-panel">
+        <div class="timeline" id="timeline" role="group" aria-label="Sections"></div>
+        <div class="wave" id="wave">
+          <canvas id="wave-base" aria-hidden="true"></canvas>
+          <canvas id="wave-played" aria-hidden="true"></canvas>
+          <div class="cur-shade" id="cur-shade"></div>
+          <div class="playhead" id="playhead"></div>
+          <div class="hover-line" id="hover-line"><span id="hover-time"></span></div>
         </div>
+      </div>
+      <div class="panel mixer-panel">
+        <div class="mixer-head"><h2>Mixer</h2><span class="small" id="mixer-note"></span></div>
+        <div class="mixer" id="mixer"></div>
+      </div>
+      <div class="panel chart-panel">
+        <div class="mixer-head"><h2>Chords</h2><span class="small">Click a bar to jump to it.</span></div>
+        <div class="chart" id="chart" aria-label="Chords"></div>
       </div>
     </div>
   </section>
 </main>
+
+<dialog id="credits" aria-labelledby="credits-title">
+  <form method="dialog" class="credits-box">
+    <div class="credits-head"><h2 id="credits-title">Credits</h2><button class="btn small-btn">Close</button></div>
+    <div id="credits-body" class="credits-body"></div>
+  </form>
+</dialog>
+
 <script src="engine/worklet-src.js"></script>
 <script src="engine/engine.js"></script>
+<script src="visuals.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

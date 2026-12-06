@@ -4,7 +4,7 @@
  * The installer holds the app only. To make a personal installer that also holds the sounds, point CATCHY_BUNDLE_SOUNDS at a
  * folder with songs/ and instruments/ in it (never publish such an installer: the samples are not for sharing). */
 const extraResources = [
-  { from: "../player", to: "player", filter: ["index.html", "player.css", "app.js", "engine/engine.js", "engine/worklet-src.js", "engine/worklet.js"] },
+  { from: "../player", to: "player", filter: ["index.html", "player.css", "app.js", "visuals.js", "engine/engine.js", "engine/worklet-src.js", "engine/worklet.js", "fonts/*", "photos/*"] },
   { from: "build/icon.png", to: "icon.png" },
 ];
 if (process.env.CATCHY_BUNDLE_SOUNDS) extraResources.push({ from: process.env.CATCHY_BUNDLE_SOUNDS, to: "sounds", filter: ["songs/**/*", "instruments/**/*"] });

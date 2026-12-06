@@ -13,7 +13,7 @@ import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOP = "Catchy-Player"
-APP_FILES = ["index.html", "player.css", "app.js", "serve.py", "library.py", "engine/engine.js", "engine/worklet-src.js",
+APP_FILES = ["index.html", "player.css", "app.js", "visuals.js", "serve.py", "library.py", "engine/engine.js", "engine/worklet-src.js",
              "engine/worklet.js"]
 LAUNCHERS = {"start-windows.bat": 0o644, "start-mac-linux.command": 0o755, "START-HERE.txt": 0o644, "SFZ-HOW-TO.txt": 0o644}
 
@@ -45,7 +45,15 @@ def main():
 
     # the groups: the app, then each song folder and each instrument set
     app = [(os.path.join(HERE, f), f) for f in APP_FILES] + [(os.path.join(HERE, "launchers", f), f) for f in LAUNCHERS]
+    fonts = os.path.join(HERE, "fonts")                         # the type travels with the app ...
+    if os.path.isdir(fonts):
+        app += [(os.path.join(fonts, f), f"fonts/{f}") for f in sorted(os.listdir(fonts)) if os.path.isfile(os.path.join(fonts, f))]
     groups = []
+    photos = os.path.join(HERE, "photos")                       # ... and each instrument photo is a small group of its own, packed like the rest
+    for f in sorted(os.listdir(photos)) if os.path.isdir(photos) else []:
+        p = os.path.join(photos, f)
+        if os.path.isfile(p):
+            groups.append((f"photos/{f}", [(p, f"photos/{f}")], os.path.getsize(p)))
     for kind in ("instruments", "songs"):
         base = os.path.join(a.pack, kind)
         for d in sorted(os.listdir(base)) if os.path.isdir(base) else []:
@@ -66,12 +74,14 @@ def main():
             bins.append([size, list(fl), [name]])
     for i, (size, fl, names) in enumerate(bins, 1):
         label = "player-and-" if i == 1 else ""
-        label += "-".join(n.split("/")[1] for n in names) or "app"
+        label += "-".join(n.split("/")[1] for n in names if not n.startswith("photos/")) or "app"
         path = os.path.join(a.out, f"{i}-{label[:60]}.zip")
         with zipfile.ZipFile(path, "w") as z:
             for src, arc in fl:
                 add(z, src, arc, LAUNCHERS.get(arc, 0o644))
-        print(f"{path}: {os.path.getsize(path) / 1048576:.1f} MiB ({', '.join(names) or 'app only'})")
+        shown = [n for n in names if not n.startswith("photos/")]
+        photos_in = len(names) - len(shown)
+        print(f"{path}: {os.path.getsize(path) / 1048576:.1f} MiB ({', '.join(shown) or 'app only'}{f', {photos_in} photos' if photos_in else ''})")
 
 
 if __name__ == "__main__":

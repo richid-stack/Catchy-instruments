@@ -21,6 +21,8 @@ sys.path.insert(0, HERE)
 mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("audio/ogg", ".ogg")
 mimetypes.add_type("audio/midi", ".mid")
+mimetypes.add_type("font/woff2", ".woff2")
+mimetypes.add_type("image/jpeg", ".jpg")
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
