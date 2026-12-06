@@ -217,9 +217,10 @@
  "conga": {
   "label": "Congas",
   "queries": [
-   "incategory:\"Congas\"",
-   "conga drum pair instrument",
-   "conga drum"
+   "conga drum musical instrument",
+   "tumbadora quinto conga",
+   "conga drums percussion instrument studio",
+   "congas on stand"
   ]
  },
  "djembe": {
@@ -232,9 +233,11 @@
  "talking-drum": {
   "label": "Talking drum",
   "queries": [
-   "incategory:\"Talking drums\"",
-   "talking drum hourglass",
-   "gangan dundun drum"
+   "talking drum Africa instrument",
+   "hourglass drum tension drum",
+   "tama gangan drum Yoruba",
+   "dundun dùndún drum",
+   "Kalungu drum"
   ]
  },
  "shekere": {
