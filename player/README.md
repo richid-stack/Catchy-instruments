@@ -1,4 +1,4 @@
-# Catchy Player (browser, v0.1)
+# Catchy Player (browser)
 
 A standalone player that runs in Chrome or Edge, with no DAW and nothing to install. It does two things:
 
@@ -7,6 +7,12 @@ A standalone player that runs in Chrome or Edge, with no DAW and nothing to inst
 - **Songs:** play the library songs as the finished master, or as stems with a mixer (mute, solo, level, meters), a section
   timeline, a loop for the section you click, and a chord chart that follows the song. "Play it" mutes one part and loads its
   sound on your keyboard, so you can play it over the band.
+
+Three screens: **Browser** (every set and song as a photo card, genre filter, search), **Play** and **Songs**. The look: a photo of the
+instrument under a live waveform and spectrum, rotary knobs, a custom icon set (`icons.js`, one 24 px grid and one stroke weight, with an icon
+for each instrument family), and bundled fonts (`fonts/`, SIL OFL 1.1). The pictures are from Wikimedia Commons (CC0, public domain or CC BY),
+chosen by `scripts/fetch_photos.py` on GitHub Actions; their credits are in `photos/credits.json`, `photos/CREDITS.md` and the app's Credits
+window, which also lists the sample packs behind the sounds. Change the app icon in `../desktop/build/make_icon.py` (and the logo in `index.html`).
 
 The native JUCE standalone and the VST3 are still the plan (docs/ROADMAP.md, section 7). This browser player is the quick route
 to hearing the instruments and songs on any computer, and its engine is checked against the Python reference engine.
@@ -34,6 +40,10 @@ python3 -I player/build_pack.py instrument --instrument generated-instruments/rn
 
 # zips of at most 30 MiB each, ready to send
 python3 -I player/package.py --pack <pack folder> --out <folder for the zips>
+
+# the whole library: one instrument per genre with every sound of that genre (afrobeat, amapiano, rnb, trap, drill)
+python3 -I player/build_library.py --datasets datasets --out <pack folder> [--genres rnb,trap]
+python3 -I player/zip_sounds.py --pack <pack folder> --out <folder for the zips> --name rnb --only instruments/rnb    # zips under 90 MiB
 ```
 
 A pack folder holds `songs/<id>/{song.json, master.ogg, stems/*.ogg, band.mid}` and
