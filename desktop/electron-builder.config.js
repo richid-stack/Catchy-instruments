@@ -4,7 +4,7 @@
  * The installer holds the app only. To make a personal installer that also holds the sounds, point CATCHY_BUNDLE_SOUNDS at a
  * folder with songs/ and instruments/ in it (never publish such an installer: the samples are not for sharing). */
 const extraResources = [
-  { from: "../player", to: "player", filter: ["index.html", "player.css", "app.js", "visuals.js", "engine/engine.js", "engine/worklet-src.js", "engine/worklet.js", "fonts/*", "photos/*"] },
+  { from: "../player", to: "player", filter: ["index.html", "player.css", "app.js", "visuals.js", "icons.js", "engine/engine.js", "engine/worklet-src.js", "engine/worklet.js", "fonts/*", "photos/*"] },
   { from: "build/icon.png", to: "icon.png" },
 ];
 if (process.env.CATCHY_BUNDLE_SOUNDS) extraResources.push({ from: process.env.CATCHY_BUNDLE_SOUNDS, to: "sounds", filter: ["songs/**/*", "instruments/**/*"] });
@@ -18,7 +18,7 @@ module.exports = {
   extraResources,
   asar: true,
   electronLanguages: ["en-US"],
-  win: { target: [{ target: "nsis", arch: ["x64"] }, { target: "portable", arch: ["x64"] }], icon: "build/icon.png" },
+  win: { target: [{ target: "nsis", arch: ["x64"] }, { target: "portable", arch: ["x64"] }], icon: "build/icon.ico" },
   portable: { artifactName: "Catchy-Player-Portable-${version}.${ext}" },     // one file to double-click, nothing installed
   nsis: {
     artifactName: "Catchy-Player-Setup-${version}.${ext}",

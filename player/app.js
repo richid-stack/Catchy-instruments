@@ -24,6 +24,11 @@
     return e;
   }
 
+  const IC = window.CatchyIcons;
+  const icon = (name, size) => IC.el(name, size);
+  // the first of these words that names a family decides: the group says "Strings" before a patch says "Basses"
+  const familyIcon = (...texts) => { for (const t of texts) { const f = t && IC.familyOf(t, null); if (f) return f; } return "note"; };
+
   // ------------------------------------------------------------------------------------------ pack sources
   class HttpSource {
     constructor(base) { this.base = base || ""; }
@@ -101,6 +106,8 @@
     if (desktop) {
       $("#import-btn").addEventListener("click", () => desktop.importZips());
       $("#sounds-btn").addEventListener("click", () => desktop.openSounds());
+      $("#add-sounds-btn").hidden = false;               // the menu bar hides itself, so the way to add sounds is also on the header
+      $("#add-sounds-btn").addEventListener("click", () => desktop.importZips());
     }
     if (location.protocol !== "file:") {
       const lib = await new HttpSource("").library();
@@ -204,7 +211,9 @@
   };
   function creditLine(slot) {
     const c = photos.credit(slot);
-    return c ? `Photo: ${cleanTitle(c.title)} · ${cleanAuthor(c.author) || "Unknown author"} · ${c.licence}` : "";
+    if (!c) return "";
+    const title = cleanTitle(c.title);
+    return `Photo by ${cleanAuthor(c.author) || "unknown author"}, ${c.licence}: ${title.length > 70 ? title.slice(0, 68) + "…" : title}`;
   }
   function slotOfPatch(entry, p) { return photos.forSound(p.id, p.name, p.group) || photos.forSound(entry.id, entry.name) || photos.forGenre(entry.genre); }
   function slotOfSet(entry) {
@@ -261,28 +270,45 @@
     const songs = library.songs.filter((s) => (!filter.genre || s.genre === filter.genre) && match([s.title, s.genre, s.key]));
     const grid = $("#b-grid"), sg = $("#b-songs");
     grid.textContent = ""; sg.textContent = "";
-    $("#b-count-inst").textContent = `${insts.length} ${insts.length === 1 ? "set" : "sets"}`;
     $("#b-count-song").textContent = `${songs.length} ${songs.length === 1 ? "song" : "songs"}`;
+    let kinds = 0;
     for (const e of insts) {
-      const groups = [...new Set(e.patches.map((p) => p.group).filter(Boolean))];
-      const card = h("button", { type: "button", class: "card", onclick: () => openSet(e) },
+      const byGroup = new Map();
+      for (const p of e.patches) { const g = p.group || "Other"; if (!byGroup.has(g)) byGroup.set(g, []); byGroup.get(g).push(p); }
+      const card = h("button", { type: "button", class: "card wide", onclick: () => openSet(e) },
         h("span", { class: "c-badge" }, `${e.patches.length} ${e.patches.length === 1 ? "sound" : "sounds"}`),
-        h("span", { class: "c-body" }, h("span", { class: "c-genre" }, e.genre || "Instruments"), h("span", { class: "c-name" }, e.name), h("span", { class: "c-sub" }, groups.join(" · ") || "")));
+        h("span", { class: "c-mark" }, icon("grid")),
+        h("span", { class: "c-body" }, h("span", { class: "c-genre" }, e.genre || "Instruments"), h("span", { class: "c-name" }, e.patches.length > 12 ? `${e.name}, everything` : e.name),
+          h("span", { class: "c-sub" }, [...byGroup.keys()].join(" · "))));
       card.prepend(mosaic(e));
       grid.append(card);
+      if (e.patches.length > 12) {                      // a big set also opens by instrument: its bass, its keys, its strings ...
+        for (const [group, ps] of byGroup) {
+          if (filter.q && !match([group, ...ps.map((p) => p.name)])) continue;
+          kinds++;
+          const gc = h("button", { type: "button", class: "card", onclick: () => openSet(e, ps[0].id) },
+            h("span", { class: "c-badge" }, `${ps.length} ${ps.length === 1 ? "sound" : "sounds"}`),
+            h("span", { class: "c-mark" }, icon(familyIcon(group, ps[0].name))),
+            h("span", { class: "c-body" }, h("span", { class: "c-genre" }, e.genre), h("span", { class: "c-name" }, group),
+              h("span", { class: "c-sub" }, ps.map((p) => p.name.replace(/^[^:]*: /, "")).join(" · "))));
+          grid.append(withPhoto(gc, slotOfPatch(e, ps[0])));
+        }
+      }
     }
+    $("#b-count-inst").textContent = `${insts.length} ${insts.length === 1 ? "set" : "sets"}${kinds ? `, ${kinds} instruments` : ""}`;
     if (!insts.length) grid.append(h("p", { class: "empty" }, library.instruments.length ? "No instrument matches that search." : "This pack has no instruments."));
     for (const s of songs) {
       const card = h("button", { type: "button", class: "card", onclick: () => { showScreen("songs"); openSong(s); } },
         h("span", { class: "c-badge" }, fmtTime(s.seconds)),
+        h("span", { class: "c-mark" }, icon("wave")),
         h("span", { class: "c-body" }, h("span", { class: "c-genre" }, s.genre), h("span", { class: "c-name" }, s.title), h("span", { class: "c-sub" }, `${Math.round(s.bpm)} bpm · ${s.key}`)));
       sg.append(withPhoto(card, photos.forSong(s.id, s.genre)));
     }
     if (!songs.length) sg.append(h("p", { class: "empty" }, library.songs.length ? "No song matches that search." : "This pack has no songs."));
   }
-  function openSet(entry) {
+  function openSet(entry, patchId) {
     const last = store.get("patch", null);
-    const first = entry.patches.find((p) => p.id === last) || entry.patches[0];
+    const first = entry.patches.find((p) => p.id === (patchId || last)) || entry.patches[0];
     $("#inst-select").value = entry.id; store.set("set", entry.id);
     renderPatchList();
     showScreen("play");
@@ -294,7 +320,10 @@
     $("#credits-btn").addEventListener("click", () => $("#credits").showModal());
     const body = $("#credits-body");
     body.textContent = "";
-    const link = (url, text) => (typeof url === "string" && url.startsWith("https://")) ? h("a", { href: url, target: "_blank", rel: "noopener" }, text) : text;
+    const link = (url, text) => {
+      url = typeof url === "string" ? url.replace(/^http:\/\/(creativecommons\.org|commons\.wikimedia\.org)/, "https://$1") : "";
+      return url.startsWith("https://") ? h("a", { href: url, target: "_blank", rel: "noopener" }, text) : text;
+    };
     body.append(h("h3", {}, "Photos"), h("p", {}, "Instrument photographs from Wikimedia Commons, used under the licence shown for each."));
     const entries = Object.entries(photos.credits);
     if (!entries.length) body.append(h("p", {}, "No photos are installed with this copy."));
@@ -303,6 +332,26 @@
     }
     body.append(h("h3", {}, "Fonts"),
       h("p", {}, "Inter, Sora, JetBrains Mono and Barlow Condensed, under the SIL Open Font License 1.1. The licence texts are in the fonts folder."));
+    const sources = h("div", { id: "credits-samples" });
+    body.append(h("h3", {}, "Sound sources"), sources);
+    let filled = false;                                  // the sample credits are read from the instruments the first time the window opens
+    $("#credits-btn").addEventListener("click", () => { if (!filled) { filled = true; fillSampleCredits(sources); } });
+  }
+  async function fillSampleCredits(box) {
+    box.append(h("p", {}, "Reading the sets…"));
+    const packs = new Map();
+    for (const e of library.instruments) {
+      try { const m = await source.json(e.path); for (const c of m.credits || []) if (c && c.pack && !packs.has(c.pack)) packs.set(c.pack, c); } catch (err) { /* a set that cannot be read adds nothing */ }
+    }
+    box.textContent = "";
+    if (!packs.size) { box.append(h("p", {}, "This copy does not list the sample packs behind its sounds.")); return; }
+    box.append(h("p", {}, "The instruments are played from these sample packs, under the licence shown for each."));
+    const who = (a) => /^yes: /.test(a || "") ? `credit: ${a.slice(5)}` : a === "yes" ? "credit required" : "";
+    for (const [name, c] of [...packs].sort((a, b) => a[0].localeCompare(b[0]))) {
+      const lic = String(c.license || "").split(" (")[0];
+      box.append(h("p", {}, h("strong", {}, name.replace(/[-_]+/g, " ")), " — ", lic.length > 60 ? lic.slice(0, 58) + "…" : lic, who(c.attribution) ? `, ${who(c.attribution)}` : "",
+        c.tier && c.tier !== "clean" ? h("span", { class: "tier", title: "Used here for private testing: check its licence before the sounds go anywhere public." }, "private") : null));
+    }
   }
 
   // ------------------------------------------------------------------------------------------ Play: instruments
@@ -330,9 +379,11 @@
     ul.textContent = "";
     let group = null;
     for (const p of entry.patches) {
-      if (p.group && p.group !== group) { group = p.group; ul.append(h("li", { class: "group-label" }, group)); }
+      if (p.group && p.group !== group) { group = p.group; ul.append(h("li", { class: "group-label" }, icon(familyIcon(group)), h("span", {}, group))); }
+      const th = withPhoto(h("span", { class: "thumb" }), slotOfPatch(entry, p));
+      th.append(h("span", { class: "tag" }, icon(familyIcon(p.group, p.name, p.id))));
       const b = h("button", { type: "button", "data-patch": p.id, onclick: () => selectPatch(entry.id, p.id) },
-        withPhoto(h("span", { class: "thumb" }), slotOfPatch(entry, p)),
+        th,
         h("span", {}, h("span", { class: "p-name" }, p.name.replace(/^[^:]*: /, "")), p.note ? h("span", { class: "p-sub" }, p.note.split(". ")[0]) : null));
       if (current && current.setId === entry.id && current.patchId === p.id) b.setAttribute("aria-current", "true");
       ul.append(h("li", {}, b));
@@ -360,7 +411,8 @@
       if (current) { current.patch.allOff(); current.patch.output.disconnect(); }
       held.clear(); down.clear(); paintKeys();
       current = null;
-      $("#now-set").textContent = rec.manifest.name;
+      $("#now-set-text").textContent = rec.manifest.name;
+      $("#now-fam").replaceChildren(icon(familyIcon(def.group, def.name, def.id)));
       $("#now-name").textContent = (def.name || patchId).replace(/^[^:]*: /, "");
       $("#now-note").textContent = def.note || "";
       const slot = slotOfPatch(rec.entry, { id: patchId, name: def.name, group: (rec.entry.patches.find((p) => p.id === patchId) || {}).group });
@@ -527,20 +579,20 @@
   // ------------------------------------------------------------------------------------------ MIDI
   let midiAccess = null;
   async function connectMidi() {
-    const btn = $("#midi-btn");
-    if (!navigator.requestMIDIAccess) { btn.textContent = "MIDI: this browser has none (use Chrome or Edge)"; return; }
+    const btn = $("#midi-btn"), say = (t) => { $("#midi-text").textContent = t; btn.title = t; };
+    if (!navigator.requestMIDIAccess) { say("MIDI: this browser has none (use Chrome or Edge)"); return; }
     try {
       midiAccess = midiAccess || await navigator.requestMIDIAccess();
     } catch (err) {
       const denied = err && (err.name === "NotAllowedError" || err.name === "SecurityError");
-      btn.textContent = !denied ? "MIDI: not available on this computer"
-        : window.catchyDesktop ? "MIDI: blocked" : "MIDI: blocked (allow it in the address bar)";
+      say(!denied ? "MIDI: not available on this computer"
+        : window.catchyDesktop ? "MIDI: blocked" : "MIDI: blocked (allow it in the address bar)");
       return;
     }
     const attach = () => {
       const names = [];
       for (const input of midiAccess.inputs.values()) { input.onmidimessage = onMidi; names.push(input.name); }
-      btn.textContent = names.length ? "MIDI: " + names.join(", ") : "MIDI: no keyboard found";
+      say(names.length ? "MIDI: " + names.join(", ") : "MIDI: no keyboard found");
       btn.classList.toggle("on", names.length > 0);
     };
     midiAccess.onstatechange = attach;
@@ -673,7 +725,7 @@
       const cv = h("canvas", { "aria-hidden": "true" });
       V.watchSize(cv, () => V.drawPeaks(cv, peaks, colour, { barWidth: 2, gap: 1, gain: 0.95 / (tp || 1) }));
       const mine = findLivePatch(t.t.patch, sj.genre);
-      const play = mine ? h("button", { type: "button", class: "playme", title: "Mute this part and play it yourself", onclick: () => playThisPart(t, mine) }, "Play it") : h("span");
+      const play = mine ? h("button", { type: "button", class: "playme", title: "Mute this part and play it yourself", onclick: () => playThisPart(t, mine) }, icon("keys"), h("span", {}, "Play it")) : h("span");
       const lv = h("div", { class: "lv lv-cell" }, t.meter);
       lv.style.setProperty("--c", colour);
       mx.append(h("div", { class: "strip" },
@@ -807,7 +859,7 @@
   }
   function updatePlayButton() {
     const b = $("#t-play");
-    b.innerHTML = S && S.playing ? "&#10074;&#10074;" : "&#9654;";
+    b.replaceChildren(icon(S && S.playing ? "pause" : "play"));
     b.setAttribute("aria-label", S && S.playing ? "Pause" : "Play");
   }
   function updateTime(t) {

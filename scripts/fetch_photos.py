@@ -11,6 +11,7 @@ Runs on a GitHub runner (the sandbox this was written in cannot reach Commons). 
 
     python3 scripts/fetch_photos.py candidates [slot,slot,...]    (only the named slots, to try new queries)
     python3 scripts/fetch_photos.py final
+    python3 scripts/fetch_photos.py credits-md                    (no network: writes player/photos/CREDITS.md from credits.json)
 """
 import io
 import json
@@ -201,6 +202,19 @@ def final():
         sys.exit(1)
 
 
+def credits_md():
+    credits = json.load(open(os.path.join(OUT_FINAL, "credits.json")))
+    lines = ["# Photo credits", "",
+             "Instrument photographs from Wikimedia Commons, used under the licence shown. Only CC0, public domain and CC BY files are used.", "",
+             "| Picture | Photographer | Licence | Source |", "|---|---|---|---|"]
+    for slot, c in sorted(credits.items()):
+        title = c["title"].replace("File:", "").replace("|", "/")
+        lic = f"[{c['licence']}]({c['licence_url']})" if c.get("licence_url") else c["licence"]
+        lines.append(f"| {slot} | {c['author'].replace('|', '/') or 'Unknown'} | {lic} | [{title}]({c['page']}) |")
+    open(os.path.join(OUT_FINAL, "CREDITS.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
+    print("wrote", os.path.join(OUT_FINAL, "CREDITS.md"))
+
+
 def query_title(title):
     params = {
         "action": "query", "format": "json", "titles": title, "prop": "imageinfo", "iiprop": "url|size|mime|extmetadata", "iiurlwidth": 1800,
@@ -220,4 +234,4 @@ def query_title(title):
 
 
 if __name__ == "__main__":
-    {"candidates": candidates, "final": final}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: sys.exit(__doc__))()
+    {"candidates": candidates, "final": final, "credits-md": credits_md}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: sys.exit(__doc__))()

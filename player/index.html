@@ -4,32 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Catchy Player</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cdefs%3E  %3ClinearGradient id=%22lg%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22#F6A0BE%22/%3E%3Cstop offset=%22.55%22 stop-color=%22#E9809F%22/%3E%3Cstop offset=%221%22 stop-color=%22#E8A33D%22/%3E%3C/linearGradient%3E  %3ClinearGradient id=%22gl%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22#fff%22 stop-opacity=%22.30%22/%3E%3Cstop offset=%221%22 stop-color=%22#fff%22 stop-opacity=%220%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22url(#lg)%22/%3E%3Cpath d=%22M0 8a8 8 0 0 1 8-8h16a8 8 0 0 1 8 8v8H0z%22 fill=%22url(#gl)%22/%3E%3Crect x=%22.25%22 y=%22.25%22 width=%2231.5%22 height=%2231.5%22 rx=%227.75%22 fill=%22none%22 stroke=%22#fff%22 stroke-opacity=%22.22%22 stroke-width=%22.5%22/%3E%3Cg fill=%22#14100E%22%3E%3Crect x=%225.1%22 y=%2212.5%22 width=%222.6%22 height=%227%22 rx=%221.3%22/%3E%3Crect x=%229.9%22 y=%229.5%22 width=%222.6%22 height=%2213%22 rx=%221.3%22/%3E%3Crect x=%2214.7%22 y=%226%22 width=%222.6%22 height=%2220%22 rx=%221.3%22/%3E%3Crect x=%2219.5%22 y=%2210.5%22 width=%222.6%22 height=%2211%22 rx=%221.3%22/%3E%3Crect x=%2224.3%22 y=%2213%22 width=%222.6%22 height=%226%22 rx=%221.3%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="stylesheet" href="player.css">
 </head>
 <body>
 <header class="top">
   <div class="brand">
     <svg width="32" height="32" viewBox="0 0 32 32" role="img" aria-label="Catchy Instruments logo">
-      <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F28FB0"/><stop offset="1" stop-color="#E8A33D"/></linearGradient></defs>
-      <rect width="32" height="32" rx="9" fill="url(#lg)"></rect>
-      <rect x="7.5" y="13" width="3.6" height="8.5" rx="1.8" fill="#14100E"></rect>
-      <rect x="14.2" y="7.5" width="3.6" height="17" rx="1.8" fill="#14100E"></rect>
-      <rect x="20.9" y="10.5" width="3.6" height="11.5" rx="1.8" fill="#14100E"></rect>
+      <defs>
+        <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6A0BE"/><stop offset=".55" stop-color="#E9809F"/><stop offset="1" stop-color="#E8A33D"/></linearGradient>
+        <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".30"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      </defs>
+      <rect width="32" height="32" rx="8" fill="url(#lg)"/>
+      <path d="M0 8a8 8 0 0 1 8-8h16a8 8 0 0 1 8 8v8H0z" fill="url(#gl)"/>
+      <rect x=".25" y=".25" width="31.5" height="31.5" rx="7.75" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width=".5"/>
+      <g fill="#14100E"><rect x="5.1" y="12.5" width="2.6" height="7" rx="1.3"/><rect x="9.9" y="9.5" width="2.6" height="13" rx="1.3"/><rect x="14.7" y="6" width="2.6" height="20" rx="1.3"/><rect x="19.5" y="10.5" width="2.6" height="11" rx="1.3"/><rect x="24.3" y="13" width="2.6" height="6" rx="1.3"/></g>
     </svg>
     <div class="brand-text"><span class="b1">Catchy</span><span class="b2">Player</span></div>
   </div>
   <nav class="tabs" role="tablist" aria-label="Screens" id="tabs" hidden>
-    <button role="tab" id="tab-browser" aria-controls="screen-browser" aria-selected="false" data-screen="browser">Browser</button>
-    <button role="tab" id="tab-play" aria-controls="screen-play" aria-selected="true" data-screen="play">Play</button>
-    <button role="tab" id="tab-songs" aria-controls="screen-songs" aria-selected="false" data-screen="songs">Songs</button>
+    <button role="tab" id="tab-browser" aria-controls="screen-browser" aria-selected="false" data-screen="browser"><i data-icon="grid"></i><span>Browser</span></button>
+    <button role="tab" id="tab-play" aria-controls="screen-play" aria-selected="true" data-screen="play"><i data-icon="keys"></i><span>Play</span></button>
+    <button role="tab" id="tab-songs" aria-controls="screen-songs" aria-selected="false" data-screen="songs"><i data-icon="wave"></i><span>Songs</span></button>
   </nav>
   <div class="spacer"></div>
   <div class="status" id="status" hidden>
+    <button class="pill with-ic" id="add-sounds-btn" title="Add sound zips you were sent (Ctrl+O)" hidden><i data-icon="archive"></i><span>Add sounds</span></button>
     <span class="led" id="midi-led" title="MIDI notes in" aria-hidden="true"></span>
-    <button class="pill" id="midi-btn" title="Connect a MIDI keyboard">MIDI: not connected</button>
-    <label class="vol" title="Master volume"><span>Volume</span><input type="range" id="master-vol" class="rng" min="0" max="100" value="80" aria-label="Master volume"></label>
+    <button class="pill with-ic" id="midi-btn" title="Connect a MIDI keyboard"><i data-icon="midi"></i><span id="midi-text">MIDI: not connected</span></button>
+    <label class="vol" title="Master volume"><i data-icon="volume"></i><span>Volume</span><input type="range" id="master-vol" class="rng" min="0" max="100" value="80" aria-label="Master volume"></label>
     <div class="meter" aria-hidden="true"><i id="meter"></i></div>
-    <button class="pill quiet" id="credits-btn" title="Photo and font credits">Credits</button>
+    <button class="pill quiet with-ic" id="credits-btn" title="Photo and font credits"><i data-icon="info"></i><span>Credits</span></button>
   </div>
 </header>
 
@@ -41,9 +46,9 @@
       <div id="start-state" class="start-state">Looking for a pack next to this page…</div>
       <div class="start-actions">
         <button class="btn primary" id="start-btn" hidden>Start</button>
-        <label class="btn" id="folder-btn" hidden>Open pack folder…<input type="file" id="folder-input" webkitdirectory multiple hidden></label>
-        <button class="btn primary" id="import-btn" hidden>Add sound zips…</button>
-        <button class="btn" id="sounds-btn" hidden>Open sounds folder</button>
+        <label class="btn" id="folder-btn" hidden><i data-icon="folder"></i><span>Open pack folder…</span><input type="file" id="folder-input" webkitdirectory multiple hidden></label>
+        <button class="btn primary" id="import-btn" hidden><i data-icon="archive"></i><span>Add sound zips…</span></button>
+        <button class="btn" id="sounds-btn" hidden><i data-icon="folder"></i><span>Open sounds folder</span></button>
       </div>
       <p class="small" id="start-help" hidden>
         Pick the folder that holds <code>songs</code> and <code>instruments</code>. The files stay on your computer; nothing is uploaded.
@@ -56,7 +61,7 @@
   <!-- Browser: every instrument set and every song, with a picture each -->
   <section id="screen-browser" class="screen browser" hidden aria-labelledby="tab-browser">
     <aside class="b-rail" aria-label="Filter">
-      <input type="search" id="b-search" class="search" placeholder="Search sounds and songs" aria-label="Search sounds and songs" autocomplete="off">
+      <div class="searchbox"><i data-icon="search"></i><input type="search" id="b-search" class="search" placeholder="Search" aria-label="Search sounds and songs" autocomplete="off"></div>
       <ul class="genres" id="b-genres" aria-label="Genre"></ul>
     </aside>
     <div class="b-main">
@@ -80,7 +85,7 @@
         <canvas class="scope" id="scope" aria-hidden="true"></canvas>
         <div class="hero-body">
           <div class="hero-text">
-            <div class="now-set" id="now-set">&nbsp;</div>
+            <div class="now-set" id="now-set"><span class="fam" id="now-fam" aria-hidden="true"></span><span id="now-set-text">&nbsp;</span></div>
             <div class="now-name" id="now-name">No sound loaded</div>
             <div class="now-note" id="now-note"></div>
           </div>
@@ -98,8 +103,8 @@
           <input type="range" id="tr" min="-12" max="12" value="0" step="1" aria-hidden="true" tabindex="-1" class="ghost">
         </div>
         <div class="rack-note">
-          <span class="led" id="sustain-led" aria-hidden="true"></span><span class="cap">Sustain</span>
-          <button class="btn small-btn" id="panic">All notes off</button>
+          <i data-icon="pedal" class="pedal"></i><span class="led" id="sustain-led" aria-hidden="true"></span><span class="cap">Sustain</span>
+          <button class="btn small-btn" id="panic"><i data-icon="noteoff"></i><span>All notes off</span></button>
         </div>
       </div>
       <div class="keys-wrap">
@@ -123,8 +128,8 @@
             <h2 class="song-title" id="song-title">Pick a song</h2>
           </div>
           <div class="transport">
-            <button class="btn round" id="t-play" aria-label="Play" disabled>&#9654;</button>
-            <button class="btn round" id="t-stop" aria-label="Stop" disabled>&#9632;</button>
+            <button class="btn round" id="t-play" aria-label="Play" disabled><i data-icon="play"></i></button>
+            <button class="btn round" id="t-stop" aria-label="Stop" disabled><i data-icon="stop"></i></button>
             <div class="time" id="t-time">0:00 / 0:00</div>
           </div>
         </div>
@@ -133,7 +138,7 @@
             <button id="mode-master" aria-pressed="true">Mastered mix</button>
             <button id="mode-stems" aria-pressed="false">Stems</button>
           </div>
-          <label class="check"><input type="checkbox" id="loop-on"> Loop section</label>
+          <label class="check"><input type="checkbox" id="loop-on"><i data-icon="loop"></i><span>Loop section</span></label>
         </div>
       </div>
       <div class="panel wave-panel">
@@ -160,13 +165,14 @@
 
 <dialog id="credits" aria-labelledby="credits-title">
   <form method="dialog" class="credits-box">
-    <div class="credits-head"><h2 id="credits-title">Credits</h2><button class="btn small-btn">Close</button></div>
+    <div class="credits-head"><h2 id="credits-title">Credits</h2><button class="btn small-btn"><i data-icon="close"></i><span>Close</span></button></div>
     <div id="credits-body" class="credits-body"></div>
   </form>
 </dialog>
 
 <script src="engine/worklet-src.js"></script>
 <script src="engine/engine.js"></script>
+<script src="icons.js"></script>
 <script src="visuals.js"></script>
 <script src="app.js"></script>
 </body>

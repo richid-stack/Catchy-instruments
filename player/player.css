@@ -187,6 +187,7 @@ select option { background: #1a1614; color: var(--text); }
 .card .c-name { font-family: var(--display); font-weight: 600; font-size: 18px; letter-spacing: -.02em; line-height: 1.15; margin: 3px 0 4px; }
 .card .c-sub { font-size: 12px; color: #cdc2b6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card .c-badge { position: absolute; z-index: 2; top: 12px; right: 12px; font-family: var(--mono); font-size: 11px; padding: 3px 8px; border-radius: 10px; background: rgba(13,11,10,.7); border: 1px solid rgba(255,255,255,.12); color: var(--text); }
+.card.wide { grid-column: span 2; }
 .empty { color: var(--muted); font-size: 14px; padding: 18px 2px; grid-column: 1 / -1; }
 
 /* ---------------------------------------------------------------- songs */
@@ -249,6 +250,47 @@ dialog::backdrop { background: rgba(5,4,3,.72); backdrop-filter: blur(3px); }
 .credits-body h3 { font-family: var(--cond); font-weight: 600; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--text); margin: 18px 0 6px; }
 .credits-body p { margin: 4px 0; }
 .credits-body a { color: var(--accent2); }
+.credits-body strong { color: var(--text); font-weight: 600; text-transform: capitalize; }
+.credits-body .tier { margin-left: 8px; font-family: var(--cond); font-weight: 600; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--amber); border: 1px solid rgba(232,163,61,.45); border-radius: 6px; padding: 1px 6px; }
+
+/* ---------------------------------------------------------------- icons (icons.js): one weight, the colour of the text around them */
+.ic { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.ic .ft { fill: currentColor; fill-opacity: .15; }
+.ic .s { fill: currentColor; stroke: none; }
+.tabs button { display: inline-flex; align-items: center; gap: 9px; }
+.tabs .ic { font-size: 19px; transition: color .15s, filter .15s; }
+.tabs button[aria-selected="true"] .ic { color: var(--accent2); filter: drop-shadow(0 0 6px rgba(242,143,176,.6)); }
+.pill.with-ic { display: inline-flex; align-items: center; gap: 7px; }
+.pill .ic { font-size: 15px; }
+#midi-text { display: block; max-width: 210px; overflow: hidden; text-overflow: ellipsis; }
+.pill.on .ic { color: var(--accent2); }
+#midi-btn.on .ic, #midi-btn:hover .ic { color: var(--accent2); }
+.vol .ic { font-size: 17px; color: var(--dim); }
+.btn .ic { font-size: 18px; }
+.small-btn .ic { font-size: 15px; }
+.btn.round .ic { font-size: 21px; }
+.btn.primary .ic { color: #1a0d12; }
+.check .ic { font-size: 16px; }
+.check input:checked ~ .ic { color: var(--accent2); }
+.playme { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.playme .ic { font-size: 15px; }
+.searchbox { position: relative; margin-bottom: 14px; }
+.searchbox .ic { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); font-size: 17px; color: var(--dim); pointer-events: none; }
+.searchbox .search { padding-left: 40px; margin-bottom: 0; }
+.searchbox:focus-within .ic { color: var(--accent2); }
+.now-set { display: flex; align-items: center; gap: 11px; }
+.fam { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 10px; color: var(--accent2); background: rgba(13,11,10,.55); border: 1px solid rgba(242,143,176,.38); box-shadow: 0 0 18px -4px rgba(242,143,176,.6), 0 1px 0 rgba(255,255,255,.08) inset; backdrop-filter: blur(6px); }
+.fam:empty { display: none; }
+.fam .ic { font-size: 19px; }
+.thumb .tag { position: absolute; z-index: 2; right: 3px; bottom: 3px; width: 19px; height: 19px; border-radius: 6px; display: grid; place-items: center; color: var(--text); background: rgba(13,11,10,.74); border: 1px solid rgba(255,255,255,.1); }
+.thumb .tag .ic { font-size: 12px; stroke-width: 1.9; }
+.group-label { display: flex; align-items: center; gap: 8px; }
+.group-label .ic { font-size: 16px; color: var(--accent); }
+.card .c-mark { position: absolute; z-index: 2; top: 12px; left: 12px; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; color: var(--accent2); background: rgba(13,11,10,.62); border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(6px); box-shadow: 0 1px 0 rgba(255,255,255,.07) inset; }
+.card .c-mark .ic { font-size: 18px; }
+.card:hover .c-mark { border-color: rgba(242,143,176,.6); box-shadow: 0 0 16px -2px rgba(242,143,176,.6); }
+.rack-note .pedal { font-size: 22px; color: var(--dim); transition: color .1s, filter .1s; }
+.rack-note:has(#sustain-led.lit) .pedal { color: var(--accent2); filter: drop-shadow(0 0 6px rgba(242,143,176,.7)); }
 
 /* ---------------------------------------------------------------- narrow windows and phones */
 @media (max-width: 1000px) {
@@ -261,6 +303,7 @@ dialog::backdrop { background: rgba(5,4,3,.72); backdrop-filter: blur(3px); }
   .vol span { display: none; }
 }
 @media (max-width: 700px) {
+  .card.wide { grid-column: auto; }
   .top { height: auto; flex-wrap: wrap; padding: 8px 12px; row-gap: 4px; }
   .tabs { margin-left: 0; height: 44px; }
   .spacer { display: none; }

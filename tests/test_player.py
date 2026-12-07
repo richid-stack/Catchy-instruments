@@ -377,7 +377,7 @@ class PlayerScreensTests(unittest.TestCase):
         cls.tmp = tempfile.mkdtemp(prefix="catchy-player-ui-")
         make_pack(cls.tmp)
         cls.copy = tempfile.mkdtemp(prefix="catchy-player-app-")          # the page with its pack beside it, as downloaded
-        for name in ("index.html", "player.css", "app.js", "visuals.js"):
+        for name in ("index.html", "player.css", "app.js", "visuals.js", "icons.js"):
             shutil.copy(ROOT / "player" / name, cls.copy)
         shutil.copytree(ROOT / "player" / "engine", Path(cls.copy) / "engine")
         shutil.copytree(Path(cls.tmp) / "instruments", Path(cls.copy) / "instruments")
@@ -563,6 +563,34 @@ class PlayerScreensTests(unittest.TestCase):
         a, b = page.evaluate("[0, 1].map(() => new CatchyVisuals.Photos().forSong('golden-hour-accra', 'Afrobeat'))")
         self.assertEqual(a, b)
 
+    def test_the_icons_are_drawn_and_follow_the_family(self):
+        page = self.open()
+        page.goto(f"http://127.0.0.1:{self.port}/")
+        page.wait_for_function("window.CatchyIcons !== undefined")
+        self.assertEqual(page.evaluate("document.querySelectorAll('[data-icon]').length"), 0)       # every placeholder became a drawing
+        for sel in ("#tab-browser", "#tab-play", "#tab-songs", "#midi-btn", "#credits-btn", "#t-play", "#t-stop", "#panic", "#folder-btn"):
+            self.assertEqual(page.eval_on_selector_all(sel + " svg.ic", "e => e.length"), 1, sel)
+        fam = page.evaluate("""['Rhodes', 'Live Drums', 'Strings', 'Log drum', 'Bass: Upright', 'Mallets and Bells', 'Horns', 'Piano: Grand'].map((t) => CatchyIcons.familyOf(t))""")
+        self.assertEqual(fam, ["rhodes", "drum", "violin", "logdrum", "bass", "mallets", "horn", "piano"])
+        self.assertIsNone(page.evaluate("CatchyIcons.familyOf('nothing at all', null)"))
+        self.assertEqual(page.evaluate("CatchyIcons.familyOf('nothing at all')"), "note")
+        # every name the families can give has a drawing
+        self.assertEqual(page.evaluate("[...new Set(['rhodes','organ','piano','bass','guitar','logdrum','conga','drum','horn','violin','mallets','bell','flute','mic','sub','pad','synth'])].filter((n) => !CatchyIcons.ICONS[n])"), [])
+        self.assertEqual(self.errors, [])
+
+    def test_credits_name_the_photos_the_fonts_and_the_sound_sources(self):
+        page = self.open()
+        page.goto(f"http://127.0.0.1:{self.port}/")
+        page.wait_for_function("document.querySelector('#start-state').textContent.startsWith('Found')")
+        page.click("#start-btn")
+        self.started(page)
+        page.click("#credits-btn")
+        page.wait_for_function("!document.querySelector('#credits-samples').textContent.startsWith('Reading')")
+        text = page.inner_text("#credits-body").lower()                 # the headings are set in capitals by the style sheet
+        for word in ("Photos", "Fonts", "Sound sources", "SIL Open Font License"):
+            self.assertIn(word.lower(), text)
+        self.assertEqual(self.errors, [])
+
     def test_a_folder_without_a_pack_is_explained(self):
         page = self.open()
         empty = tempfile.mkdtemp(prefix="catchy-empty-")
@@ -617,7 +645,7 @@ class PackagingTests(unittest.TestCase):
                         names.add(info.filename)
                         if info.filename.endswith(".command"):
                             self.assertEqual((info.external_attr >> 16) & 0o111, 0o111, "the Mac launcher must be executable")
-            for need in ("index.html", "app.js", "visuals.js", "fonts/inter.woff2", "fonts/LICENSE-inter.txt", "photos/credits.json", "serve.py", "library.py", "engine/worklet-src.js", "START-HERE.txt",
+            for need in ("index.html", "app.js", "visuals.js", "icons.js", "fonts/inter.woff2", "fonts/LICENSE-inter.txt", "photos/credits.json", "serve.py", "library.py", "engine/worklet-src.js", "START-HERE.txt",
                          "start-windows.bat", "songs/demo/song.json", "songs/demo/master.ogg", "instruments/test/instrument.json"):
                 self.assertIn("Catchy-Player/" + need, names)
             self.assertTrue(any(n.endswith("/index.html") for n in zipfile.ZipFile(zips[0]).namelist()), "the first zip holds the app")

@@ -13,7 +13,7 @@ import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOP = "Catchy-Player"
-APP_FILES = ["index.html", "player.css", "app.js", "visuals.js", "serve.py", "library.py", "engine/engine.js", "engine/worklet-src.js",
+APP_FILES = ["index.html", "player.css", "app.js", "visuals.js", "icons.js", "serve.py", "library.py", "engine/engine.js", "engine/worklet-src.js",
              "engine/worklet.js"]
 LAUNCHERS = {"start-windows.bat": 0o644, "start-mac-linux.command": 0o755, "START-HERE.txt": 0o644, "SFZ-HOW-TO.txt": 0o644}
 

@@ -168,13 +168,12 @@ function buildMenu() {
 // ------------------------------------------------------------------------------------------------ window
 function createWindow() {
   win = new BrowserWindow({
-    width: 1280, height: 860, minWidth: 900, minHeight: 600, backgroundColor: "#12100E", title: NAME, icon: iconPath(), show: !SELFTEST,
+    width: 1280, height: 860, minWidth: 900, minHeight: 600, backgroundColor: "#0D0B0A", autoHideMenuBar: true, title: NAME, icon: iconPath(), show: !SELFTEST,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true,
       autoplayPolicy: "no-user-gesture-required", spellcheck: false, backgroundThrottling: false,
     },
   });
-  win.setMenuBarVisibility(true);
   win.webContents.on("will-navigate", (e, url) => { if (!url.startsWith(origin + "/")) e.preventDefault(); });
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https:\/\//.test(url)) shell.openExternal(url);
