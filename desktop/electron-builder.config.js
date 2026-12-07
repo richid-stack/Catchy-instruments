@@ -17,6 +17,7 @@ module.exports = {
   files: ["main.js", "preload.js", "lib/**/*", "package.json"],
   extraResources,
   asar: true,
+  compression: process.env.CATCHY_BUNDLE_SOUNDS ? "store" : "normal",     // the sounds are Ogg already: squeezing 700 MB again only costs minutes
   electronLanguages: ["en-US"],
   win: { target: [{ target: "nsis", arch: ["x64"] }, { target: "portable", arch: ["x64"] }], icon: "build/icon.ico" },
   portable: { artifactName: "Catchy-Player-Portable-${version}.${ext}" },     // one file to double-click, nothing installed
