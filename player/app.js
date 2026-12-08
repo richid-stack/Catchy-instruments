@@ -169,6 +169,7 @@
     masterAnalyser = ctx.createAnalyser(); masterAnalyser.fftSize = 2048; masterAnalyser.smoothingTimeConstant = 0.72;
     master.connect(masterAnalyser);
     instBus = ctx.createGain(); instBus.connect(master);
+    rack = new Fx.Rack(ctx); rack.output.connect(instBus);          // the effects after every patch
     songBus = ctx.createGain(); songBus.connect(master);
     setMasterVolume(store.get("vol", 80));
     await ctx.resume();
@@ -176,7 +177,7 @@
     $("#tabs").hidden = false; $("#status").hidden = false;
     await Promise.race([photos.ready, new Promise((r) => setTimeout(r, 1500))]);     // the photo list is small; never hold the start for it
     scope = new V.Scope($("#scope"), masterAnalyser);
-    buildKnobs();
+    buildDeck();
     buildKeys();
     buildInstrumentList();
     buildSongList();
@@ -223,15 +224,80 @@
     return (first && photos.forSound(first.id, first.name, first.group)) || photos.forSound(entry.id, entry.name) || photos.forGenre(entry.genre);
   }
   function withPhoto(box, slot) { V.setPhoto(box, photos.url(slot), slot); return box; }
+  // a painted square for a thing that has no photograph (the set, the song, a part of a song)
+  function artThumb(box, seed, genre, style) { V.setPhoto(box, Art.url(seed, { genre, style: style || "silk", w: 160, h: 160 }), "art:" + seed, true); return box; }
 
-  // ------------------------------------------------------------------------------------------ knobs
-  function buildKnobs() {
+  // ------------------------------------------------------------------------------------------ the deck: dynamics, octave, transpose
+  const Fx = window.CatchyFx, Art = window.CatchyArt;
+  let rack = null;
+  const bump = (el, d) => { el.value = clamp(+el.value + d, +el.min, +el.max); el.dispatchEvent(new Event("input", { bubbles: true })); };
+  function paintDeck() {
+    const v = +$("#vel").value, pct = (100 * (v - 20) / 107).toFixed(1) + "%";
+    $("#dots").style.setProperty("--pct", pct); $("#dots").setAttribute("aria-valuenow", v);
+    $("#dyn-val").textContent = v;
+    const o = +$("#oct").value, t = +$("#tr").value;
+    $("#oct-read").textContent = (o > 0 ? "+" : "") + o;
+    $("#tr-read").textContent = (t > 0 ? "+" : "") + t + " st";
+  }
+  function buildDeck() {
+    const dots = $("#dots"), vel = $("#vel");
+    const fromX = (e) => { const r = dots.getBoundingClientRect(); vel.value = Math.round(20 + 107 * clamp((e.clientX - r.left) / r.width, 0, 1)); vel.dispatchEvent(new Event("input", { bubbles: true })); };
+    let dragging = false;
+    dots.addEventListener("pointerdown", (e) => { dragging = true; try { dots.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ } fromX(e); e.preventDefault(); });
+    dots.addEventListener("pointermove", (e) => { if (dragging) fromX(e); });
+    dots.addEventListener("pointerup", () => { dragging = false; }); dots.addEventListener("pointercancel", () => { dragging = false; });
+    dots.addEventListener("keydown", (e) => {
+      const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageUp: 10, PageDown: -10 }[e.key];
+      if (d !== undefined) { bump(vel, d); e.preventDefault(); e.stopPropagation(); }
+    });
+    dots.addEventListener("dblclick", () => { vel.value = 90; vel.dispatchEvent(new Event("input", { bubbles: true })); });
+    $("#oct-up").addEventListener("click", () => bump($("#oct"), 1)); $("#oct-down").addEventListener("click", () => bump($("#oct"), -1));
+    $("#tr-up").addEventListener("click", () => bump($("#tr"), 1)); $("#tr-down").addEventListener("click", () => bump($("#tr"), -1));
+    for (const id of ["#vel", "#oct", "#tr"]) $(id).addEventListener("input", paintDeck);
+    paintDeck();
+  }
+
+  // ------------------------------------------------------------------------------------------ the sound controls (the rack)
+  // The knobs depend on the kind of instrument (see fx.js). A knob's position is kept for each sound, on this computer.
+  const fxSaved = store.get("fx", {});
+  let controls = [];                                   // the knobs on screen: { id, c, input, defPos }
+  function applyControl(ctl, pos) {
+    const c = ctl.c, atDefault = Math.round(pos) === Math.round(ctl.defPos);
+    if (c.fx) rack.set(c.fx, atDefault ? c.def() : Fx.valueOf(c, pos));
+    else if (current) current.patch.setParam(c.voice, atDefault ? null : Fx.valueOf(c, pos));
+  }
+  function buildControls() {
     const box = $("#knobs");
-    box.append(
-      V.makeKnob($("#vel"), "Velocity", { def: 90, aria: "Velocity for the mouse and the computer keyboard" }),
-      V.makeKnob($("#oct"), "Octave", { def: 0, centered: true, fmt: (v) => (v > 0 ? "+" : "") + v, aria: "Octave shift for the computer keyboard" }),
-      V.makeKnob($("#tr"), "Transpose", { def: 0, centered: true, fmt: (v) => (v > 0 ? "+" : "") + v, aria: "Transpose in semitones" }),
-    );
+    box.textContent = "";
+    controls = [];
+    if (!current) return;
+    const group = ((current.entry.patches.find((p) => p.id === current.patchId)) || {}).group;
+    const kind = Fx.kindOf(group, current.def.name);
+    const saved = fxSaved[current.key] || {};
+    rack.reset();
+    for (const [title, ids] of Fx.setFor(kind)) {
+      const row = h("div", { class: "rg-knobs" });
+      for (const id of ids) {
+        const c = Fx.CONTROLS[id];
+        const defPos = Fx.defaultPos(c, current.def.voice);
+        const input = h("input", { type: "range", min: "0", max: "100", step: "1", value: String(Math.round(saved[id] !== undefined ? saved[id] : defPos)), class: "ghost", "aria-hidden": "true", tabindex: "-1" });
+        const ctl = { id, c, input, defPos };
+        controls.push(ctl);
+        row.append(V.makeKnob(input, c.label, { def: Math.round(defPos), centered: !!c.centered, fmt: (p) => c.fmt(Fx.valueOf(c, p)), tip: c.tip, aria: `${c.label}: ${c.tip}` }));
+        input.addEventListener("input", () => {
+          applyControl(ctl, +input.value);
+          const m = fxSaved[current.key] || (fxSaved[current.key] = {});
+          if (Math.round(+input.value) === Math.round(defPos)) delete m[id]; else m[id] = +input.value;
+          if (!Object.keys(m).length) delete fxSaved[current.key];
+          store.set("fx", fxSaved);
+        });
+        applyControl(ctl, +input.value);               // a sound comes back as it was left
+      }
+      box.append(h("div", { class: "rack-group" }, h("div", { class: "rg-title" }, title), row));
+    }
+  }
+  function resetControls() {
+    for (const ctl of controls) { ctl.input.value = Math.round(ctl.defPos); ctl.input.dispatchEvent(new Event("input", { bubbles: true })); }
   }
 
   // ------------------------------------------------------------------------------------------ favourites and sound types
@@ -253,18 +319,17 @@
       "aria-label": on ? "Remove from favourites" : "Add to favourites", onclick: (ev) => { ev.stopPropagation(); toggleFav(setId, patchId); } }, icon(on ? "starfill" : "star"));
   }
   const shortName = (n) => String(n || "").replace(/^[^:]*: /, "");
-
-  // The kinds of sound the Browser filters by. They are read from the group a set lists a sound under, and they are words: no symbols.
-  const TYPES = ["Keys", "Bass", "Guitar", "Strings", "Winds and horns", "Mallets and bells", "Drums and percussion"];
-  const TYPE_WORDS = [
-    ["Drums and percussion", /drum|perc|conga|shek|agogo/], ["Bass", /808|bass/], ["Guitar", /guitar|banjo|ganjo/], ["Strings", /string|violin|cello|viola|harp/],
-    ["Winds and horns", /wind|horn|brass|flute|sax|trumpet|trombone|clarinet/], ["Mallets and bells", /mallet|bell|vibe|marimba|kalimba|steel|xylo|glock/],
-    ["Keys", /key|piano|rhodes|organ|wurl|clav/],
-  ];
-  function typeOf(group, name) {
-    for (const text of [norm(group), norm(name)]) for (const [type, re] of TYPE_WORDS) if (re.test(text)) return type;
-    return "Other";
+  // a sound in a list: the photo of its instrument, the name, a star
+  function soundRow(entry, p, attrs, onclick) {
+    const thumb = h("span", { class: "thumb" });
+    V.setPhoto(thumb, photos.url(slotOfPatch(entry, p)), slotOfPatch(entry, p) || "", true);
+    const row = h("button", Object.assign({ type: "button", class: "srow", onclick }, attrs), thumb, h("span", { class: "nm" }, shortName(p.name)));
+    if (current && current.setId === entry.id && current.patchId === p.id) row.setAttribute("aria-current", "true");
+    return h("li", {}, row, favButton(entry.id, p.id));
   }
+
+  // The kinds of sound the Browser filters by (fx.js reads them from the group a set lists a sound under).
+  const TYPES = Fx.TYPES, typeOf = Fx.typeOf;
 
   // ------------------------------------------------------------------------------------------ Browser
   // Cards are the instruments inside the sets (Rhodes, Strings, 808 ...) with a picture each; the list on the right holds the sounds of the chosen card.
@@ -289,7 +354,6 @@
     on("#f-type", "click", () => { bs.by = "type"; renderBrowser(); });
     on("#f-collapse", "click", () => { bs.shut = !bs.shut; renderBrowser(); });
     on("#b-hide", "click", () => { bs.list = !bs.list; store.set("blist", bs.list); renderBrowser(); });
-    renderBrowser();
   }
 
   const cardMatches = (c, skip) => {
@@ -326,7 +390,7 @@
     }
     for (const c of cards) {
       const art = h("span", { class: "art" });
-      V.setPhoto(art, photos.url(c.slot), c.slot, true);
+      V.setPhoto(art, Art.url(c.key, { genre: c.entry.genre, style: Art.styleOf(c.type), w: 360, h: 170 }), "art:" + c.key, true);
       const card = h("button", { type: "button", class: "card", "data-card": c.key, "aria-pressed": String(c.key === bs.sel),
         onclick: () => { bs.sel = c.key; renderBrowserSelection(); }, ondblclick: () => openSet(c.entry, c.patches[0].id) },
         art, h("span", { class: "c-cap" }, h("span", { class: "c-name" }, c.group), h("span", { class: "c-sub" }, `${c.entry.genre ? c.entry.genre + " · " : ""}${c.patches.length} ${c.patches.length === 1 ? "sound" : "sounds"}`)));
@@ -385,9 +449,7 @@
     else if (bs.q && ps.some((p) => norm(p.name).includes(bs.q)) && !norm(c.group).includes(bs.q)) ps = ps.filter((p) => norm(p.name).includes(bs.q));
     $("#bl-title").replaceChildren(c.group, entry.genre ? h("small", {}, entry.genre) : null);
     for (const p of ps) {
-      const row = h("button", { type: "button", class: "srow", "data-open": p.id, onclick: () => openSet(entry, p.id) }, icon("keys"), h("span", { class: "nm" }, shortName(p.name)));
-      if (current && current.setId === entry.id && current.patchId === p.id) row.setAttribute("aria-current", "true");
-      ul.append(h("li", {}, row, favButton(entry.id, p.id)));
+      ul.append(soundRow(entry, p, { "data-open": p.id }, () => openSet(entry, p.id)));
     }
   }
 
@@ -479,13 +541,12 @@
       if (!railShows(entry, p)) continue;
       shown++;
       if (p.group && p.group !== group) { group = p.group; ul.append(h("li", { class: "group-label" }, group)); }
-      const b = h("button", { type: "button", class: "srow", "data-patch": p.id, title: p.note || null, onclick: () => selectPatch(entry.id, p.id) },
-        icon("keys"), h("span", { class: "nm" }, shortName(p.name)));
-      if (current && current.setId === entry.id && current.patchId === p.id) b.setAttribute("aria-current", "true");
-      ul.append(h("li", {}, b, favButton(entry.id, p.id)));
+      ul.append(soundRow(entry, p, { "data-patch": p.id, title: p.note || null }, () => selectPatch(entry.id, p.id)));
     }
     if (!shown) ul.append(h("li", { class: "small empty" }, rail.favOnly ? "No favourites here yet. Star a sound to keep it handy." : "No sound matches that search."));
+    V.setPhoto($("#rail-cover"), Art.url(entry.id, { genre: entry.genre, style: "silk", w: 600, h: 240 }), "cover:" + entry.id);
     const total = entry.patches.length;
+    if (current && current.setId === entry.id) { const i = entry.patches.findIndex((p) => p.id === current.patchId); $("#now-group").textContent = `${(entry.patches[i] || {}).group || entry.name}  ·  ${i + 1} of ${total}`; }
     $("#p-count").replaceChildren(h("b", {}, String(shown)), shown === total ? (total === 1 ? " sound" : " sounds") : ` of ${total} sounds`);
   }
 
@@ -510,11 +571,15 @@
       if (current) { current.patch.allOff(); current.patch.output.disconnect(); }
       held.clear(); down.clear(); paintKeys();
       current = null;
+      const listed = rec.entry.patches.find((p) => p.id === patchId) || {};
       $("#now-set-text").textContent = rec.manifest.name;
       $("#now-name").textContent = shortName(def.name || patchId);
       $("#now-note").textContent = def.note || "";
-      const slot = slotOfPatch(rec.entry, { id: patchId, name: def.name, group: (rec.entry.patches.find((p) => p.id === patchId) || {}).group });
-      withPhoto($("#hero"), slot);
+      const slot = slotOfPatch(rec.entry, { id: patchId, name: def.name, group: listed.group });
+      // the big picture is painted for this sound; the photo of the real instrument sits in the corner, in the deck and in the lists
+      V.setPhoto($("#hero-art"), Art.url(setId + "/" + patchId, { genre: rec.entry.genre, style: Art.styleOf(Fx.typeOf(listed.group, def.name)), w: 760, h: 320 }), "art:" + patchId);
+      withPhoto($("#hero-thumb"), slot); withPhoto($("#deck-thumb"), slot);
+      $("#deck-set").textContent = rec.manifest.name; $("#deck-name").textContent = shortName(def.name || patchId);
       $("#photo-credit").textContent = creditLine(slot);
       let cached = patchCache.get(key);
       if (!cached) {
@@ -532,17 +597,28 @@
       cached.used = performance.now();
       if (token !== loadToken) return;               // another patch was picked while this one loaded
       load.hidden = true;
-      cached.patch.output.connect(instBus);
-      current = { key, setId, patchId, patch: cached.patch, def, inst: rec.inst };
+      cached.patch.output.connect(rack.input);
+      current = { key, setId, patchId, patch: cached.patch, def, inst: rec.inst, entry: rec.entry };
       store.set("set", setId); store.set("patch", patchId);
       $("#inst-select").value = setId;
       renderPatchList();
+      buildControls();
       paintRange();
     } catch (err) {
       load.hidden = false; $("#load-fill").style.width = "0%";
       $("#load-text").textContent = "Could not load: " + (err && err.message ? err.message : err);
       console.error(err);
     }
+  }
+
+  // the previous and next sound of the set, in the order the list shows them
+  function stepPatch(dir) {
+    const entry = library.instruments.find((e) => e.id === $("#inst-select").value);
+    if (!entry) return;
+    const list = entry.patches.filter((p) => railShows(entry, p));
+    if (list.length < 2) return;
+    const i = list.findIndex((p) => current && p.id === current.patchId);
+    selectPatch(entry.id, list[(i + dir + list.length) % list.length].id);
   }
 
   // The keys a patch can play: its zones, and the extra semitones it stretches beyond them.
@@ -718,7 +794,7 @@
     if (!library.songs.length) ul.append(h("li", { class: "small" }, "This pack has no songs."));
     for (const s of library.songs) {
       ul.append(h("li", {}, h("button", { type: "button", "data-song": s.id, onclick: () => openSong(s) },
-        withPhoto(h("span", { class: "thumb" }), photos.forSong(s.id, s.genre)),
+        artThumb(h("span", { class: "thumb" }), "song:" + s.id, s.genre, "silk"),
         h("span", {}, h("span", { class: "p-name" }, s.title), h("span", { class: "p-sub" }, `${s.genre} · ${Math.round(s.bpm)} bpm · ${s.key} · ${fmtTime(s.seconds)}`)))));
     }
   }
@@ -771,12 +847,14 @@
       const audible = !S.mute.has(t.key) && (S.solo.size === 0 || S.solo.has(t.key));
       const target = audible && S.vol[t.key] > -40 ? dbToLin(S.vol[t.key]) : 0;
       t.gain.gain.setTargetAtTime(target, ctx.currentTime, 0.015);
+      if (t.lane) t.lane.classList.toggle("off", !audible);
     }
   }
 
   function renderSong() {
     const sj = S.song;
-    withPhoto($("#song-hero"), photos.forSong(S.entry.id, sj.genre));
+    V.setPhoto($("#song-art"), Art.url("song:" + S.entry.id, { genre: sj.genre, style: "silk", w: 900, h: 300 }), "art:song:" + S.entry.id);
+    withPhoto($("#song-thumb"), photos.forSong(S.entry.id, sj.genre));
     // sections: each one as wide as it is long, so the strip lines up with the waveform under it
     const tl = $("#timeline");
     tl.textContent = "";
@@ -806,13 +884,16 @@
       });
       chart.append(h("div", { class: "chart-row" }, h("div", { class: "chart-label" }, s.name.replace(/_/g, " ")), row));
     }
-    // mixer: a strip for each part, with the part's own waveform
+    // the parts: a coloured lane for each, with the part's own waveform, its level, mute, solo and a way to play it yourself
     const mx = $("#mixer");
     mx.textContent = "";
+    S.mixEl = mx;
     S.tracks.forEach((t, i) => {
       const colour = STEM_COLOURS[i % STEM_COLOURS.length];
-      const m = h("button", { type: "button", class: "mini m", "aria-pressed": "false", "aria-label": `Mute ${t.t.name}`, onclick: (ev) => { toggleSet(S.mute, t.key, ev.currentTarget); } }, "M");
-      const sb = h("button", { type: "button", class: "mini s", "aria-pressed": "false", "aria-label": `Solo ${t.t.name}`, onclick: (ev) => { toggleSet(S.solo, t.key, ev.currentTarget); } }, "S");
+      const mine = findLivePatch(t.t.patch, sj.genre);
+      const listed = mine ? (library.instruments.find((e) => e.id === mine.setId).patches.find((p) => p.id === mine.patchId) || {}) : {};
+      const m = h("button", { type: "button", class: "mini m", "aria-pressed": "false", "aria-label": `Mute ${t.t.name}`, title: "Mute", onclick: (ev) => { toggleSet(S.mute, t.key, ev.currentTarget); } }, "M");
+      const sb = h("button", { type: "button", class: "mini s", "aria-pressed": "false", "aria-label": `Solo ${t.t.name}`, title: "Solo", onclick: (ev) => { toggleSet(S.solo, t.key, ev.currentTarget); } }, "S");
       const vol = h("input", { type: "range", class: "rng", min: "-40", max: "6", step: "0.5", value: "0", "aria-label": `${t.t.name} level` });
       t.db = h("span", { class: "db" }, "0.0 dB");
       vol.addEventListener("input", () => { S.vol[t.key] = +vol.value; fillRange(vol); t.db.textContent = vol.value <= -40 ? "off" : (+vol.value).toFixed(1) + " dB"; applyMix(); });
@@ -822,14 +903,18 @@
       const peaks = V.peaksOf(t.buf, 520);
       let tp = 0; for (let k = 0; k < peaks.length; k++) tp = Math.max(tp, Math.abs(peaks[k]));
       const cv = h("canvas", { "aria-hidden": "true" });
-      V.watchSize(cv, () => V.drawPeaks(cv, peaks, colour, { barWidth: 2, gap: 1, gain: 0.95 / (tp || 1) }));
-      const mine = findLivePatch(t.t.patch, sj.genre);
-      const play = mine ? h("button", { type: "button", class: "playme", title: "Mute this part and play it yourself", onclick: () => playThisPart(t, mine) }, icon("keys"), h("span", {}, "Play it")) : h("span");
-      const lv = h("div", { class: "lv lv-cell" }, t.meter);
-      lv.style.setProperty("--c", colour);
-      mx.append(h("div", { class: "strip" },
-        h("div", {}, h("span", { class: "nm" }, t.t.name), h("span", { class: "pt" }, t.t.patch)),
-        m, sb, cv, vol, t.db, lv, play));
+      V.watchSize(cv, () => V.drawPeaks(cv, peaks, "rgba(14,14,17,.72)", { barWidth: 2.5, gap: 1.5, gain: 0.95 / (tp || 1) }));
+      const play = mine ? h("button", { type: "button", class: "playme", "aria-label": `Play ${t.t.name} yourself`, title: "Mute this part and play it yourself", onclick: () => playThisPart(t, mine) }, icon("keys")) : h("span");
+      const wave = h("div", { class: "lane-wave", title: "Click to jump there" }, cv, h("div", { class: "lv" }, t.meter));
+      wave.addEventListener("click", (ev) => { const r = wave.getBoundingClientRect(); seek(S.duration * clamp((ev.clientX - r.left) / r.width, 0, 1)); });
+      t.lane = h("div", { class: "lane", style: `--c:${colour}` },
+        h("div", { class: "lane-id" },
+          artThumb(h("span", { class: "lane-thumb" }), "part:" + S.entry.id + "/" + t.t.name, sj.genre, /drum|bass|kick|808|perc/i.test(t.t.name + " " + t.t.patch) ? "glow" : "silk"),
+          h("div", { class: "lane-txt" }, h("span", { class: "lane-cat" }, t.t.name), h("span", { class: "lane-name" }, (listed.name || String(t.t.patch).replace(/[_-]/g, " ")).replace(/^[^:]{2,24}:\s*/, "")))),
+        wave,
+        h("div", { class: "lane-ctl" }, m, sb, vol, t.db),
+        play);
+      mx.append(t.lane);
     });
     $("#mixer-note").textContent = mode === "stems"
       ? `Stems are the unmastered mix, raised ${(S.song.stems_gain_db || 0).toFixed(1)} dB to match the master.`
@@ -997,6 +1082,7 @@
     const pct = clamp(100 * t / S.duration, 0, 100);
     S.playhead.style.left = pct + "%";
     $("#wave-played").style.clipPath = `inset(0 ${(100 - pct).toFixed(2)}% 0 0)`;
+    if (S.mixEl) S.mixEl.style.setProperty("--prog", pct.toFixed(2) + "%");
     const bar = Math.floor(t * S.song.bpm / 240);
     if (S.lastBar !== bar) {
       if (S.barEls[S.lastBar]) S.barEls[S.lastBar].classList.remove("now-bar");
@@ -1015,6 +1101,8 @@
     $("#vel").addEventListener("input", (e) => store.set("vel", +e.target.value));
     $("#tr").addEventListener("input", () => allOff());
     $("#panic").addEventListener("click", allOff);
+    $("#fx-reset").addEventListener("click", resetControls);
+    $("#step-prev").addEventListener("click", () => stepPatch(-1)); $("#step-next").addEventListener("click", () => stepPatch(1));
     $("#t-play").addEventListener("click", togglePlay);
     $("#t-stop").addEventListener("click", () => stopPlayback(true));
     $("#mode-master").addEventListener("click", () => setMode("master"));
@@ -1027,6 +1115,7 @@
     wave.addEventListener("click", (e) => { if (S) seek(at(e) * S.duration); });
     V.watchSize($("#wave-base"), drawSongWaves);
     const v = store.get("vel", 90); $("#vel").value = v; $("#vel").dispatchEvent(new Event("input"));
+    paintDeck();
     bindKeys();
     if (navigator.requestMIDIAccess && navigator.permissions && navigator.permissions.query) {
       navigator.permissions.query({ name: "midi" }).then((p) => { if (p.state === "granted") connectMidi(); }).catch(() => {});

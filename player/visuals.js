@@ -138,8 +138,9 @@
       // waveform: one line through the middle of the picture; flat when nothing plays
       const mid = h * 0.42, amp = h * 0.34;
       g.lineWidth = 2 * dpr; g.lineJoin = "round"; g.lineCap = "round";
-      g.shadowColor = "rgba(242,143,176,0.9)"; g.shadowBlur = 14 * dpr;
-      g.strokeStyle = "rgba(255,244,236,0.95)";
+      const live = Math.min(1, 0.16 + this.level * 28);            // a faint line at rest, bright while it sounds
+      g.shadowColor = "rgba(242,143,176,0.9)"; g.shadowBlur = 14 * dpr * live;
+      g.strokeStyle = `rgba(255,244,236,${(0.95 * live).toFixed(3)})`;
       g.beginPath();
       const step = Math.max(1, Math.floor(this.time.length / (w / (2 * dpr))));
       for (let i = 0, x = 0; i < this.time.length; i += step, x += 1) {
@@ -201,20 +202,23 @@
     return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 ${d1 - d0 > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
   }
 
+  let knobSeq = 0;
   function makeKnob(input, label, opts) {
     opts = opts || {};
     const min = +input.min, max = +input.max, step = +input.step || 1, def = opts.def !== undefined ? opts.def : +input.value;
     const NS = "http://www.w3.org/2000/svg", S = 64, C = S / 2;
     const el = document.createElement("div");
     el.className = "knob"; el.tabIndex = 0; el.setAttribute("role", "slider");
+    if (opts.tip) el.title = opts.tip;
+    const gid = "kb" + (++knobSeq);
     el.setAttribute("aria-label", opts.aria || label); el.setAttribute("aria-valuemin", min); el.setAttribute("aria-valuemax", max);
     const svg = document.createElementNS(NS, "svg");
     svg.setAttribute("viewBox", `0 0 ${S} ${S}`); svg.setAttribute("width", S); svg.setAttribute("height", S); svg.setAttribute("aria-hidden", "true");
     svg.innerHTML =
-      `<defs><radialGradient id="kb-${label.replace(/\W/g, "")}" cx=".4" cy=".3" r=".95"><stop offset="0" stop-color="#34343b"/><stop offset=".6" stop-color="#222227"/><stop offset="1" stop-color="#17171a"/></radialGradient></defs>` +
+      `<defs><radialGradient id="${gid}" cx=".4" cy=".3" r=".95"><stop offset="0" stop-color="#34343b"/><stop offset=".6" stop-color="#222227"/><stop offset="1" stop-color="#17171a"/></radialGradient></defs>` +
       `<path d="${arc(C, C, 28, KA0, KA1)}" fill="none" stroke="#42424b" stroke-width="2.4" stroke-linecap="round"/>` +
       `<path class="k-val" d="" fill="none" stroke="#F28FB0" stroke-width="2.8" stroke-linecap="round"/>` +
-      `<circle cx="${C}" cy="${C}" r="21" fill="url(#kb-${label.replace(/\W/g, "")})" stroke="#0b0b0d" stroke-width="1"/>` +
+      `<circle cx="${C}" cy="${C}" r="21" fill="url(#${gid})" stroke="#0b0b0d" stroke-width="1"/>` +
       `<circle cx="${C}" cy="${C}" r="20.2" fill="none" stroke="rgba(255,255,255,.08)"/>` +
       `<line class="k-ptr" x1="${C}" y1="${C - 8}" x2="${C}" y2="${C - 18}" stroke="#F2F2F4" stroke-width="2.2" stroke-linecap="round"/>`;
     const val = document.createElement("div"); val.className = "k-read";

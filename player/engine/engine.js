@@ -23,6 +23,15 @@
     return { pre: list.slice(0, i), reverb: list[i], post: list.slice(i + 1).filter((f) => f.type !== "reverb") };
   }
 
+  // what a live voice control is set to when the patch is left as it was built
+  function voiceDefault(v, name) {
+    v = v || {};
+    if (name === "attack") return v.attack_s || 0;
+    if (name === "release") return v.release_s !== undefined ? v.release_s : 0.1;
+    if (name === "decay") return v.decay_s || 0;
+    return 0;
+  }
+
   class Engine {
     /** ctx: an AudioContext or OfflineAudioContext. */
     constructor(ctx) {
@@ -110,6 +119,7 @@
           off: (key) => { for (const l of layers) l.inst.noteOff(key + l.shift); },
           pedal: (on) => layers.forEach((l) => l.inst.pedal(on)),
           kill: () => layers.forEach((l) => l.inst.allOff()),
+          param: (name, value) => layers.forEach((l) => l.inst.setParam(name, value)),
         };
       } else {
         const options = { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2],
@@ -128,6 +138,7 @@
           off: (key, frame) => head.port.postMessage({ type: "off", key, frame }),
           pedal: (on, frame) => head.port.postMessage({ type: "pedal", on, frame }),
           kill: () => head.port.postMessage({ type: "kill" }),
+          param: (name, value) => head.port.postMessage({ type: "param", name, value: value === null ? voiceDefault(def.voice, name) : value }),
         };
       }
       let tail = head;
@@ -164,6 +175,8 @@
         noteOff: (key, frame) => play.off(key, frame),
         pedal: (on, frame) => play.pedal(on, frame),
         allOff: () => play.kill(),
+        /** A live voice control: "attack", "release" and "decay" in seconds, "tune" in cents; null puts the control back to how the patch was built. */
+        setParam: (name, value) => play.param(name, value),
         dispose: () => { play.kill(); out.disconnect(); nodes.forEach((n) => n.disconnect()); subs.forEach((s) => s.dispose()); },
       };
     }

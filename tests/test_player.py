@@ -41,6 +41,7 @@ SR = 44100
 HARNESS = """<!doctype html><meta charset=utf-8><title>engine harness</title>
 <script src="/player/engine/worklet-src.js"></script>
 <script src="/player/engine/engine.js"></script>
+<script src="/player/fx.js"></script>
 <script>
 function b64(f32) { const u = new Uint8Array(f32.buffer, f32.byteOffset, f32.byteLength); let s = ""; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); }
 window.run = async (manifestUrl, patchId, events, seconds, sr) => {
@@ -73,6 +74,26 @@ window.live = async (manifestUrl, patchId, key, vel) => {   // the live path: sa
   for (let i = 0; i < 40; i++) { await new Promise((r) => setTimeout(r, 50)); after = peak(); if (after < 1e-4) break; }
   await ctx.close();
   return { silent, heard, after, rate: ctx.sampleRate };
+};
+window.rack = async (settings, seconds, sr) => {            // the effects rack on a steady, bright, slightly different left and right
+  const ctx = new OfflineAudioContext(2, Math.ceil(seconds * sr), sr);
+  const n = Math.ceil(1.5 * sr), src = ctx.createBuffer(2, n, sr);
+  for (let c = 0; c < 2; c++) {
+    const d = src.getChannelData(c);
+    for (let i = 0; i < n; i++) {
+      const t = i / sr; let v = 0;
+      for (let h = 1; h <= 20; h++) v += Math.sin(2 * Math.PI * 220 * h * t + (c ? 0.9 * h : 0)) / h * (c && h % 3 === 0 ? 0.4 : 1);
+      d[i] = v * 0.12 * Math.min(1, t / 0.02, (n - i) / sr / 0.02);
+    }
+  }
+  const node = ctx.createBufferSource(); node.buffer = src;
+  const rack = new CatchyFx.Rack(ctx);
+  node.connect(rack.input); rack.output.connect(ctx.destination);
+  for (const [k, v] of Object.entries(settings)) rack.set(k, v);
+  await new Promise((r) => setTimeout(r, 400));                // a new reverb tail is made when the knob has rested
+  node.start();
+  const out = await ctx.startRendering();
+  return { input: [b64(src.getChannelData(0)), b64(src.getChannelData(1))], out: [b64(out.getChannelData(0)), b64(out.getChannelData(1))] };
 };
 window.ready = true;
 </script>"""
@@ -214,8 +235,8 @@ class Rig:
         audio, _ = self.reference.render(notes, patch=patch, tail_s=tail_s, peak_limit=1e9)
         return audio
 
-    def browser_render(self, patch, notes, seconds):
-        events = []
+    def browser_render(self, patch, notes, seconds, extra=None):
+        events = list(extra or [])
         for n in notes:
             start = int(round(n.time * SR))
             events.append({"type": "on", "key": n.key, "vel": n.vel, "frame": start})
@@ -326,6 +347,118 @@ class EngineAgainstReferenceTests(unittest.TestCase):
     def test_a_whole_chain_matches(self):
         self.check("chain", phrase(), tail=2.0, tol=0.01, lag=16)
 
+    def knobs(self, patch, notes, seconds, **knobs):
+        """The same notes with live knobs set before they play: attack, release, decay in seconds, tune in cents."""
+        extra = [{"type": "param", "name": n, "value": v, "frame": 0} for n, v in knobs.items()]
+        return self.rig.browser_render(patch, notes, seconds, extra=extra)[:, 0]
+
+    @staticmethod
+    def level(x, a, b):
+        seg = x[int(a * SR):int(b * SR)]
+        return float(np.sqrt(np.mean(seg ** 2)))
+
+    @staticmethod
+    def centroid(x, a, b):
+        seg = x[int(a * SR):int(b * SR)] * np.hanning(int(b * SR) - int(a * SR))
+        mag = np.abs(np.fft.rfft(seg, 1 << 16))
+        freq = np.fft.rfftfreq(1 << 16, 1 / SR)
+        return float((mag * freq).sum() / (mag.sum() + 1e-12))
+
+    def test_the_live_envelope_and_tune_knobs_change_the_notes_played_after_them(self):
+        notes = [Note(0.1, 1.0, 60, 100)]
+        base = self.knobs("loop", notes, 3.0)
+        # attack: a slow rise leaves the first moments much quieter, and the note still arrives
+        slow = self.knobs("loop", notes, 3.0, attack=0.45)
+        self.assertLess(self.level(slow, 0.1, 0.25), 0.35 * self.level(base, 0.1, 0.25))
+        self.assertGreater(self.level(slow, 0.7, 1.0), 0.5 * self.level(base, 0.7, 1.0))
+        # release: the tail after the key goes up is far longer with a long release
+        long_tail = self.knobs("loop", notes, 3.0, release=1.6)
+        self.assertGreater(self.level(long_tail, 1.5, 2.0), 20 * self.level(base, 1.5, 2.0) + 1e-6)
+        short_tail = self.knobs("loop", notes, 3.0, release=0.01)
+        self.assertLess(self.level(short_tail, 1.25, 1.6), self.level(base, 1.25, 1.6) + 1e-9)
+        # decay: a held note fades while the key is down
+        faded = self.knobs("loop", notes, 3.0, decay=0.25)
+        self.assertLess(self.level(faded, 0.8, 1.1), 0.5 * self.level(base, 0.8, 1.1))
+        # tune: an octave up in cents doubles the pitch, a semitone moves it a little
+        up = self.knobs("loop", notes, 3.0, tune=1200)
+        ratio = self.centroid(up, 0.3, 0.8) / self.centroid(base, 0.3, 0.8)
+        self.assertTrue(1.7 < ratio < 2.3, ratio)
+        small = self.knobs("loop", notes, 3.0, tune=100)
+        ratio = self.centroid(small, 0.3, 0.8) / self.centroid(base, 0.3, 0.8)
+        self.assertTrue(1.03 < ratio < 1.09, ratio)
+        # a stack passes the knobs to every layer
+        stack = self.knobs("stackdry", notes, 3.0, tune=1200)
+        plain = self.knobs("stackdry", notes, 3.0)
+        self.assertGreater(self.centroid(stack, 0.3, 0.8), 1.5 * self.centroid(plain, 0.3, 0.8))
+
+    def rack(self, **settings):
+        got = self.rig.page.evaluate("([s, sec, sr]) => window.rack(s, sec, sr)", [settings, 4.0, SR])
+        dec = lambda c: np.frombuffer(base64.b64decode(c), dtype=np.float32)
+        n = int(4.0 * SR)
+        inp = np.stack([dec(c) for c in got["input"]], axis=1)
+        inp = np.vstack([inp, np.zeros((n - len(inp), 2), dtype=np.float32)])
+        return inp, np.stack([dec(c) for c in got["out"]], axis=1)
+
+    def test_every_rack_control_changes_the_sound_and_the_plain_rack_does_not(self):
+        rms = lambda x, a, b: float(np.sqrt(np.mean(x[int(a * SR):int(b * SR)] ** 2)) + 1e-12)
+        inp, plain = self.rack()
+        self.assertLess(float(np.sqrt(np.mean((plain - inp) ** 2)) / np.sqrt(np.mean(inp ** 2))), 1.5e-2)          # untouched, the rack leaves the sound alone
+        base_c = self.centroid(plain[:, 0], 0.3, 1.2)
+        # tone tilts the brightness both ways, the cutoff closes the top
+        self.assertGreater(self.centroid(self.rack(tone=1)[1][:, 0], 0.3, 1.2), 1.12 * base_c)
+        self.assertLess(self.centroid(self.rack(tone=-1)[1][:, 0], 0.3, 1.2), 0.9 * base_c)
+        self.assertLess(self.centroid(self.rack(cutoff=700)[1][:, 0], 0.3, 1.2), 0.6 * base_c)
+        # drive adds harmonics without a jump in level
+        driven = self.rack(drive=1)[1]
+        self.assertGreater(self.centroid(driven[:, 0], 0.3, 1.2), 1.05 * base_c)
+        self.assertTrue(0.4 < rms(driven, 0.3, 1.2) / rms(plain, 0.3, 1.2) < 1.6)
+        # tremolo swells the volume at its rate
+        def swing(x):
+            w = int(0.02 * SR); seg = np.abs(x[int(0.3 * SR):int(1.3 * SR), 0]); k = len(seg) // w
+            env = seg[:k * w].reshape(k, w).max(axis=1)
+            return float(env.std() / env.mean())
+        self.assertLess(swing(plain), 0.03)
+        self.assertGreater(swing(self.rack(trem=1, trate=5)[1]), 0.15)
+        # vibrato smears the upper harmonics (880 Hz here)
+        def peak(x):
+            seg = x[int(0.3 * SR):int(1.3 * SR), 0] * np.hanning(int(1.0 * SR)); mag = np.abs(np.fft.rfft(seg, 1 << 17)); f = np.fft.rfftfreq(1 << 17, 1 / SR)
+            return float(mag[(f > 860) & (f < 900)].max())
+        self.assertLess(peak(self.rack(vib=1, vrate=5)[1]), 0.7 * peak(plain))
+        # chorus, delay and reverb change the sound, and the last two leave a tail after the notes stop
+        self.assertGreater(float(np.sqrt(np.mean((self.rack(chorus=1)[1] - plain) ** 2)) / rms(plain, 0.3, 1.2)), 0.2)
+        tail = lambda x, a, b: float(np.sqrt(np.mean(x[int(a * SR):int(b * SR)] ** 2)))
+        echoes = self.rack(delay=0.7, dtime=250, dfb=0.4)[1]
+        self.assertGreater(tail(echoes, 1.7, 2.6), 0.05 * rms(plain, 0.3, 1.2))
+        self.assertLess(tail(plain, 1.7, 2.6), 1e-4)
+        big = self.rack(reverb=0.6, rsize=2.5)[1]
+        small = self.rack(reverb=0.6, rsize=0.5)[1]
+        self.assertGreater(tail(big, 1.7, 2.6), 0.03 * rms(plain, 0.3, 1.2))
+        self.assertGreater(tail(big, 2.5, 3.9), 3 * tail(small, 2.5, 3.9))
+        # width: mono at the left end, the same as it came in in the middle, wider at the right
+        side = lambda x: float(np.sqrt(np.mean((x[int(0.3 * SR):int(1.3 * SR), 0] - x[int(0.3 * SR):int(1.3 * SR), 1]) ** 2)))
+        self.assertLess(side(self.rack(width=0)[1]), 1e-3 * side(inp))
+        self.assertTrue(0.97 < side(plain) / side(inp) < 1.03)
+        self.assertTrue(1.8 < side(self.rack(width=2)[1]) / side(inp) < 2.2)
+
+    def test_every_kind_of_instrument_has_a_big_set_of_its_own(self):
+        got = self.rig.page.evaluate("""() => {
+          const F = CatchyFx, out = {};
+          for (const [k, sets] of Object.entries(F.SETS)) out[k] = sets.flatMap(([title, ids]) => ids);
+          return { sets: out, known: Object.keys(F.CONTROLS),
+            kinds: [['Bass', 'Finger Bass'], ['Rhodes', 'Dream Rhodes'], ['Keys', 'Grand'], ['Strings', 'Cellos'], ['Winds', 'Alto Sax'], ['Guitar', 'Banjo'],
+                    ['Mallets and Bells', 'Marimba'], ['Drums', 'Afrobeats Kit'], ['Live Drums', 'Live Kit'], ['808', '808 Sub']].map(([g, n]) => F.kindOf(g, n)) };
+        }""")
+        self.assertEqual(got["kinds"], ["bass", "rhodes", "keys", "strings", "winds", "guitar", "mallets", "drums", "drums", "bass"])
+        for kind, ids in got["sets"].items():
+            self.assertGreaterEqual(len(ids), 9, kind)                     # a producer has something to tweak on every instrument
+            self.assertEqual(len(ids), len(set(ids)), kind)
+            for i in ids:
+                self.assertIn(i, got["known"], (kind, i))
+        shared = set.intersection(*[set(v) for v in got["sets"].values()])
+        self.assertIn("reverb", shared)
+        self.assertGreaterEqual(len({tuple(v) for v in got["sets"].values()}), len(got["sets"]))   # and no two kinds are the same
+        self.assertIn("decay", got["sets"]["bass"]); self.assertIn("vib", got["sets"]["strings"]); self.assertIn("trem", got["sets"]["rhodes"])
+
     def test_a_stack_patch_matches(self):
         self.check("stackdry", phrase(), tail=1.0, tol=2e-4)
         self.check("stack", phrase(), tail=1.0, tol=0.05, lag=6)
@@ -377,7 +510,7 @@ class PlayerScreensTests(unittest.TestCase):
         cls.tmp = tempfile.mkdtemp(prefix="catchy-player-ui-")
         make_pack(cls.tmp)
         cls.copy = tempfile.mkdtemp(prefix="catchy-player-app-")          # the page with its pack beside it, as downloaded
-        for name in ("index.html", "player.css", "app.js", "visuals.js", "icons.js"):
+        for name in ("index.html", "player.css", "app.js", "visuals.js", "icons.js", "fx.js", "art.js"):
             shutil.copy(ROOT / "player" / name, cls.copy)
         shutil.copytree(ROOT / "player" / "engine", Path(cls.copy) / "engine")
         shutil.copytree(Path(cls.tmp) / "instruments", Path(cls.copy) / "instruments")
@@ -468,23 +601,34 @@ class PlayerScreensTests(unittest.TestCase):
         self.assertIn("now-bar", page.get_attribute("#chart .bar:nth-of-type(1)", "class") or "")
         # stems: muting a part closes its gain; solo silences the rest
         page.click("#mode-stems")
-        page.click("#mixer .strip:nth-child(1) .mini.m")
+        page.click("#mixer .lane:nth-child(1) .mini.m")
         page.wait_for_timeout(300)
         gains = page.evaluate("CatchyApp.state.S.tracks.map(t => t.gain.gain.value)")
         self.assertLess(gains[0], 0.01)
         self.assertGreater(gains[1], 0.9)
-        page.click("#mixer .strip:nth-child(1) .mini.m")
-        page.click("#mixer .strip:nth-child(2) .mini.s")
+        self.assertIn("off", page.get_attribute("#mixer .lane:nth-child(1)", "class"))          # a silenced lane is shown dimmed
+        self.assertNotIn("off", page.get_attribute("#mixer .lane:nth-child(2)", "class"))
+        # every part is a coloured lane with its category and name, and a click on its waveform jumps there
+        self.assertEqual(page.eval_on_selector_all("#mixer .lane .lane-cat", "e => e.length"), 2)
+        self.assertTrue(page.inner_text("#mixer .lane:nth-child(1) .lane-name").strip())
+        self.assertTrue(page.eval_on_selector("#mixer .lane:nth-child(1) .lane-wave", "e => getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)'"))
+        wave = page.locator("#mixer .lane:nth-child(1) .lane-wave").bounding_box()
+        page.mouse.click(wave["x"] + wave["width"] * 0.5, wave["y"] + wave["height"] / 2)
+        page.wait_for_timeout(250)
+        self.assertRegex(page.inner_text("#t-time"), r"^0:0[3-5] / 0:08$")
+        self.assertRegex(page.eval_on_selector("#mixer", "e => e.style.getPropertyValue('--prog')"), r"^\d+(\.\d+)?%$")
+        page.click("#mixer .lane:nth-child(1) .mini.m")
+        page.click("#mixer .lane:nth-child(2) .mini.s")
         page.wait_for_timeout(300)
         gains = page.evaluate("CatchyApp.state.S.tracks.map(t => t.gain.gain.value)")
         self.assertLess(gains[0], 0.01)
         self.assertGreater(gains[1], 0.9)
         # the part whose sound the pack has can be played by hand: its stem is muted and its patch loads
-        page.click("#mixer .strip:nth-child(1) .playme")
+        page.click("#mixer .lane:nth-child(1) .playme")
         page.wait_for_function("CatchyApp.state.current && CatchyApp.state.current.patchId === 'dry'", timeout=20000)
-        self.assertEqual(page.get_attribute("#mixer .strip:nth-child(1) .mini.m", "aria-pressed"), "true")
+        self.assertEqual(page.get_attribute("#mixer .lane:nth-child(1) .mini.m", "aria-pressed"), "true")
         # loop the section: playback stays inside it
-        page.click("#mixer .strip:nth-child(2) .mini.s")
+        page.click("#mixer .lane:nth-child(2) .mini.s")
         page.evaluate("CatchyApp.seek(3.0)")
         page.check("#loop-on")
         page.wait_for_timeout(2600)
@@ -564,25 +708,64 @@ class PlayerScreensTests(unittest.TestCase):
         self.assertEqual(page.eval_on_selector_all("#patch-list .srow", "e => e.map(b => b.dataset.patch)"), ["room"])
         self.assertEqual(self.errors, [])
 
-    def test_the_knobs_turn_the_values_the_player_reads(self):
+    def test_the_dynamics_dots_and_the_steppers_move_the_values_the_player_reads(self):
         page = self.open()
         page.goto(f"http://127.0.0.1:{self.port}/")
         page.wait_for_function("document.querySelector('#start-state').textContent.startsWith('Found')")
         page.click("#start-btn")
         self.started(page)
-        page.focus("#knobs .knob >> nth=0")                            # velocity
+        page.focus("#dots")                                             # dynamics
         page.keyboard.press("ArrowUp")
         self.assertEqual(page.input_value("#vel"), "91")
-        self.assertEqual(page.get_attribute("#knobs .knob >> nth=0", "aria-valuenow"), "91")
-        page.dblclick("#knobs .knob >> nth=0")                         # a double click puts it back
+        self.assertEqual(page.get_attribute("#dots", "aria-valuenow"), "91")
+        self.assertEqual(page.inner_text("#dyn-val"), "91")
+        page.dblclick("#dots")                                          # a double click puts it back
         self.assertEqual(page.input_value("#vel"), "90")
-        page.focus("#knobs .knob >> nth=1")                            # octave, which the computer keyboard (X) also moves
-        page.keyboard.press("ArrowUp")
+        box = page.locator("#dots").bounding_box()                      # the far right of the dots is the hardest
+        page.mouse.click(box["x"] + box["width"] - 1, box["y"] + box["height"] / 2)
+        self.assertEqual(page.input_value("#vel"), "127")
+        page.mouse.click(box["x"] + 1, box["y"] + box["height"] / 2)
+        self.assertEqual(page.input_value("#vel"), "20")
+        page.click("#oct-up")                                           # octave, which the computer keyboard (Z and X) also moves
         self.assertEqual(page.input_value("#oct"), "1")
-        page.keyboard.press("Home")
-        self.assertEqual(page.input_value("#oct"), "-3")               # the bottom of the range ...
-        page.keyboard.press("ArrowDown")
-        self.assertEqual(page.input_value("#oct"), "-3")               # ... and it stops there
+        self.assertEqual(page.inner_text("#oct-read"), "+1")
+        for _ in range(6):
+            page.click("#oct-down")
+        self.assertEqual(page.input_value("#oct"), "-3")                # the bottom of the range, and it stops there
+        page.click("#tr-up"); page.click("#tr-up")
+        self.assertEqual(page.input_value("#tr"), "2")
+        self.assertEqual(page.inner_text("#tr-read"), "+2 st")
+        self.assertEqual(self.errors, [])
+
+    def test_the_sound_controls_follow_the_instrument_and_are_kept_for_each_sound(self):
+        page = self.open()
+        page.goto(f"http://127.0.0.1:{self.port}/")
+        page.wait_for_function("document.querySelector('#start-state').textContent.startsWith('Found')")
+        page.click("#start-btn")
+        self.started(page)
+        labels = page.eval_on_selector_all("#knobs .k-cap", "e => e.map(x => x.textContent)")
+        groups = page.eval_on_selector_all("#knobs .rg-title", "e => e.map(x => x.textContent)")
+        self.assertGreaterEqual(len(labels), 9)                         # not just three: envelope, tone, motion and space
+        self.assertEqual(groups, ["Envelope", "Tone", "Motion", "Space"])
+        for need in ("Attack", "Release", "Tone", "Drive", "Reverb", "Size", "Delay"):
+            self.assertIn(need, labels)
+        reverb = page.locator("#knobs .knob", has=page.locator(".k-cap", has_text="Reverb")).first
+        self.assertEqual(reverb.locator(".k-read").inner_text(), "0%")
+        reverb.focus()
+        for _ in range(10):
+            page.keyboard.press("ArrowUp")
+        self.assertEqual(reverb.locator(".k-read").inner_text(), "10%")
+        # the knob is remembered for this sound when the player is opened again, and the other sound has its own
+        page.click('#patch-list button[data-patch="room"]')
+        page.wait_for_function("document.querySelector('#load').hidden === true && document.querySelector('#now-name').textContent === 'Reverb'", timeout=30000)
+        other = page.locator("#knobs .knob", has=page.locator(".k-cap", has_text="Reverb")).first
+        self.assertEqual(other.locator(".k-read").inner_text(), "0%")
+        page.click('#patch-list button[data-patch="dry"]')
+        page.wait_for_function("document.querySelector('#load').hidden === true && document.querySelector('#now-name').textContent === 'Dry piano'", timeout=30000)
+        again = page.locator("#knobs .knob", has=page.locator(".k-cap", has_text="Reverb")).first
+        self.assertEqual(again.locator(".k-read").inner_text(), "10%")
+        page.click("#fx-reset")                                         # and Reset puts everything back where the sound was built
+        self.assertEqual(again.locator(".k-read").inner_text(), "0%")
         self.assertEqual(self.errors, [])
 
     def test_photos_follow_the_sound(self):
@@ -679,7 +862,7 @@ class PackagingTests(unittest.TestCase):
                         names.add(info.filename)
                         if info.filename.endswith(".command"):
                             self.assertEqual((info.external_attr >> 16) & 0o111, 0o111, "the Mac launcher must be executable")
-            for need in ("index.html", "app.js", "visuals.js", "icons.js", "fonts/inter.woff2", "fonts/LICENSE-inter.txt", "photos/credits.json", "serve.py", "library.py", "engine/worklet-src.js", "START-HERE.txt",
+            for need in ("index.html", "app.js", "visuals.js", "icons.js", "fx.js", "art.js", "fonts/inter.woff2", "fonts/LICENSE-inter.txt", "photos/credits.json", "serve.py", "library.py", "engine/worklet-src.js", "START-HERE.txt",
                          "start-windows.bat", "songs/demo/song.json", "songs/demo/master.ogg", "instruments/test/instrument.json"):
                 self.assertIn("Catchy-Player/" + need, names)
             self.assertTrue(any(n.endswith("/index.html") for n in zipfile.ZipFile(zips[0]).namelist()), "the first zip holds the app")

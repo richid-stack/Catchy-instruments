@@ -97,10 +97,10 @@
     </footer>
   </section>
 
-  <!-- Play: the instrument, its sounds, the keyboard -->
+  <!-- Play: the instrument, its sounds, its controls, the keyboard -->
   <section id="screen-play" class="screen play" hidden aria-labelledby="tab-play">
     <aside class="rail" aria-label="Instruments">
-      <div class="rail-title">
+      <div class="rail-cover" id="rail-cover">
         <label class="setpick" title="Choose the instrument set"><select id="inst-select" aria-label="Instrument set"></select><i data-icon="chevdown"></i></label>
       </div>
       <div class="rail-search">
@@ -114,41 +114,67 @@
       <div class="rail-foot"><span class="small" id="p-count"></span></div>
     </aside>
     <div class="stage">
-      <div class="hero" id="hero">
+      <div class="hero2" id="hero">
+        <div class="hero-art" id="hero-art"></div>
         <canvas class="scope" id="scope" aria-hidden="true"></canvas>
-        <div class="hero-body">
-          <div class="hero-text">
-            <div class="now-set" id="now-set"><span id="now-set-text">&nbsp;</span></div>
-            <div class="now-name" id="now-name">No sound loaded</div>
-            <div class="now-note" id="now-note"></div>
+        <div class="hero-top">
+          <div class="load" id="load" hidden><div class="load-bar"><i id="load-fill"></i></div><span id="load-text"></span></div>
+          <div class="lastnote" id="last-note" aria-live="off">&nbsp;</div>
+        </div>
+        <div class="notch notch-tr">
+          <div class="now-set" id="now-set"><span id="now-set-text">&nbsp;</span></div>
+          <div class="now-name" id="now-name">No sound loaded</div>
+          <div class="now-step">
+            <button type="button" class="icon-btn" id="step-prev" aria-label="Previous sound" title="Previous sound"><i data-icon="chevleft"></i></button>
+            <button type="button" class="icon-btn" id="step-next" aria-label="Next sound" title="Next sound"><i data-icon="chevright"></i></button>
+            <span class="now-group" id="now-group"></span>
           </div>
-          <div class="now-side">
-            <div class="load" id="load" hidden><div class="load-bar"><i id="load-fill"></i></div><span id="load-text"></span></div>
-            <div class="lastnote" id="last-note" aria-live="off">&nbsp;</div>
+          <div class="dyn">
+            <div class="dyn-read"><b id="dyn-val">90</b><span>Dynamics</span></div>
+            <div class="dots" id="dots" role="slider" tabindex="0" aria-label="Dynamics: how hard the mouse and the computer keyboard play" aria-valuemin="20" aria-valuemax="127" aria-valuenow="90"><i></i></div>
           </div>
         </div>
+        <div class="notch notch-bl"><div class="thumb-lg" id="hero-thumb"></div></div>
         <div class="photo-credit" id="photo-credit"></div>
       </div>
-      <div class="rack">
-        <div class="rack-sec">
-          <div class="sec-title">Perform</div>
-          <div class="knobs" id="knobs">
-            <input type="range" id="vel" min="20" max="127" value="90" aria-hidden="true" tabindex="-1" class="ghost">
-            <input type="range" id="oct" min="-3" max="3" value="0" step="1" aria-hidden="true" tabindex="-1" class="ghost">
-            <input type="range" id="tr" min="-12" max="12" value="0" step="1" aria-hidden="true" tabindex="-1" class="ghost">
-          </div>
+      <div class="rack2">
+        <div class="rack-head">
+          <h2>Sound controls</h2>
+          <span class="now-note" id="now-note"></span>
+          <button type="button" class="linkbtn" id="fx-reset" title="Put every knob back where the sound was built">Reset</button>
+          <button type="button" class="linkbtn" id="panic">All notes off</button>
         </div>
-        <div class="rack-sec rack-note">
-          <div class="sec-title">Pedal</div>
-          <div class="pedal-row"><span class="led" id="sustain-led" aria-hidden="true"></span><span class="cap">Sustain</span></div>
-          <button class="btn small-btn" id="panic">All notes off</button>
-        </div>
+        <div class="rack-groups" id="knobs"></div>
       </div>
-      <div class="keys-wrap">
-        <div class="keys" id="keys" role="group" aria-label="Piano keyboard"></div>
-      </div>
-      <p class="small hint">Click the keys, type on the computer keyboard (A W S E D F G T Y H U J K O L), or connect a MIDI keyboard. Z and X change the octave. Space holds the sustain.</p>
+      <p class="small hint">Click the keys, type on the computer keyboard (A W S E D F G T Y H U J K O L), or connect a MIDI keyboard. Z and X change the octave. Space holds the sustain. Double-click a knob to put it back.</p>
     </div>
+    <footer class="deck" id="deck">
+      <div class="deck-id">
+        <div class="thumb-md" id="deck-thumb"></div>
+        <div class="deck-names"><div class="d-set" id="deck-set"></div><div class="d-name" id="deck-name"></div></div>
+      </div>
+      <div class="deck-ctl">
+        <div class="stepper" title="Octave for the computer keyboard (Z and X)">
+          <button type="button" class="icon-btn" id="oct-up" aria-label="Octave up"><i data-icon="chevup"></i></button>
+          <output id="oct-read">0</output>
+          <button type="button" class="icon-btn" id="oct-down" aria-label="Octave down"><i data-icon="chevdown"></i></button>
+          <span class="cap">Octave</span>
+        </div>
+        <div class="sus"><span class="led" id="sustain-led" aria-hidden="true"></span><span class="cap">Sustain</span></div>
+      </div>
+      <div class="keys-wrap"><div class="keys" id="keys" role="group" aria-label="Piano keyboard"></div></div>
+      <div class="deck-ctl">
+        <div class="stepper" title="Transpose in semitones">
+          <button type="button" class="icon-btn" id="tr-up" aria-label="Transpose up"><i data-icon="chevup"></i></button>
+          <output id="tr-read">0 st</output>
+          <button type="button" class="icon-btn" id="tr-down" aria-label="Transpose down"><i data-icon="chevdown"></i></button>
+          <span class="cap">Transpose</span>
+        </div>
+      </div>
+      <input type="range" id="vel" min="20" max="127" value="90" aria-hidden="true" tabindex="-1" class="ghost">
+      <input type="range" id="oct" min="-3" max="3" value="0" step="1" aria-hidden="true" tabindex="-1" class="ghost">
+      <input type="range" id="tr" min="-12" max="12" value="0" step="1" aria-hidden="true" tabindex="-1" class="ghost">
+    </footer>
   </section>
 
   <!-- Songs: the waveform, the sections and the mixer -->
@@ -158,25 +184,25 @@
       <ul class="songlist" id="song-list"></ul>
     </aside>
     <div class="stage">
-      <div class="hero song-hero" id="song-hero">
-        <div class="hero-body">
-          <div class="hero-text">
-            <div class="now-set" id="song-meta">&nbsp;</div>
-            <h2 class="song-title" id="song-title">Pick a song</h2>
-          </div>
+      <div class="hero2 song-hero2" id="song-hero">
+        <div class="hero-art" id="song-art"></div>
+        <div class="notch notch-tr">
+          <div class="now-set" id="song-meta">&nbsp;</div>
+          <h2 class="now-name" id="song-title">Pick a song</h2>
           <div class="transport">
             <button class="btn round" id="t-play" aria-label="Play" disabled><i data-icon="play"></i></button>
             <button class="btn round" id="t-stop" aria-label="Stop" disabled><i data-icon="stop"></i></button>
             <div class="time" id="t-time">0:00 / 0:00</div>
           </div>
         </div>
-        <div class="song-opts">
-          <div class="seg" role="group" aria-label="What to play">
-            <button id="mode-master" aria-pressed="true">Mastered mix</button>
-            <button id="mode-stems" aria-pressed="false">Stems</button>
-          </div>
-          <label class="check"><input type="checkbox" id="loop-on"><i data-icon="loop"></i><span>Loop section</span></label>
+        <div class="notch notch-bl"><div class="thumb-lg" id="song-thumb"></div></div>
+      </div>
+      <div class="song-opts">
+        <div class="seg" role="group" aria-label="What to play">
+          <button id="mode-master" aria-pressed="true">Mastered mix</button>
+          <button id="mode-stems" aria-pressed="false">Stems</button>
         </div>
+        <label class="check"><input type="checkbox" id="loop-on"><i data-icon="loop"></i><span>Loop section</span></label>
       </div>
       <div class="panel wave-panel">
         <div class="timeline" id="timeline" role="group" aria-label="Sections"></div>
@@ -188,9 +214,9 @@
           <div class="hover-line" id="hover-line"><span id="hover-time"></span></div>
         </div>
       </div>
-      <div class="panel mixer-panel">
-        <div class="mixer-head"><h2>Mixer</h2><span class="small" id="mixer-note"></span></div>
-        <div class="mixer" id="mixer"></div>
+      <div class="mixer-panel">
+        <div class="mixer-head"><h2>Parts</h2><span class="small" id="mixer-note"></span></div>
+        <div class="mixer lanes" id="mixer"></div>
       </div>
       <div class="panel chart-panel">
         <div class="mixer-head"><h2>Chords</h2><span class="small">Click a bar to jump to it.</span></div>
@@ -210,6 +236,8 @@
 <script src="engine/worklet-src.js"></script>
 <script src="engine/engine.js"></script>
 <script src="icons.js"></script>
+<script src="fx.js"></script>
+<script src="art.js"></script>
 <script src="visuals.js"></script>
 <script src="app.js"></script>
 </body>

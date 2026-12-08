@@ -420,6 +420,14 @@ class VoiceEngine {
     this.voices = [];
     this.pedal = false;
     this.relN = Math.max(Math.floor((this.v.release_s !== undefined ? this.v.release_s : 0.1) * sr), 1);
+    this.tune = 1;                                  // a live fine tune, as a pitch ratio
+  }
+  // A producer's knob while the sound is held: it reaches the notes played after it (a sounding note keeps the envelope it began with).
+  setParam(name, value) {
+    if (name === "attack") this.v.attack_s = Math.max(0, value);
+    else if (name === "release") { this.v.release_s = Math.max(0.005, value); this.relN = Math.max(Math.floor(this.v.release_s * this.sr), 1); }
+    else if (name === "decay") this.v.decay_s = value > 0 ? value : 0;
+    else if (name === "tune") this.tune = Math.pow(2, value / 1200);
   }
   addSample(id, srcRate, channels, loops) {
     // one entry per sample id: the audio at the context's rate, and, for each looped zone, the baked loop
@@ -458,7 +466,7 @@ class VoiceEngine {
     for (const z of zones) {
       const smp = this.samples.get(z.s);
       if (!smp) continue;
-      const ratio = Math.pow(2, (key - z.root) / 12);
+      const ratio = Math.pow(2, (key - z.root) / 12) * this.tune;
       const start = (z.st || 0) * sr;
       let ch = smp.ch, len = smp.len, loop = null;
       if (z.loop) {
@@ -576,7 +584,8 @@ class VoicesProcessor extends AudioWorkletProcessor {
   }
   message(m) {
     if (m.type === "sample") this.engine.addSample(m.id, m.sr, m.ch);
-    else if (m.type === "on" || m.type === "off" || m.type === "pedal" || m.type === "kill") {
+    else if (m.type === "param" && m.frame === undefined) this.engine.setParam(m.name, m.value);
+    else if (m.type === "on" || m.type === "off" || m.type === "pedal" || m.type === "kill" || m.type === "param") {
       if (m.frame === undefined) { m.frame = currentFrame; m.live = true; }
       let i = this.events.length;
       while (i > 0 && this.events[i - 1].frame > m.frame) i--;
@@ -588,6 +597,7 @@ class VoicesProcessor extends AudioWorkletProcessor {
     else if (e.type === "off") this.engine.noteOff(e.key);
     else if (e.type === "pedal") this.engine.setPedal(!!e.on);
     else if (e.type === "kill") this.engine.killAll();
+    else if (e.type === "param") this.engine.setParam(e.name, e.value);       // a knob turned at a given frame (offline renders)
   }
   process(inputs, outputs) {
     const out = outputs[0];
