@@ -8,9 +8,11 @@ A standalone player that runs in Chrome or Edge, with no DAW and nothing to inst
   timeline, a loop for the section you click, and a chord chart that follows the song. "Play it" mutes one part and loads its
   sound on your keyboard, so you can play it over the band.
 
-Three screens: **Browser** (every set and song as a photo card, genre filter, search), **Play** and **Songs**. The look: a photo of the
-instrument under a live waveform and spectrum, rotary knobs, a custom icon set (`icons.js`, one 24 px grid and one stroke weight, with an icon
-for each instrument family), and bundled fonts (`fonts/`, SIL OFL 1.1). The pictures are from Wikimedia Commons (CC0, public domain or CC BY),
+Three screens: **Browser** (the instruments as picture cards with the name underneath, Genre and Sound type chips, a search bar, cards or
+list, and the sounds of the chosen card in a list on the right with a star each), **Play** and **Songs**. The look is a calm dark library
+in the manner of the big sampler browsers, with our pink as the only colour: a photo of the instrument under a live waveform and spectrum,
+pink-ring knobs, and bundled fonts (`fonts/`, SIL OFL 1.1). Icons (`icons.js`, a 24 px grid, one thin stroke) are for functions only
+(search, star, view, volume, info, play ...); an instrument is shown by its picture, never by a symbol. The pictures are from Wikimedia Commons (CC0, public domain or CC BY),
 chosen by `scripts/fetch_photos.py` on GitHub Actions; their credits are in `photos/credits.json`, `photos/CREDITS.md` and the app's Credits
 window, which also lists the sample packs behind the sounds. Change the app icon in `../desktop/build/make_icon.py` (and the logo in `index.html`).
 

@@ -416,7 +416,7 @@ class PlayerScreensTests(unittest.TestCase):
         self.assertIn("1 song and 1 instrument set", page.inner_text("#start-state"))
         page.click("#start-btn")
         self.started(page)
-        self.assertEqual(page.eval_on_selector_all("#patch-list button", "e => e.map(b => b.dataset.patch)"), ["dry", "room"])
+        self.assertEqual(page.eval_on_selector_all("#patch-list .srow", "e => e.map(b => b.dataset.patch)"), ["dry", "room"])
         # a click on the on-screen C4 plays it and lights the key
         box = page.locator('.key[data-key="60"]').bounding_box()
         page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] - 10)
@@ -509,26 +509,59 @@ class PlayerScreensTests(unittest.TestCase):
         self.assertTrue(page.evaluate("CatchyApp.state.S.playing"))
         self.assertEqual(self.errors, [])
 
-    def test_browser_lists_the_sets_and_songs_and_opens_them(self):
+    def test_browser_lists_the_instruments_and_songs_and_opens_them(self):
         page = self.open()
         page.goto(f"http://127.0.0.1:{self.port}/")
         page.wait_for_function("document.querySelector('#start-state').textContent.startsWith('Found')")
         page.click("#start-btn")
         self.started(page)
         page.click("#tab-browser")
-        self.assertEqual(page.eval_on_selector_all("#b-grid .card", "e => e.length"), 1)
+        self.assertEqual(page.eval_on_selector_all("#b-grid .card", "e => e.length"), 1)          # one card for the one group of the one set
+        self.assertEqual(page.eval_on_selector_all("#bl-items .srow", "e => e.length"), 2)        # its two sounds are listed on the right, with a star each
+        self.assertEqual(page.eval_on_selector_all("#bl-items .fav-btn", "e => e.length"), 2)
         self.assertEqual(page.eval_on_selector_all("#b-songs .card", "e => e.length"), 1)
+        self.assertIn("1 instruments", page.inner_text("#b-count"))
         page.fill("#b-search", "zzzz")                                 # nothing matches: the screen says so
         self.assertEqual(page.eval_on_selector_all("#b-grid .card", "e => e.length"), 0)
         self.assertIn("No instrument matches", page.inner_text("#b-grid"))
         self.assertIn("No song matches", page.inner_text("#b-songs"))
         page.fill("#b-search", "")
-        page.click("#b-songs .card")                                   # a song card opens the Songs screen on that song
+        # the chips filter: only the kinds of sound this pack has are offered, and a chosen chip can be clicked off again
+        page.click("#f-type")
+        self.assertEqual(page.eval_on_selector_all("#b-chips .chip", "e => e.map(b => b.textContent)"), ["Keys"])
+        page.click('#b-chips .chip[data-chip="Keys"]')
+        self.assertEqual(page.eval_on_selector_all("#b-grid .card", "e => e.length"), 1)
+        self.assertEqual(page.get_attribute('#b-chips .chip[data-chip="Keys"]', "aria-pressed"), "true")
+        page.click('#b-chips .chip[data-chip="Keys"]')
+        self.assertEqual(page.get_attribute('#b-chips .chip[data-chip="Keys"]', "aria-pressed"), "false")
+        # a star keeps a sound, and "only favourites" shows just those
+        page.click("#bl-items li >> nth=1 >> .fav-btn")
+        page.click("#b-fav")
+        self.assertEqual(page.eval_on_selector_all("#bl-items .srow", "e => e.map(b => b.dataset.open)"), ["room"])
+        page.click("#b-fav")
+        # the list view and the hidden list
+        page.click("#b-view-list")
+        self.assertTrue(page.evaluate("document.querySelector('#b-grid').classList.contains('list')"))
+        page.click("#b-hide")
+        self.assertTrue(page.is_hidden("#b-list"))
+        page.click("#b-hide")
+        # a song card opens the Songs screen on that song
+        page.click("#b-tab-song")
+        page.click("#b-songs .card")
         page.wait_for_function("!document.querySelector('#t-play').disabled", timeout=30000)
         self.assertTrue(page.is_visible("#screen-songs"))
+        # a sound in the list opens on the Play screen and loads
         page.click("#tab-browser")
-        page.click("#b-grid .card")                                    # a set card opens it on the Play screen
+        page.click("#b-tab-inst")
+        page.click('#bl-items .srow[data-open="room"]')
         page.wait_for_selector("#screen-play:not([hidden])")
+        page.wait_for_function("document.querySelector('#load').hidden === true && document.querySelector('#now-name').textContent === 'Reverb'", timeout=30000)
+        # the Play list searches and filters to favourites too
+        page.fill("#p-search", "dry")
+        self.assertEqual(page.eval_on_selector_all("#patch-list .srow", "e => e.map(b => b.dataset.patch)"), ["dry"])
+        page.fill("#p-search", "")
+        page.click("#p-fav")
+        self.assertEqual(page.eval_on_selector_all("#patch-list .srow", "e => e.map(b => b.dataset.patch)"), ["room"])
         self.assertEqual(self.errors, [])
 
     def test_the_knobs_turn_the_values_the_player_reads(self):
@@ -563,19 +596,20 @@ class PlayerScreensTests(unittest.TestCase):
         a, b = page.evaluate("[0, 1].map(() => new CatchyVisuals.Photos().forSong('golden-hour-accra', 'Afrobeat'))")
         self.assertEqual(a, b)
 
-    def test_the_icons_are_drawn_and_follow_the_family(self):
+    def test_the_icons_are_thin_functional_ones_and_never_stand_for_an_instrument(self):
         page = self.open()
         page.goto(f"http://127.0.0.1:{self.port}/")
         page.wait_for_function("window.CatchyIcons !== undefined")
         self.assertEqual(page.evaluate("document.querySelectorAll('[data-icon]').length"), 0)       # every placeholder became a drawing
-        for sel in ("#tab-browser", "#tab-play", "#tab-songs", "#midi-btn", "#credits-btn", "#t-play", "#t-stop", "#panic", "#folder-btn"):
+        for sel in ("#midi-btn", "#credits-btn", "#t-play", "#t-stop", "#folder-btn", "#b-fav", "#b-view-grid", "#b-view-list", "#f-collapse", "#p-fav"):
             self.assertEqual(page.eval_on_selector_all(sel + " svg.ic", "e => e.length"), 1, sel)
-        fam = page.evaluate("""['Rhodes', 'Live Drums', 'Strings', 'Log drum', 'Bass: Upright', 'Mallets and Bells', 'Horns', 'Piano: Grand'].map((t) => CatchyIcons.familyOf(t))""")
-        self.assertEqual(fam, ["rhodes", "drum", "violin", "logdrum", "bass", "mallets", "horn", "piano"])
-        self.assertIsNone(page.evaluate("CatchyIcons.familyOf('nothing at all', null)"))
-        self.assertEqual(page.evaluate("CatchyIcons.familyOf('nothing at all')"), "note")
-        # every name the families can give has a drawing
-        self.assertEqual(page.evaluate("[...new Set(['rhodes','organ','piano','bass','guitar','logdrum','conga','drum','horn','violin','mallets','bell','flute','mic','sub','pad','synth'])].filter((n) => !CatchyIcons.ICONS[n])"), [])
+        # the set is the functions of the app; nothing in it draws a piano, a drum or a violin
+        names = page.evaluate("Object.keys(CatchyIcons.ICONS)")
+        for needed in ("search", "star", "starfill", "grid", "list", "gear", "volume", "info", "plus", "close", "play", "stop", "loop", "keys", "midi"):
+            self.assertIn(needed, names)
+        for banned in ("piano", "rhodes", "drum", "violin", "bass", "guitar", "horn", "organ", "mallets", "flute", "synth"):
+            self.assertNotIn(banned, names)
+        self.assertFalse(page.evaluate("'familyOf' in CatchyIcons"))
         self.assertEqual(self.errors, [])
 
     def test_credits_name_the_photos_the_fonts_and_the_sound_sources(self):

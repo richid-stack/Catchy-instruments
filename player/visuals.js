@@ -65,7 +65,8 @@
   }
 
   // The picture under a card or a hero: two layers that cross-fade, so changing sound does not flash.
-  function setPhoto(box, url, slotName) {
+  // `instant` skips the fade: cards that are drawn again on every keystroke of a search must not flicker.
+  function setPhoto(box, url, slotName, instant) {
     if (box.dataset.photo === (url || "")) return;
     box.dataset.photo = url || "";
     const old = box.querySelector(".ph.show");
@@ -74,6 +75,7 @@
     if (url) layer.style.backgroundImage = `url("${url}")`;
     else layer.classList.add("plain");
     layer.dataset.slot = slotName || "";
+    if (instant) { layer.style.transition = "none"; layer.classList.add("show"); box.prepend(layer); if (old) old.remove(); return; }
     box.prepend(layer);
     void layer.offsetWidth;
     layer.classList.add("show");
@@ -209,13 +211,12 @@
     const svg = document.createElementNS(NS, "svg");
     svg.setAttribute("viewBox", `0 0 ${S} ${S}`); svg.setAttribute("width", S); svg.setAttribute("height", S); svg.setAttribute("aria-hidden", "true");
     svg.innerHTML =
-      `<defs><linearGradient id="kg-${label.replace(/\W/g, "")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E27396"/><stop offset="1" stop-color="#E8A33D"/></linearGradient>` +
-      `<radialGradient id="kb-${label.replace(/\W/g, "")}" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#4a413a"/><stop offset=".55" stop-color="#26201c"/><stop offset="1" stop-color="#14100e"/></radialGradient></defs>` +
-      `<path d="${arc(C, C, 27, KA0, KA1)}" fill="none" stroke="#35302a" stroke-width="3.5" stroke-linecap="round"/>` +
-      `<path class="k-val" d="" fill="none" stroke="url(#kg-${label.replace(/\W/g, "")})" stroke-width="3.5" stroke-linecap="round"/>` +
-      `<circle cx="${C}" cy="${C}" r="20" fill="url(#kb-${label.replace(/\W/g, "")})" stroke="#0b0908" stroke-width="1"/>` +
-      `<circle cx="${C}" cy="${C}" r="19" fill="none" stroke="rgba(255,255,255,.07)"/>` +
-      `<line class="k-ptr" x1="${C}" y1="${C - 6}" x2="${C}" y2="${C - 17}" stroke="#F1E9DF" stroke-width="2.4" stroke-linecap="round"/>`;
+      `<defs><radialGradient id="kb-${label.replace(/\W/g, "")}" cx=".4" cy=".3" r=".95"><stop offset="0" stop-color="#34343b"/><stop offset=".6" stop-color="#222227"/><stop offset="1" stop-color="#17171a"/></radialGradient></defs>` +
+      `<path d="${arc(C, C, 28, KA0, KA1)}" fill="none" stroke="#42424b" stroke-width="2.4" stroke-linecap="round"/>` +
+      `<path class="k-val" d="" fill="none" stroke="#F28FB0" stroke-width="2.8" stroke-linecap="round"/>` +
+      `<circle cx="${C}" cy="${C}" r="21" fill="url(#kb-${label.replace(/\W/g, "")})" stroke="#0b0b0d" stroke-width="1"/>` +
+      `<circle cx="${C}" cy="${C}" r="20.2" fill="none" stroke="rgba(255,255,255,.08)"/>` +
+      `<line class="k-ptr" x1="${C}" y1="${C - 8}" x2="${C}" y2="${C - 18}" stroke="#F2F2F4" stroke-width="2.2" stroke-linecap="round"/>`;
     const val = document.createElement("div"); val.className = "k-read";
     const cap = document.createElement("div"); cap.className = "k-cap"; cap.textContent = label;
     el.append(svg, val, cap);
@@ -226,7 +227,7 @@
       const f = Math.max(0, Math.min(1, frac())), a = KA0 + f * (KA1 - KA0);
       const from = opts.centered ? KA0 + 0.5 * (KA1 - KA0) : KA0;
       const lo = Math.min(from, a), hi = Math.max(from, a);
-      valPath.setAttribute("d", hi - lo < 0.5 ? "" : arc(C, C, 27, lo, hi));
+      valPath.setAttribute("d", hi - lo < 0.5 ? "" : arc(C, C, 28, lo, hi));
       ptr.setAttribute("transform", `rotate(${a - 270} ${C} ${C})`);
       val.textContent = fmt(+input.value);
       el.setAttribute("aria-valuenow", input.value); el.setAttribute("aria-valuetext", fmt(+input.value));

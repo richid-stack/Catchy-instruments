@@ -24,10 +24,11 @@
     return e;
   }
 
+  // The icons are for functions only (search, star, view ...). An instrument is shown by its picture, never by a symbol.
   const IC = window.CatchyIcons;
   const icon = (name, size) => IC.el(name, size);
-  // the first of these words that names a family decides: the group says "Strings" before a patch says "Basses"
-  const familyIcon = (...texts) => { for (const t of texts) { const f = t && IC.familyOf(t, null); if (f) return f; } return "note"; };
+  // sliders draw their filled part up to the thumb: the style sheet reads --p
+  const fillRange = (el) => el.style.setProperty("--p", (100 * (el.value - el.min) / ((el.max - el.min) || 1)).toFixed(1) + "%");
 
   // ------------------------------------------------------------------------------------------ pack sources
   class HttpSource {
@@ -188,7 +189,7 @@
   }
 
   function setMasterVolume(v) {
-    $("#master-vol").value = v;
+    $("#master-vol").value = v; fillRange($("#master-vol"));
     master.gain.value = Math.pow(v / 100, 2) * 1.2;
     store.set("vol", v);
   }
@@ -200,6 +201,7 @@
       const t = $("#tab-" + s);
       t.setAttribute("aria-selected", String(s === name));
     }
+    if (name === "browser") renderBrowser();             // what is playing and what is starred may have changed since it was last open
     if (name === "songs" && S) requestAnimationFrame(drawSongWaves);
   }
 
@@ -220,19 +222,6 @@
     const first = entry.patches && entry.patches[0];
     return (first && photos.forSound(first.id, first.name, first.group)) || photos.forSound(entry.id, entry.name) || photos.forGenre(entry.genre);
   }
-  // an instrument set shows up to four of the instruments inside it
-  function mosaic(entry) {
-    const seen = [];
-    for (const p of entry.patches) {
-      const slot = photos.resolve(slotOfPatch(entry, p));
-      if (slot && !seen.includes(slot)) seen.push(slot);
-      if (seen.length === 4) break;
-    }
-    const box = h("span", { class: "mosaic n" + Math.max(1, seen.length) });
-    if (!seen.length) box.append(h("span", { class: "m plain" }));
-    for (const slot of seen) { const m = h("span", { class: "m" }); m.style.backgroundImage = `url("${photos.url(slot)}")`; box.append(m); }
-    return box;
-  }
   function withPhoto(box, slot) { V.setPhoto(box, photos.url(slot), slot); return box; }
 
   // ------------------------------------------------------------------------------------------ knobs
@@ -245,71 +234,168 @@
     );
   }
 
-  // ------------------------------------------------------------------------------------------ Browser
-  const filter = { genre: "", q: "" };
+  // ------------------------------------------------------------------------------------------ favourites and sound types
   const norm = (s) => String(s || "").toLowerCase();
-  function buildBrowser() {
-    const genres = [];
-    for (const g of [...library.instruments.map((e) => e.genre), ...library.songs.map((s) => s.genre)]) if (g && !genres.includes(g)) genres.push(g);
-    const ul = $("#b-genres");
-    ul.textContent = "";
-    const count = (g) => library.instruments.filter((e) => !g || e.genre === g).length + library.songs.filter((s) => !g || s.genre === g).length;
-    for (const g of ["", ...genres]) {
-      const b = h("button", { type: "button", "aria-pressed": String(filter.genre === g), onclick: () => { filter.genre = g; buildBrowser(); } },
-        h("span", {}, g || "Everything"), h("span", { class: "n" }, String(count(g))));
-      ul.append(h("li", {}, b));
-    }
-    const q = $("#b-search");
-    if (!q.dataset.bound) { q.dataset.bound = "1"; q.addEventListener("input", () => { filter.q = norm(q.value); renderBrowserCards(); }); }
-    renderBrowserCards();
+  const favs = new Set(store.get("fav", []));
+  const favKey = (setId, patchId) => setId + "/" + patchId;
+  const isFav = (setId, patchId) => favs.has(favKey(setId, patchId));
+  function toggleFav(setId, patchId) {
+    const k = favKey(setId, patchId);
+    if (favs.has(k)) favs.delete(k); else favs.add(k);
+    store.set("fav", [...favs]);
+    renderBrowser();
+    renderPatchList();
   }
-  function renderBrowserCards() {
-    const match = (parts) => !filter.q || norm(parts.join(" ")).includes(filter.q);
-    const insts = library.instruments.filter((e) => (!filter.genre || e.genre === filter.genre) &&
-      match([e.name, e.genre, ...e.patches.flatMap((p) => [p.name, p.group])]));
-    const songs = library.songs.filter((s) => (!filter.genre || s.genre === filter.genre) && match([s.title, s.genre, s.key]));
-    const grid = $("#b-grid"), sg = $("#b-songs");
-    grid.textContent = ""; sg.textContent = "";
-    $("#b-count-song").textContent = `${songs.length} ${songs.length === 1 ? "song" : "songs"}`;
-    let kinds = 0;
-    for (const e of insts) {
+  // a star that belongs to a row in a list
+  function favButton(setId, patchId) {
+    const on = isFav(setId, patchId);
+    return h("button", { type: "button", class: "icon-btn fav-btn" + (on ? " fav" : ""), "aria-pressed": String(on), title: on ? "Remove from favourites" : "Add to favourites",
+      "aria-label": on ? "Remove from favourites" : "Add to favourites", onclick: (ev) => { ev.stopPropagation(); toggleFav(setId, patchId); } }, icon(on ? "starfill" : "star"));
+  }
+  const shortName = (n) => String(n || "").replace(/^[^:]*: /, "");
+
+  // The kinds of sound the Browser filters by. They are read from the group a set lists a sound under, and they are words: no symbols.
+  const TYPES = ["Keys", "Bass", "Guitar", "Strings", "Winds and horns", "Mallets and bells", "Drums and percussion"];
+  const TYPE_WORDS = [
+    ["Drums and percussion", /drum|perc|conga|shek|agogo/], ["Bass", /808|bass/], ["Guitar", /guitar|banjo|ganjo/], ["Strings", /string|violin|cello|viola|harp/],
+    ["Winds and horns", /wind|horn|brass|flute|sax|trumpet|trombone|clarinet/], ["Mallets and bells", /mallet|bell|vibe|marimba|kalimba|steel|xylo|glock/],
+    ["Keys", /key|piano|rhodes|organ|wurl|clav/],
+  ];
+  function typeOf(group, name) {
+    for (const text of [norm(group), norm(name)]) for (const [type, re] of TYPE_WORDS) if (re.test(text)) return type;
+    return "Other";
+  }
+
+  // ------------------------------------------------------------------------------------------ Browser
+  // Cards are the instruments inside the sets (Rhodes, Strings, 808 ...) with a picture each; the list on the right holds the sounds of the chosen card.
+  const bs = { tab: "inst", by: "genre", genres: new Set(), types: new Set(), q: "", favOnly: false, view: store.get("bview", "grid"), list: store.get("blist", true), sel: null, shut: false, cards: [] };
+  function buildBrowser() {
+    bs.cards = [];
+    for (const entry of library.instruments) {
       const byGroup = new Map();
-      for (const p of e.patches) { const g = p.group || "Other"; if (!byGroup.has(g)) byGroup.set(g, []); byGroup.get(g).push(p); }
-      const card = h("button", { type: "button", class: "card wide", onclick: () => openSet(e) },
-        h("span", { class: "c-badge" }, `${e.patches.length} ${e.patches.length === 1 ? "sound" : "sounds"}`),
-        h("span", { class: "c-mark" }, icon("grid")),
-        h("span", { class: "c-body" }, h("span", { class: "c-genre" }, e.genre || "Instruments"), h("span", { class: "c-name" }, e.patches.length > 12 ? `${e.name}, everything` : e.name),
-          h("span", { class: "c-sub" }, [...byGroup.keys()].join(" · "))));
-      card.prepend(mosaic(e));
-      grid.append(card);
-      if (e.patches.length > 12) {                      // a big set also opens by instrument: its bass, its keys, its strings ...
-        for (const [group, ps] of byGroup) {
-          if (filter.q && !match([group, ...ps.map((p) => p.name)])) continue;
-          kinds++;
-          const gc = h("button", { type: "button", class: "card", onclick: () => openSet(e, ps[0].id) },
-            h("span", { class: "c-badge" }, `${ps.length} ${ps.length === 1 ? "sound" : "sounds"}`),
-            h("span", { class: "c-mark" }, icon(familyIcon(group, ps[0].name))),
-            h("span", { class: "c-body" }, h("span", { class: "c-genre" }, e.genre), h("span", { class: "c-name" }, group),
-              h("span", { class: "c-sub" }, ps.map((p) => p.name.replace(/^[^:]*: /, "")).join(" · "))));
-          grid.append(withPhoto(gc, slotOfPatch(e, ps[0])));
-        }
+      for (const p of entry.patches) { const g = p.group || entry.name; if (!byGroup.has(g)) byGroup.set(g, []); byGroup.get(g).push(p); }
+      for (const [group, patches] of byGroup) {
+        bs.cards.push({ key: entry.id + "/" + group, entry, group, patches, type: typeOf(group, patches[0].name), slot: slotOfPatch(entry, patches[0]) });
       }
     }
-    $("#b-count-inst").textContent = `${insts.length} ${insts.length === 1 ? "set" : "sets"}${kinds ? `, ${kinds} instruments` : ""}`;
-    if (!insts.length) grid.append(h("p", { class: "empty" }, library.instruments.length ? "No instrument matches that search." : "This pack has no instruments."));
+    const on = (id, type, fn) => { const el = $(id); if (!el.dataset.bound) { el.dataset.bound = "1"; el.addEventListener(type, fn); } };
+    on("#b-search", "input", (e) => { bs.q = norm(e.target.value).trim(); renderBrowser(); });
+    on("#b-fav", "click", () => { bs.favOnly = !bs.favOnly; renderBrowser(); });
+    on("#b-view-grid", "click", () => { bs.view = "grid"; store.set("bview", "grid"); renderBrowser(); });
+    on("#b-view-list", "click", () => { bs.view = "list"; store.set("bview", "list"); renderBrowser(); });
+    on("#b-tab-inst", "click", () => { bs.tab = "inst"; renderBrowser(); });
+    on("#b-tab-song", "click", () => { bs.tab = "song"; bs.by = "genre"; renderBrowser(); });
+    on("#f-genre", "click", () => { bs.by = "genre"; renderBrowser(); });
+    on("#f-type", "click", () => { bs.by = "type"; renderBrowser(); });
+    on("#f-collapse", "click", () => { bs.shut = !bs.shut; renderBrowser(); });
+    on("#b-hide", "click", () => { bs.list = !bs.list; store.set("blist", bs.list); renderBrowser(); });
+    renderBrowser();
+  }
+
+  const cardMatches = (c, skip) => {
+    if (skip !== "genre" && bs.genres.size && !bs.genres.has(c.entry.genre)) return false;
+    if (skip !== "type" && bs.types.size && !bs.types.has(c.type)) return false;
+    if (bs.favOnly && !c.patches.some((p) => isFav(c.entry.id, p.id))) return false;
+    return !bs.q || norm([c.group, c.entry.genre, c.type, ...c.patches.map((p) => p.name)].join(" ")).includes(bs.q);
+  };
+  const songMatches = (s, skip) => (skip === "genre" || !bs.genres.size || bs.genres.has(s.genre)) && (!bs.q || norm([s.title, s.genre, s.key].join(" ")).includes(bs.q));
+
+  function renderBrowser() {
+    const insts = bs.tab === "inst";
+    const cards = bs.cards.filter((c) => cardMatches(c));
+    const songs = library.songs.filter((s) => songMatches(s));
+    if (!insts && bs.by === "type") bs.by = "genre";
+    // header controls
+    $("#b-tab-inst").setAttribute("aria-selected", String(insts)); $("#b-tab-song").setAttribute("aria-selected", String(!insts));
+    $("#b-fav").hidden = !insts; $("#b-fav").setAttribute("aria-pressed", String(bs.favOnly));
+    $("#b-view-grid").setAttribute("aria-pressed", String(bs.view === "grid")); $("#b-view-list").setAttribute("aria-pressed", String(bs.view === "list"));
+    $("#f-type").hidden = !insts; $("#f-type").previousElementSibling.hidden = !insts;
+    $("#f-genre").setAttribute("aria-pressed", String(bs.by === "genre")); $("#f-type").setAttribute("aria-pressed", String(bs.by === "type"));
+    $("#f-genre").classList.toggle("has", bs.genres.size > 0); $("#f-type").classList.toggle("has", bs.types.size > 0);      // a dot says a filter is on while the other row shows
+    $("#f-collapse").setAttribute("aria-expanded", String(!bs.shut)); $("#f-collapse").replaceChildren(icon(bs.shut ? "chevdown" : "chevup"));
+    $("#f-collapse").setAttribute("aria-label", bs.shut ? "Show the filters" : "Hide the filters");
+    renderChips();
+    // the two card lists
+    const grid = $("#b-grid"), sg = $("#b-songs");
+    grid.hidden = !insts; sg.hidden = insts;
+    for (const box of [grid, sg]) box.classList.toggle("list", bs.view === "list");
+    grid.textContent = ""; sg.textContent = "";
+    if (bs.sel === null || !cards.some((c) => c.key === bs.sel)) {                      // the list on the right follows the playing instrument, else the first card
+      const playing = current && cards.find((c) => c.entry.id === current.setId && c.patches.some((p) => p.id === current.patchId));
+      bs.sel = (playing || cards[0] || { key: null }).key;
+    }
+    for (const c of cards) {
+      const art = h("span", { class: "art" });
+      V.setPhoto(art, photos.url(c.slot), c.slot, true);
+      const card = h("button", { type: "button", class: "card", "data-card": c.key, "aria-pressed": String(c.key === bs.sel),
+        onclick: () => { bs.sel = c.key; renderBrowserSelection(); }, ondblclick: () => openSet(c.entry, c.patches[0].id) },
+        art, h("span", { class: "c-cap" }, h("span", { class: "c-name" }, c.group), h("span", { class: "c-sub" }, `${c.entry.genre ? c.entry.genre + " · " : ""}${c.patches.length} ${c.patches.length === 1 ? "sound" : "sounds"}`)));
+      grid.append(card);
+    }
+    if (!cards.length) grid.append(h("p", { class: "empty" }, !library.instruments.length ? "This pack has no instruments." : "No instrument matches that search."));
     for (const s of songs) {
-      const card = h("button", { type: "button", class: "card", onclick: () => { showScreen("songs"); openSong(s); } },
-        h("span", { class: "c-badge" }, fmtTime(s.seconds)),
-        h("span", { class: "c-mark" }, icon("wave")),
-        h("span", { class: "c-body" }, h("span", { class: "c-genre" }, s.genre), h("span", { class: "c-name" }, s.title), h("span", { class: "c-sub" }, `${Math.round(s.bpm)} bpm · ${s.key}`)));
-      sg.append(withPhoto(card, photos.forSong(s.id, s.genre)));
+      const art = h("span", { class: "art" });
+      V.setPhoto(art, photos.url(photos.forSong(s.id, s.genre)), photos.forSong(s.id, s.genre), true);
+      sg.append(h("button", { type: "button", class: "card", onclick: () => { showScreen("songs"); openSong(s); } }, art,
+        h("span", { class: "c-cap" }, h("span", { class: "c-name" }, s.title), h("span", { class: "c-sub" }, `${s.genre} · ${Math.round(s.bpm)} bpm · ${s.key} · ${fmtTime(s.seconds)}`))));
     }
     if (!songs.length) sg.append(h("p", { class: "empty" }, library.songs.length ? "No song matches that search." : "This pack has no songs."));
+    renderBrowserList();
+    // footer
+    const count = $("#b-count"), sounds = cards.reduce((n, c) => n + c.patches.length, 0);
+    if (insts) count.replaceChildren(h("b", {}, String(cards.length)), cards.length === bs.cards.length ? ` instruments · ${sounds} sounds` : ` of ${bs.cards.length} instruments · ${sounds} sounds`);
+    else count.replaceChildren(h("b", {}, String(songs.length)), songs.length === library.songs.length ? (songs.length === 1 ? " song" : " songs") : ` of ${library.songs.length} songs`);
+    $("#b-hide").hidden = !insts;
+    $("#b-hide").textContent = bs.list ? "Hide the sound list" : "Show the sound list";
+    $("#b-hide").setAttribute("aria-pressed", String(!bs.list));
+    $("#b-body").classList.toggle("nolist", !insts || !bs.list);
   }
+
+  // the chips of the filter that is showing: a chip that would leave nothing (with the other filter as it is) is greyed out
+  function renderChips() {
+    const box = $("#b-chips");
+    box.textContent = "";
+    box.classList.toggle("shut", bs.shut);
+    const insts = bs.tab === "inst", genre = bs.by === "genre";
+    const names = genre ? [...new Set(insts ? library.instruments.map((e) => e.genre).filter(Boolean) : library.songs.map((s) => s.genre).filter(Boolean))]
+      : TYPES.filter((t) => bs.cards.some((c) => c.type === t));
+    const chosen = genre ? bs.genres : bs.types;
+    const howMany = (n) => insts ? bs.cards.filter((c) => cardMatches(c, genre ? "genre" : "type") && (genre ? c.entry.genre : c.type) === n).length
+      : library.songs.filter((s) => songMatches(s, "genre") && s.genre === n).length;
+    for (const n of names) {
+      const k = howMany(n);
+      box.append(h("button", { type: "button", class: "chip" + (k || chosen.has(n) ? "" : " off"), "aria-pressed": String(chosen.has(n)), "data-chip": n,
+        onclick: () => { if (chosen.has(n)) chosen.delete(n); else chosen.add(n); renderBrowser(); } }, n));
+    }
+  }
+
+  // choosing a card only moves the highlight and the list, so the pictures are not drawn again
+  function renderBrowserSelection() {
+    for (const b of document.querySelectorAll("#b-grid .card")) b.setAttribute("aria-pressed", String(b.dataset.card === bs.sel));
+    renderBrowserList();
+  }
+  function renderBrowserList() {
+    const c = bs.cards.find((x) => x.key === bs.sel);
+    const ul = $("#bl-items");
+    ul.textContent = "";
+    if (!c) { $("#bl-title").textContent = "Choose an instrument"; return; }
+    const entry = c.entry;
+    let ps = c.patches;
+    if (bs.favOnly) ps = ps.filter((p) => isFav(entry.id, p.id));
+    else if (bs.q && ps.some((p) => norm(p.name).includes(bs.q)) && !norm(c.group).includes(bs.q)) ps = ps.filter((p) => norm(p.name).includes(bs.q));
+    $("#bl-title").replaceChildren(c.group, entry.genre ? h("small", {}, entry.genre) : null);
+    for (const p of ps) {
+      const row = h("button", { type: "button", class: "srow", "data-open": p.id, onclick: () => openSet(entry, p.id) }, icon("keys"), h("span", { class: "nm" }, shortName(p.name)));
+      if (current && current.setId === entry.id && current.patchId === p.id) row.setAttribute("aria-current", "true");
+      ul.append(h("li", {}, row, favButton(entry.id, p.id)));
+    }
+  }
+
   function openSet(entry, patchId) {
     const last = store.get("patch", null);
     const first = entry.patches.find((p) => p.id === (patchId || last)) || entry.patches[0];
     $("#inst-select").value = entry.id; store.set("set", entry.id);
+    clearRailFilter(first && first.id);
     renderPatchList();
     showScreen("play");
     if (first) selectPatch(entry.id, first.id);
@@ -355,10 +441,18 @@
   }
 
   // ------------------------------------------------------------------------------------------ Play: instruments
+  const rail = { q: "", favOnly: false };
+  function clearRailFilter(patchId) {                    // a sound opened from the Browser must not be hidden by what the rail is filtered to
+    const entry = library.instruments.find((e) => e.id === $("#inst-select").value);
+    const p = entry && entry.patches.find((x) => x.id === patchId);
+    if (p && !railShows(entry, p)) { rail.q = ""; rail.favOnly = false; $("#p-search").value = ""; $("#p-fav").setAttribute("aria-pressed", "false"); }
+  }
+  const railShows = (entry, p) => (!rail.favOnly || isFav(entry.id, p.id)) && (!rail.q || norm([p.name, p.group, p.note].join(" ")).includes(rail.q));
+
   function buildInstrumentList() {
     const sel = $("#inst-select");
     sel.textContent = "";
-    for (const e of library.instruments) sel.append(h("option", { value: e.id }, e.name + (e.genre ? ` (${e.genre})` : "")));
+    for (const e of library.instruments) sel.append(h("option", { value: e.id }, e.genre && !norm(e.name).includes(norm(e.genre)) ? `${e.name} (${e.genre})` : e.name));
     if (!library.instruments.length) {
       $("#patch-list").append(h("li", { class: "small" }, "This pack has no instruments. Use the Songs screen."));
       return;
@@ -366,6 +460,8 @@
     const saved = store.get("set", null);
     if (saved && library.instruments.some((e) => e.id === saved)) sel.value = saved;
     sel.addEventListener("change", () => { store.set("set", sel.value); renderPatchList(); });
+    $("#p-search").addEventListener("input", (e) => { rail.q = norm(e.target.value).trim(); renderPatchList(); });
+    $("#p-fav").addEventListener("click", () => { rail.favOnly = !rail.favOnly; $("#p-fav").setAttribute("aria-pressed", String(rail.favOnly)); renderPatchList(); });
     renderPatchList();
     const last = store.get("patch", null);
     const entry = library.instruments.find((e) => e.id === sel.value);
@@ -375,19 +471,22 @@
 
   function renderPatchList() {
     const entry = library.instruments.find((e) => e.id === $("#inst-select").value);
+    if (!entry) return;
     const ul = $("#patch-list");
     ul.textContent = "";
-    let group = null;
+    let group = null, shown = 0;
     for (const p of entry.patches) {
-      if (p.group && p.group !== group) { group = p.group; ul.append(h("li", { class: "group-label" }, icon(familyIcon(group)), h("span", {}, group))); }
-      const th = withPhoto(h("span", { class: "thumb" }), slotOfPatch(entry, p));
-      th.append(h("span", { class: "tag" }, icon(familyIcon(p.group, p.name, p.id))));
-      const b = h("button", { type: "button", "data-patch": p.id, onclick: () => selectPatch(entry.id, p.id) },
-        th,
-        h("span", {}, h("span", { class: "p-name" }, p.name.replace(/^[^:]*: /, "")), p.note ? h("span", { class: "p-sub" }, p.note.split(". ")[0]) : null));
+      if (!railShows(entry, p)) continue;
+      shown++;
+      if (p.group && p.group !== group) { group = p.group; ul.append(h("li", { class: "group-label" }, group)); }
+      const b = h("button", { type: "button", class: "srow", "data-patch": p.id, title: p.note || null, onclick: () => selectPatch(entry.id, p.id) },
+        icon("keys"), h("span", { class: "nm" }, shortName(p.name)));
       if (current && current.setId === entry.id && current.patchId === p.id) b.setAttribute("aria-current", "true");
-      ul.append(h("li", {}, b));
+      ul.append(h("li", {}, b, favButton(entry.id, p.id)));
     }
+    if (!shown) ul.append(h("li", { class: "small empty" }, rail.favOnly ? "No favourites here yet. Star a sound to keep it handy." : "No sound matches that search."));
+    const total = entry.patches.length;
+    $("#p-count").replaceChildren(h("b", {}, String(shown)), shown === total ? (total === 1 ? " sound" : " sounds") : ` of ${total} sounds`);
   }
 
   async function getInstrument(setId) {
@@ -412,8 +511,7 @@
       held.clear(); down.clear(); paintKeys();
       current = null;
       $("#now-set-text").textContent = rec.manifest.name;
-      $("#now-fam").replaceChildren(icon(familyIcon(def.group, def.name, def.id)));
-      $("#now-name").textContent = (def.name || patchId).replace(/^[^:]*: /, "");
+      $("#now-name").textContent = shortName(def.name || patchId);
       $("#now-note").textContent = def.note || "";
       const slot = slotOfPatch(rec.entry, { id: patchId, name: def.name, group: (rec.entry.patches.find((p) => p.id === patchId) || {}).group });
       withPhoto($("#hero"), slot);
@@ -717,7 +815,8 @@
       const sb = h("button", { type: "button", class: "mini s", "aria-pressed": "false", "aria-label": `Solo ${t.t.name}`, onclick: (ev) => { toggleSet(S.solo, t.key, ev.currentTarget); } }, "S");
       const vol = h("input", { type: "range", class: "rng", min: "-40", max: "6", step: "0.5", value: "0", "aria-label": `${t.t.name} level` });
       t.db = h("span", { class: "db" }, "0.0 dB");
-      vol.addEventListener("input", () => { S.vol[t.key] = +vol.value; t.db.textContent = vol.value <= -40 ? "off" : (+vol.value).toFixed(1) + " dB"; applyMix(); });
+      vol.addEventListener("input", () => { S.vol[t.key] = +vol.value; fillRange(vol); t.db.textContent = vol.value <= -40 ? "off" : (+vol.value).toFixed(1) + " dB"; applyMix(); });
+      fillRange(vol);
       t.meter = h("i");
       t.m = m; t.s = sb;
       const peaks = V.peaksOf(t.buf, 520);
@@ -741,8 +840,8 @@
   function drawSongWaves() {
     if (!S || !S.peaks) return;
     const gain = 0.94 / S.peakMax;
-    V.drawPeaks($("#wave-base"), S.peaks, "#54463f", { barWidth: 3, gap: 1.5, gain });
-    V.drawPeaks($("#wave-played"), S.peaks, (g, w) => { const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, "#F28FB0"); gr.addColorStop(1, "#E8A33D"); return gr; }, { barWidth: 3, gap: 1.5, gain });
+    V.drawPeaks($("#wave-base"), S.peaks, "#4a4a54", { barWidth: 3, gap: 1.5, gain });
+    V.drawPeaks($("#wave-played"), S.peaks, (g, w) => { const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, "#F7A6C0"); gr.addColorStop(1, "#E27396"); return gr; }, { barWidth: 3, gap: 1.5, gain });
   }
 
   function toggleSet(set, key, btn) {
