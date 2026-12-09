@@ -13,9 +13,9 @@
 
   // ------------------------------------------------------------------------------------------ kinds of sound
   const norm = (s) => String(s || "").toLowerCase();
-  const TYPES = ["Keys", "Bass", "Guitar", "Strings", "Winds and horns", "Mallets and bells", "Drums and percussion"];
+  const TYPES = ["Keys", "Bass", "Guitar", "Strings", "Winds and horns", "Mallets and bells", "Drums and percussion", "Vocals"];
   const TYPE_WORDS = [
-    ["Drums and percussion", /drum|perc|conga|shek|agogo/], ["Bass", /808|bass/], ["Guitar", /guitar|banjo|ganjo/], ["Strings", /string|violin|cello|viola|harp/],
+    ["Vocals", /vocal|vox|voice|choir|adlib/], ["Drums and percussion", /drum|perc|conga|shek|agogo/], ["Bass", /808|bass/], ["Guitar", /guitar|banjo|ganjo/], ["Strings", /string|violin|cello|viola|harp/],
     ["Winds and horns", /wind|horn|brass|flute|sax|trumpet|trombone|clarinet/], ["Mallets and bells", /mallet|bell|vibe|marimba|kalimba|steel|xylo|glock/],
     ["Keys", /key|piano|rhodes|organ|wurl|clav/],
   ];
@@ -23,7 +23,7 @@
     for (const text of [norm(group), norm(name)]) for (const [type, re] of TYPE_WORDS) if (re.test(text)) return type;
     return "Other";
   }
-  const KIND_OF_TYPE = { "Keys": "keys", "Bass": "bass", "Guitar": "guitar", "Strings": "strings", "Winds and horns": "winds", "Mallets and bells": "mallets", "Drums and percussion": "drums", "Other": "keys" };
+  const KIND_OF_TYPE = { "Keys": "keys", "Bass": "bass", "Guitar": "guitar", "Strings": "strings", "Winds and horns": "winds", "Mallets and bells": "mallets", "Drums and percussion": "drums", "Vocals": "vocals", "Other": "keys" };
   function kindOf(group, name) {
     if (/rhodes|wurl|pianet|clav|e[ _-]?piano/.test(norm(group) + " " + norm(name))) return "rhodes";
     return KIND_OF_TYPE[typeOf(group, name)];
@@ -70,6 +70,8 @@
     strings: [["Envelope", ["attack", "release"]], ["Tone", ["tone", "cutoff"]], ["Motion", ["vib", "vrate", "chorus", "width"]], ["Space", ["delay", "reverb", "rsize"]]],
     winds:   [["Envelope", ["attack", "release"]], ["Tone", ["tone", "cutoff", "drive"]], ["Motion", ["vib", "vrate"]], ["Space", ["delay", "dtime", "reverb", "rsize"]]],
     mallets: [["Envelope", ["decay", "release"]], ["Tone", ["tone", "tune", "drive"]], ["Motion", ["chorus", "trem", "trate"]], ["Space", ["delay", "dtime", "dfb", "reverb", "rsize"]]],
+    // vocals play to their end, so there is no release; a short decay fades a long hook out, Tremolo chops it into a stutter
+    vocals:  [["Envelope", ["attack", "decay"]], ["Tone", ["tone", "cutoff", "drive", "tune"]], ["Motion", ["chorus", "trem", "trate"]], ["Space", ["delay", "dtime", "reverb", "rsize"]]],
     drums:   [["Envelope", ["attack", "decay", "release"]], ["Tone", ["tune", "tone", "drive", "cutoff"]], ["Space", ["reverb", "rsize", "delay", "width"]]],
   };
   const setFor = (kind) => SETS[kind] || SETS.keys;

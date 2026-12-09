@@ -117,10 +117,15 @@ write import as a full band today. A plugin can offer the same from its own wind
 files out of a plugin window); whether FL Studio accepts that drop from inside a plugin window still needs testing in FL, and a
 "Save MIDI" button is the fallback. A plugin cannot write notes into the Piano roll directly.
 
-## 6. Vocals (later)
+## 6. Vocals
 
-Two routes: playable vocal chops and phrases cut from vocal packs, which uses the same pipeline; or a trained voice model from the
-user's own recordings, which is a separate project with its own data, consent and quality work.
+**Started:** every genre's all-in-one has a Vocals group built from the vocal files in the packs (see `docs/LIBRARIES.md`, Vocals):
+one sung vocal on each key with its lyric, key and tempo as the name, played to its end, with its own controls in the player.
+Those packs are private tier, so it is for private use until the licences are cleared.
+
+Next: chops cut from the long loops, pitched sung notes you can play as a melody, then the routes that are safe to sell: the owner's
+own recorded vocals as a song stem, and a trained voice model from the owner's recordings (a separate project with its own data,
+consent and quality work).
 
 ## 7. Standalone player
 

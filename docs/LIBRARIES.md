@@ -67,7 +67,23 @@ Reference songs the owner likes help me aim; they guide the feel and tempo, and 
 
 Three routes, in order of effort:
 
-1. **Vocal chops as an instrument:** playable one-shots and phrases cut from vocal packs, built with the same pipeline as every
-   other instrument (the `91vocals-jaded-vinyl-rnb-soul` pack is in the private tier).
+1. **Vocals from the packs as an instrument: started.** Each genre's all-in-one has a **Vocals** group: one real sung vocal on each
+   key, named by its lyric, key and tempo ("Take you back · Em · 70 BPM"), sorted by key so the ones that fit a song sit together.
+   A vocal plays to its end when the key goes down, and a new hook or phrase cuts the one before. They are not re-pitched: the key
+   only picks the vocal. The player shows the names on the keys and gives vocals their own controls (envelope, tone, chorus and
+   tremolo, delay and reverb).
+   `python3 -I instrument-builder/make_vocals.py --genre <genre>` writes the spec from the vocal files in the packs (`--list` only
+   prints the names), and `instrument-builder/build.py` builds it like any other instrument. What is in it now:
+   - **R&B:** hooks, wet hooks, phrases, wet phrases, adlibs, one-shots, chops and stacks (the Jaded and Pure Water packs).
+   - **Afrobeat:** the Afroplug vocal loops, the Bamba vocal instruments (dry and wet) and the Amaterasu choir one-shots.
+   - **Amapiano:** the Afroplug loops and the Oriah Dlala chops and chants.
+   - **Trap:** the Stargate pack's vocal one-shots (public-domain pack).
+   - **Drill:** the Verified Bounce vocal one-shots.
+
+   **Licence:** apart from Trap, these are sung vocals from commercial packs in the private tier. They are for private use and
+   builds only; the pack licences must be cleared before any of it is sold or released. The safe routes for a product are 2 and 3.
+
+   Not done yet: chops cut from the long loops by onset detection, sung notes that can be played as a melody (pitched), and
+   textures made by resampling.
 2. **Sung or spoken parts recorded by the owner**, placed in the songs as their own stem.
 3. **A trained voice model** from the owner's own recordings: a separate project with its own data, consent and quality work.

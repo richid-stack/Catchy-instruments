@@ -1,0 +1,131 @@
+{
+ "patches": {
+  "oneshots": {
+   "mode": "kit",
+   "packs": [
+    "stargate-sample-pack"
+   ],
+   "pack_tiers": {
+    "stargate-sample-pack": "clean"
+   },
+   "zones": 12,
+   "slots": {
+    "Check This Out": {
+     "key": 36,
+     "pack": "stargate-sample-pack",
+     "matched": 1,
+     "layers": 1,
+     "chosen": [
+      "Vocal_Check_This_Out.wav"
+     ]
+    },
+    "December": {
+     "key": 37,
+     "pack": "stargate-sample-pack",
+     "matched": 1,
+     "layers": 1,
+     "chosen": [
+      "December.wav"
+     ]
+    },
+    "Excuse Me": {
+     "key": 38,
+     "pack": "stargate-sample-pack",
+     "matched": 1,
+     "layers": 1,
+     "chosen": [
+      "Excuse_Me.wav"
+     ]
+    },
+    "Fantastic": {
+     "key": 39,
+     "pack": "stargate-sample-pack",
+     "matched": 1,
+     "layers": 1,
+     "chosen": [
+      "Fantastic.wav"
+     ]
+    },
+    "I Hope It's Not Over": {
+     "key": 40,
+     "pack": "stargate-sample-pack",
+     "matched": 1,
+     "layers": 1,
+     "chosen": [
+      "I_Hope_It's_Not_Over.wav"
+     ]
+    },
+    "Life Goes On": {
+     "key": 41,
+     "pack": "stargate-sample-pack",
+     "matched": 1,
+     "layers": 1,
+     "chosen": [
+      "Life_Goes_On.wav"
+     ]
+    },
+    "Praise The Lord": {
+     "key": 42,
+     "pack": "stargate-sample-pack",
+     "matched": 1,
+     "layers": 1,
+     "chosen": [
+      "Praise_The_Lord.wav"
+     ]
+    },
+    "Pretty Cool": {
+     "key": 43,
+     "pack": "stargate-sample-pack",
+     "matched": 1,
+     "layers": 1,
+     "chosen": [
+      "Pretty_Cool.wav"
+     ]
+    },
+    "Shine Muscat Is Bussin": {
+     "key": 44,
+     "pack": "stargate-sample-pack",
+     "matched": 1,
+     "layers": 1,
+     "chosen": [
+      "Shine_Muscat_Is_Bussin.wav"
+     ]
+    },
+    "That's Insane": {
+     "key": 45,
+     "pack": "stargate-sample-pack",
+     "matched": 1,
+     "layers": 1,
+     "chosen": [
+      "That's_Insane.wav"
+     ]
+    },
+    "Two Three Let's Go": {
+     "key": 46,
+     "pack": "stargate-sample-pack",
+     "matched": 1,
+     "layers": 1,
+     "chosen": [
+      "One_Two_Three_Let's_Go.wav"
+     ]
+    },
+    "Word Up": {
+     "key": 47,
+     "pack": "stargate-sample-pack",
+     "matched": 1,
+     "layers": 1,
+     "chosen": [
+      "Word_Up.wav"
+     ]
+    }
+   },
+   "empty_slots": [],
+   "keys": [
+    36,
+    47
+   ],
+   "measured_rms_db_before_trim": -24.15,
+   "auto_gain_db": -1.85
+  }
+ }
+}

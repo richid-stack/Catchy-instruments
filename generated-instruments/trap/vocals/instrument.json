@@ -1,0 +1,27 @@
+{
+ "format": "catchy-instrument/1",
+ "name": "Trap Vocals",
+ "genre": "trap",
+ "type": "vocals",
+ "description": "Vocal one-shots for trap from the Stargate sample pack: short words and shouts, one on each key.",
+ "default_patch": "oneshots",
+ "distributable": true,
+ "credits": [{"pack": "stargate-sample-pack", "tier": "clean", "license": "Self-declared open and attribution-free (verify per folder)", "attribution": "no"}],
+ "patches": [
+  {"id": "oneshots", "name": "One-shots", "note": "Short words and shouts. 12 vocals on keys 36 to 47.", "voice": {"attack_s": 0.003, "release_s": 0.25, "gain_db": -1.85, "dynamic_range_db": 30.0, "velocity_curve": 1.0, "lowpass_hz": null, "highpass_hz": null, "loop_decay_s": null}, "key_names": {"36": "Check This Out", "37": "December", "38": "Excuse Me", "39": "Fantastic", "40": "I Hope It's Not Over", "41": "Life Goes On", "42": "Praise The Lord", "43": "Pretty Cool", "44": "Shine Muscat Is Bussin", "45": "That's Insane", "46": "Two Three Let's Go", "47": "Word Up"},
+   "zones": [
+    {"s":"clean/stargate-sample-pack/stargate-sample-pack/microlag/One-Shots/Vocals/Vocal_Check_This_Out.wav","lk":36,"hk":36,"lv":1,"hv":127,"root":36,"g":0.6,"st":0.016,"os":1,"rl":0.0,"d":1.25},
+    {"s":"clean/stargate-sample-pack/stargate-sample-pack/microlag/One-Shots/Vocals/December.wav","lk":37,"hk":37,"lv":1,"hv":127,"root":37,"g":-1.9,"st":0.141,"os":1,"rl":0.0,"d":1.24},
+    {"s":"clean/stargate-sample-pack/stargate-sample-pack/microlag/One-Shots/Vocals/Excuse_Me.wav","lk":38,"hk":38,"lv":1,"hv":127,"root":38,"g":-0.5,"st":0.087,"os":1,"rl":0.0,"d":0.94},
+    {"s":"clean/stargate-sample-pack/stargate-sample-pack/microlag/One-Shots/Vocals/Fantastic.wav","lk":39,"hk":39,"lv":1,"hv":127,"root":39,"g":1.4,"st":0.06,"os":1,"rl":0.0,"d":8.55},
+    {"s":"clean/stargate-sample-pack/stargate-sample-pack/microlag/One-Shots/Vocals/I_Hope_It's_Not_Over.wav","lk":40,"hk":40,"lv":1,"hv":127,"root":40,"g":1.1,"st":0.0,"os":1,"rl":0.0,"d":2.55},
+    {"s":"clean/stargate-sample-pack/stargate-sample-pack/microlag/One-Shots/Vocals/Life_Goes_On.wav","lk":41,"hk":41,"lv":1,"hv":127,"root":41,"g":4.0,"st":0.033,"os":1,"rl":0.0,"d":1.6},
+    {"s":"clean/stargate-sample-pack/stargate-sample-pack/microlag/One-Shots/Vocals/Praise_The_Lord.wav","lk":42,"hk":42,"lv":1,"hv":127,"root":42,"g":0.4,"st":0.0,"os":1,"rl":0.0,"d":1.73},
+    {"s":"clean/stargate-sample-pack/stargate-sample-pack/microlag/One-Shots/Vocals/Pretty_Cool.wav","lk":43,"hk":43,"lv":1,"hv":127,"root":43,"g":-2.8,"st":0.161,"os":1,"rl":0.0,"d":1.23},
+    {"s":"clean/stargate-sample-pack/stargate-sample-pack/microlag/One-Shots/Vocals/Shine_Muscat_Is_Bussin.wav","lk":44,"hk":44,"lv":1,"hv":127,"root":44,"g":1.3,"st":0.006,"os":1,"rl":0.0,"d":2.32},
+    {"s":"clean/stargate-sample-pack/stargate-sample-pack/microlag/One-Shots/Vocals/That's_Insane.wav","lk":45,"hk":45,"lv":1,"hv":127,"root":45,"g":2.4,"st":0.193,"os":1,"rl":0.0,"d":3.05},
+    {"s":"clean/stargate-sample-pack/stargate-sample-pack/microlag/One-Shots/Vocals/One_Two_Three_Let's_Go.wav","lk":46,"hk":46,"lv":1,"hv":127,"root":46,"g":0.5,"st":0.016,"os":1,"rl":0.0,"d":2.99},
+    {"s":"clean/stargate-sample-pack/stargate-sample-pack/microlag/One-Shots/Vocals/Word_Up.wav","lk":47,"hk":47,"lv":1,"hv":127,"root":47,"g":5.6,"st":0.024,"os":1,"rl":0.0,"d":2.05}
+   ]}
+ ]
+}

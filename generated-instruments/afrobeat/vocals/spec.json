@@ -1,0 +1,505 @@
+{
+ "name": "Afrobeat Vocals",
+ "genre": "afrobeat",
+ "type": "vocals",
+ "description": "Vocals for Afrobeat: the long vocal loops of the Afroplug Afrobeats and Amapiano Essentials pack, the Bamba vocal instruments (dry and with their space) and the Amaterasu choir one-shots, one on each key and named by what they are, their key and tempo.",
+ "default_patch": "loops",
+ "match_loudness": true,
+ "target_rms_db": -26.0,
+ "max_trim_db": 18,
+ "patches": [
+  {
+   "id": "loops",
+   "name": "Vocal loops",
+   "note": "Sung and chanted vocal loops, with their key and tempo in the name. 8 vocals on keys 36 to 43.",
+   "source": {
+    "tier": "research-private",
+    "mode": "kit",
+    "pack": "afrobeats-and-amapiano-essentials",
+    "options": {
+     "slots": [
+      {
+       "key": 36,
+       "name": "Lover Boy · C · 95 BPM",
+       "pack": "afrobeats-and-amapiano-essentials",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)Afroplug\\ Afrobeats\\ and\\ Amapiano\\ Essentials/Melody_Loops/Vocal_Loops/",
+       "name_include": "^AFP_AAE_95_Vox_Lover_Boy_C_maj\\.wav$",
+       "grp": 1,
+       "off_by": 1
+      },
+      {
+       "key": 37,
+       "name": "Melly · C · 115 BPM",
+       "pack": "afrobeats-and-amapiano-essentials",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)Afroplug\\ Afrobeats\\ and\\ Amapiano\\ Essentials/Melody_Loops/Vocal_Loops/",
+       "name_include": "^AFP_AAE_115_Choir_Vocals_Melly_C_Maj\\.wav$",
+       "grp": 1,
+       "off_by": 1
+      },
+      {
+       "key": 38,
+       "name": "Melly · C · 115 BPM (2)",
+       "pack": "afrobeats-and-amapiano-essentials",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)Afroplug\\ Afrobeats\\ and\\ Amapiano\\ Essentials/Melody_Loops/Vocal_Loops/",
+       "name_include": "^AFP_AAE_115_Vocal_Melly_C_Maj\\.wav$",
+       "grp": 1,
+       "off_by": 1
+      },
+      {
+       "key": 39,
+       "name": "Helper · Cm · 112 BPM",
+       "pack": "afrobeats-and-amapiano-essentials",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)Afroplug\\ Afrobeats\\ and\\ Amapiano\\ Essentials/Melody_Loops/Vocal_Loops/",
+       "name_include": "^AFP_AAE_112_Vocals_Helper_C_min\\.wav$",
+       "grp": 1,
+       "off_by": 1
+      },
+      {
+       "key": 40,
+       "name": "Olu · G · 100 BPM",
+       "pack": "afrobeats-and-amapiano-essentials",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)Afroplug\\ Afrobeats\\ and\\ Amapiano\\ Essentials/Melody_Loops/Vocal_Loops/",
+       "name_include": "^AFP_AAE_100_Vocals_Olu_G_Maj\\.wav$",
+       "grp": 1,
+       "off_by": 1
+      },
+      {
+       "key": 41,
+       "name": "Fx Babari · 112 BPM",
+       "pack": "afrobeats-and-amapiano-essentials",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)Afroplug\\ Afrobeats\\ and\\ Amapiano\\ Essentials/Melody_Loops/Vocal_Loops/",
+       "name_include": "^AFP_AAE_112_Vox_fx_Babari\\.wav$",
+       "grp": 1,
+       "off_by": 1
+      },
+      {
+       "key": 42,
+       "name": "Kabani · 115 BPM",
+       "pack": "afrobeats-and-amapiano-essentials",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)Afroplug\\ Afrobeats\\ and\\ Amapiano\\ Essentials/Melody_Loops/Vocal_Loops/",
+       "name_include": "^AFP_AAE_115_Vocal_Chop_Kabani\\.wav$",
+       "grp": 1,
+       "off_by": 1
+      },
+      {
+       "key": 43,
+       "name": "Shuperu · 115 BPM",
+       "pack": "afrobeats-and-amapiano-essentials",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)Afroplug\\ Afrobeats\\ and\\ Amapiano\\ Essentials/Melody_Loops/Vocal_Loops/",
+       "name_include": "^AFP_AAE_115_Vocal_Chop_Shuperu\\.wav$",
+       "grp": 1,
+       "off_by": 1
+      }
+     ]
+    }
+   },
+   "voice": {
+    "attack_s": 0.003,
+    "release_s": 0.25
+   },
+   "key_names": true,
+   "measure": {
+    "keys": [
+     36,
+     43,
+     3
+    ],
+    "vel": 100,
+    "dur": 1.0,
+    "window_s": 1.0
+   }
+  },
+  {
+   "id": "bamba",
+   "name": "Vocal instruments",
+   "note": "Bamba's vocal instruments, dry: sustained vocal lines in C minor at 140 BPM. 5 vocals on keys 36 to 40.",
+   "source": {
+    "tier": "research-private",
+    "mode": "kit",
+    "pack": "bamba",
+    "options": {
+     "slots": [
+      {
+       "key": 36,
+       "name": "Vocal · Cm · 140 BPM",
+       "pack": "bamba",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)Bamba/Loops/Vocal\\ Instruments/DRY/",
+       "name_include": "^FA_BA_04_DRY_140BPM_Cmin_Vocal\\.wav$",
+       "grp": 1,
+       "off_by": 1
+      },
+      {
+       "key": 37,
+       "name": "Vocal 2 · Cm · 140 BPM",
+       "pack": "bamba",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)Bamba/Loops/Vocal\\ Instruments/DRY/",
+       "name_include": "^FA_BA_04_DRY_140BPM_Cmin_Vocal\\ 2\\.wav$",
+       "grp": 1,
+       "off_by": 1
+      },
+      {
+       "key": 38,
+       "name": "Vocal 3 · Cm · 140 BPM",
+       "pack": "bamba",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)Bamba/Loops/Vocal\\ Instruments/DRY/",
+       "name_include": "^FA_BA_04_DRY_140BPM_Cmin_Vocal\\ 3\\.wav$",
+       "grp": 1,
+       "off_by": 1
+      },
+      {
+       "key": 39,
+       "name": "Choir · D#m · 138 BPM",
+       "pack": "bamba",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)Bamba/Loops/Vocal\\ Instruments/DRY/",
+       "name_include": "^FA_BA_05_DRY_138BPM_D\\#min_Choir\\.wav$",
+       "grp": 1,
+       "off_by": 1
+      },
+      {
+       "key": 40,
+       "name": "Vox · D#m · 138 BPM",
+       "pack": "bamba",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)Bamba/Loops/Vocal\\ Instruments/DRY/",
+       "name_include": "^FA_BA_05_DRY_138BPM_D\\#min_Vox\\.wav$",
+       "grp": 1,
+       "off_by": 1
+      }
+     ]
+    }
+   },
+   "voice": {
+    "attack_s": 0.003,
+    "release_s": 0.25
+   },
+   "key_names": true,
+   "measure": {
+    "keys": [
+     36,
+     40,
+     3
+    ],
+    "vel": 100,
+    "dur": 1.0,
+    "window_s": 1.0
+   }
+  },
+  {
+   "id": "bamba_wet",
+   "name": "Vocal instruments (wet)",
+   "note": "The same lines with their effects. 5 vocals on keys 36 to 40.",
+   "source": {
+    "tier": "research-private",
+    "mode": "kit",
+    "pack": "bamba",
+    "options": {
+     "slots": [
+      {
+       "key": 36,
+       "name": "Vocal · Cm · 140 BPM",
+       "pack": "bamba",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)Bamba/Loops/Vocal\\ Instruments/WET/",
+       "name_include": "^FA_BA_04_WET_140BPM_Cmin_Vocal\\.wav$",
+       "grp": 1,
+       "off_by": 1
+      },
+      {
+       "key": 37,
+       "name": "Vocal 2 · Cm · 140 BPM",
+       "pack": "bamba",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)Bamba/Loops/Vocal\\ Instruments/WET/",
+       "name_include": "^FA_BA_04_WET_140BPM_Cmin_Vocal\\ 2\\.wav$",
+       "grp": 1,
+       "off_by": 1
+      },
+      {
+       "key": 38,
+       "name": "Vocal 3 · Cm · 140 BPM",
+       "pack": "bamba",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)Bamba/Loops/Vocal\\ Instruments/WET/",
+       "name_include": "^FA_BA_04_WET_140BPM_Cmin_Vocal\\ 3\\.wav$",
+       "grp": 1,
+       "off_by": 1
+      },
+      {
+       "key": 39,
+       "name": "Choir · D#m · 138 BPM",
+       "pack": "bamba",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)Bamba/Loops/Vocal\\ Instruments/WET/",
+       "name_include": "^FA_BA_05_WET_138BPM_D\\#min_Choir\\.wav$",
+       "grp": 1,
+       "off_by": 1
+      },
+      {
+       "key": 40,
+       "name": "Vox · D#m · 138 BPM",
+       "pack": "bamba",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)Bamba/Loops/Vocal\\ Instruments/WET/",
+       "name_include": "^FA_BA_05_WET_138BPM_D\\#min_Vox\\.wav$",
+       "grp": 1,
+       "off_by": 1
+      }
+     ]
+    }
+   },
+   "voice": {
+    "attack_s": 0.003,
+    "release_s": 0.25
+   },
+   "key_names": true,
+   "measure": {
+    "keys": [
+     36,
+     40,
+     3
+    ],
+    "vel": 100,
+    "dur": 1.0,
+    "window_s": 1.0
+   }
+  },
+  {
+   "id": "choir",
+   "name": "Choir",
+   "note": "Choir one-shots: held chords and calls. 13 vocals on keys 36 to 48.",
+   "source": {
+    "tier": "research-private",
+    "mode": "kit",
+    "pack": "amaterasu-ethnic-one-shot-kit-free-version",
+    "options": {
+     "slots": [
+      {
+       "key": 36,
+       "name": "Choir 1",
+       "pack": "amaterasu-ethnic-one-shot-kit-free-version",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)AMATERASU\\ \\-\\ ETHNIC\\ ONE\\ SHOT\\ KIT\\ \\(FREE\\ VERSION\\)/ONE\\ SHOT/CHOIR/",
+       "name_include": "^CHOIR\\ \\(1\\)\\.wav$"
+      },
+      {
+       "key": 37,
+       "name": "Choir 1 (2)",
+       "pack": "amaterasu-ethnic-one-shot-kit-free-version",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)AMATERASU\\ \\-\\ ETHNIC\\ ONE\\ SHOT\\ KIT\\ \\(FREE\\ VERSION\\)/ONE\\ SHOT/CHOIR/",
+       "name_include": "^Choir\\ 1\\.wav$"
+      },
+      {
+       "key": 38,
+       "name": "Choir 6",
+       "pack": "amaterasu-ethnic-one-shot-kit-free-version",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)AMATERASU\\ \\-\\ ETHNIC\\ ONE\\ SHOT\\ KIT\\ \\(FREE\\ VERSION\\)/ONE\\ SHOT/CHOIR/",
+       "name_include": "^CHOIR\\ \\(6\\)\\.wav$"
+      },
+      {
+       "key": 39,
+       "name": "Choir 7",
+       "pack": "amaterasu-ethnic-one-shot-kit-free-version",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)AMATERASU\\ \\-\\ ETHNIC\\ ONE\\ SHOT\\ KIT\\ \\(FREE\\ VERSION\\)/ONE\\ SHOT/CHOIR/",
+       "name_include": "^CHOIR\\ \\(7\\)\\.wav$"
+      },
+      {
+       "key": 40,
+       "name": "Choir 7 (2)",
+       "pack": "amaterasu-ethnic-one-shot-kit-free-version",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)AMATERASU\\ \\-\\ ETHNIC\\ ONE\\ SHOT\\ KIT\\ \\(FREE\\ VERSION\\)/ONE\\ SHOT/CHOIR/",
+       "name_include": "^Choir\\ 7\\.wav$"
+      },
+      {
+       "key": 41,
+       "name": "Choiry 1",
+       "pack": "amaterasu-ethnic-one-shot-kit-free-version",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)AMATERASU\\ \\-\\ ETHNIC\\ ONE\\ SHOT\\ KIT\\ \\(FREE\\ VERSION\\)/ONE\\ SHOT/CHOIR/",
+       "name_include": "^CHOIRY\\ \\(1\\)\\.wav$"
+      },
+      {
+       "key": 42,
+       "name": "Choiry 2",
+       "pack": "amaterasu-ethnic-one-shot-kit-free-version",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)AMATERASU\\ \\-\\ ETHNIC\\ ONE\\ SHOT\\ KIT\\ \\(FREE\\ VERSION\\)/ONE\\ SHOT/CHOIR/",
+       "name_include": "^CHOIRY\\ \\(2\\)\\.wav$"
+      },
+      {
+       "key": 43,
+       "name": "HU",
+       "pack": "amaterasu-ethnic-one-shot-kit-free-version",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)AMATERASU\\ \\-\\ ETHNIC\\ ONE\\ SHOT\\ KIT\\ \\(FREE\\ VERSION\\)/ONE\\ SHOT/CHOIR/",
+       "name_include": "^HU\\ CHOIR\\.wav$"
+      },
+      {
+       "key": 44,
+       "name": "Mmm",
+       "pack": "amaterasu-ethnic-one-shot-kit-free-version",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)AMATERASU\\ \\-\\ ETHNIC\\ ONE\\ SHOT\\ KIT\\ \\(FREE\\ VERSION\\)/ONE\\ SHOT/CHOIR/",
+       "name_include": "^Choir\\ Mmm\\.wav$"
+      },
+      {
+       "key": 45,
+       "name": "Oho",
+       "pack": "amaterasu-ethnic-one-shot-kit-free-version",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)AMATERASU\\ \\-\\ ETHNIC\\ ONE\\ SHOT\\ KIT\\ \\(FREE\\ VERSION\\)/ONE\\ SHOT/CHOIR/",
+       "name_include": "^Choir\\ Oho\\.wav$"
+      },
+      {
+       "key": 46,
+       "name": "Ooo",
+       "pack": "amaterasu-ethnic-one-shot-kit-free-version",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)AMATERASU\\ \\-\\ ETHNIC\\ ONE\\ SHOT\\ KIT\\ \\(FREE\\ VERSION\\)/ONE\\ SHOT/CHOIR/",
+       "name_include": "^Choir\\ Ooo\\.wav$"
+      },
+      {
+       "key": 47,
+       "name": "RRR",
+       "pack": "amaterasu-ethnic-one-shot-kit-free-version",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)AMATERASU\\ \\-\\ ETHNIC\\ ONE\\ SHOT\\ KIT\\ \\(FREE\\ VERSION\\)/ONE\\ SHOT/CHOIR/",
+       "name_include": "^ChoirRRRRRR\\.wav$"
+      },
+      {
+       "key": 48,
+       "name": "Vox",
+       "pack": "amaterasu-ethnic-one-shot-kit-free-version",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)AMATERASU\\ \\-\\ ETHNIC\\ ONE\\ SHOT\\ KIT\\ \\(FREE\\ VERSION\\)/ONE\\ SHOT/CHOIR/",
+       "name_include": "^VOX\\.wav$"
+      }
+     ]
+    }
+   },
+   "voice": {
+    "attack_s": 0.003,
+    "release_s": 0.25
+   },
+   "key_names": true,
+   "measure": {
+    "keys": [
+     36,
+     48,
+     3
+    ],
+    "vel": 100,
+    "dur": 1.0,
+    "window_s": 1.0
+   }
+  }
+ ]
+}

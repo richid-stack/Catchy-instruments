@@ -1,0 +1,173 @@
+{
+ "name": "Trap Vocals",
+ "genre": "trap",
+ "type": "vocals",
+ "description": "Vocal one-shots for trap from the Stargate sample pack: short words and shouts, one on each key.",
+ "default_patch": "oneshots",
+ "match_loudness": true,
+ "target_rms_db": -26.0,
+ "max_trim_db": 18,
+ "patches": [
+  {
+   "id": "oneshots",
+   "name": "One-shots",
+   "note": "Short words and shouts. 12 vocals on keys 36 to 47.",
+   "source": {
+    "tier": "clean",
+    "mode": "kit",
+    "pack": "stargate-sample-pack",
+    "options": {
+     "slots": [
+      {
+       "key": 36,
+       "name": "Check This Out",
+       "pack": "stargate-sample-pack",
+       "tier": "clean",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)stargate\\-sample\\-pack/microlag/One\\-Shots/Vocals/",
+       "name_include": "^Vocal_Check_This_Out\\.wav$"
+      },
+      {
+       "key": 37,
+       "name": "December",
+       "pack": "stargate-sample-pack",
+       "tier": "clean",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)stargate\\-sample\\-pack/microlag/One\\-Shots/Vocals/",
+       "name_include": "^December\\.wav$"
+      },
+      {
+       "key": 38,
+       "name": "Excuse Me",
+       "pack": "stargate-sample-pack",
+       "tier": "clean",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)stargate\\-sample\\-pack/microlag/One\\-Shots/Vocals/",
+       "name_include": "^Excuse_Me\\.wav$"
+      },
+      {
+       "key": 39,
+       "name": "Fantastic",
+       "pack": "stargate-sample-pack",
+       "tier": "clean",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)stargate\\-sample\\-pack/microlag/One\\-Shots/Vocals/",
+       "name_include": "^Fantastic\\.wav$"
+      },
+      {
+       "key": 40,
+       "name": "I Hope It's Not Over",
+       "pack": "stargate-sample-pack",
+       "tier": "clean",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)stargate\\-sample\\-pack/microlag/One\\-Shots/Vocals/",
+       "name_include": "^I_Hope_It's_Not_Over\\.wav$"
+      },
+      {
+       "key": 41,
+       "name": "Life Goes On",
+       "pack": "stargate-sample-pack",
+       "tier": "clean",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)stargate\\-sample\\-pack/microlag/One\\-Shots/Vocals/",
+       "name_include": "^Life_Goes_On\\.wav$"
+      },
+      {
+       "key": 42,
+       "name": "Praise The Lord",
+       "pack": "stargate-sample-pack",
+       "tier": "clean",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)stargate\\-sample\\-pack/microlag/One\\-Shots/Vocals/",
+       "name_include": "^Praise_The_Lord\\.wav$"
+      },
+      {
+       "key": 43,
+       "name": "Pretty Cool",
+       "pack": "stargate-sample-pack",
+       "tier": "clean",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)stargate\\-sample\\-pack/microlag/One\\-Shots/Vocals/",
+       "name_include": "^Pretty_Cool\\.wav$"
+      },
+      {
+       "key": 44,
+       "name": "Shine Muscat Is Bussin",
+       "pack": "stargate-sample-pack",
+       "tier": "clean",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)stargate\\-sample\\-pack/microlag/One\\-Shots/Vocals/",
+       "name_include": "^Shine_Muscat_Is_Bussin\\.wav$"
+      },
+      {
+       "key": 45,
+       "name": "That's Insane",
+       "pack": "stargate-sample-pack",
+       "tier": "clean",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)stargate\\-sample\\-pack/microlag/One\\-Shots/Vocals/",
+       "name_include": "^That's_Insane\\.wav$"
+      },
+      {
+       "key": 46,
+       "name": "Two Three Let's Go",
+       "pack": "stargate-sample-pack",
+       "tier": "clean",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)stargate\\-sample\\-pack/microlag/One\\-Shots/Vocals/",
+       "name_include": "^One_Two_Three_Let's_Go\\.wav$"
+      },
+      {
+       "key": 47,
+       "name": "Word Up",
+       "pack": "stargate-sample-pack",
+       "tier": "clean",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)stargate\\-sample\\-pack/microlag/One\\-Shots/Vocals/",
+       "name_include": "^Word_Up\\.wav$"
+      }
+     ]
+    }
+   },
+   "voice": {
+    "attack_s": 0.003,
+    "release_s": 0.25
+   },
+   "key_names": true,
+   "measure": {
+    "keys": [
+     36,
+     47,
+     3
+    ],
+    "vel": 100,
+    "dur": 1.0,
+    "window_s": 1.0
+   }
+  }
+ ]
+}

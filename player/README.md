@@ -4,11 +4,14 @@ A standalone player that runs in Chrome or Edge, with no DAW and nothing to inst
 
 - **Play:** pick an instrument set and a sound, then play it with a connected MIDI keyboard (Web MIDI), the computer keyboard
   or the on-screen keys. Velocity (the dots meter, "Dynamics"), octave, transpose, sustain pedal (CC64) and all-notes-off are handled.
-  **Sound controls:** every instrument shows a set of knobs for its kind (fx.js): drums, bass, keys, Rhodes, guitar, strings, winds
-  and mallets each have their own, with some shared. Attack, release, decay and tune go into the sampler voices (they reach the
+  **Sound controls:** every instrument shows a set of knobs for its kind (fx.js): drums, bass, keys, Rhodes, guitar, strings, winds,
+  mallets and vocals each have their own, with some shared. Attack, release, decay and tune go into the sampler voices (they reach the
   notes you play after turning them), and tone, cutoff, drive, tremolo, vibrato, chorus, delay (time and repeats), reverb (size)
   and stereo width are a small effects rack after every sound (all off, and transparent, at the default). A knob's position is kept
   for each sound; double-click a knob or press Reset to put it back.
+  **Vocals:** the Vocals sounds put one sung vocal on each key (the pack's lyric, key and tempo shown as its name on the keys and in the
+  last-note box; keys that carry a vocal have a pink dot). A vocal plays to its end whatever the key does, and a new hook or phrase cuts
+  the one before. They are not re-pitched. Built by `instrument-builder/make_vocals.py` (docs/LIBRARIES.md, Vocals).
 - **Songs:** play the library songs as the finished master, or as stems. The parts are coloured lanes (a painted square, the part's
   name, its waveform filling as it plays, mute, solo, level, and a click on the waveform jumps there), with a section
   timeline, a loop for the section you click, and a chord chart that follows the song. "Play it" mutes one part and loads its

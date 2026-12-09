@@ -1,0 +1,107 @@
+{
+ "name": "Drill Vocals",
+ "genre": "drill",
+ "type": "vocals",
+ "description": "Vocal one-shots for drill from the Verified Bounce pack: short words and chops, one on each key.",
+ "default_patch": "oneshots",
+ "match_loudness": true,
+ "target_rms_db": -26.0,
+ "max_trim_db": 18,
+ "patches": [
+  {
+   "id": "oneshots",
+   "name": "One-shots",
+   "note": "Short words and chops. 6 vocals on keys 36 to 41.",
+   "source": {
+    "tier": "research-private",
+    "mode": "kit",
+    "pack": "jazzfeezy-jazzfeezy-x-sikky-beats-verified-bounce-nu-drill",
+    "options": {
+     "slots": [
+      {
+       "key": 36,
+       "name": "Crowded",
+       "pack": "jazzfeezy-jazzfeezy-x-sikky-beats-verified-bounce-nu-drill",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)Jazzfeezy\\ Jazzfeezy\\ X\\ Sikky\\ Beats\\ \\-\\ Verified\\ Bounce\\ Nu\\-Drill/one_shots/vocals/",
+       "name_include": "^JSB_VBND_Vocal_Crowded\\.wav$"
+      },
+      {
+       "key": 37,
+       "name": "Moana",
+       "pack": "jazzfeezy-jazzfeezy-x-sikky-beats-verified-bounce-nu-drill",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)Jazzfeezy\\ Jazzfeezy\\ X\\ Sikky\\ Beats\\ \\-\\ Verified\\ Bounce\\ Nu\\-Drill/one_shots/vocals/",
+       "name_include": "^JSB_VBND_Vocal_Moana\\.wav$"
+      },
+      {
+       "key": 38,
+       "name": "Queal",
+       "pack": "jazzfeezy-jazzfeezy-x-sikky-beats-verified-bounce-nu-drill",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)Jazzfeezy\\ Jazzfeezy\\ X\\ Sikky\\ Beats\\ \\-\\ Verified\\ Bounce\\ Nu\\-Drill/one_shots/vocals/",
+       "name_include": "^JSB_VBND_Vocal_Queal\\.wav$"
+      },
+      {
+       "key": 39,
+       "name": "Scratched",
+       "pack": "jazzfeezy-jazzfeezy-x-sikky-beats-verified-bounce-nu-drill",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)Jazzfeezy\\ Jazzfeezy\\ X\\ Sikky\\ Beats\\ \\-\\ Verified\\ Bounce\\ Nu\\-Drill/one_shots/vocals/",
+       "name_include": "^JSB_VBND_Vocal_Scratched\\.wav$"
+      },
+      {
+       "key": 40,
+       "name": "Serum",
+       "pack": "jazzfeezy-jazzfeezy-x-sikky-beats-verified-bounce-nu-drill",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)Jazzfeezy\\ Jazzfeezy\\ X\\ Sikky\\ Beats\\ \\-\\ Verified\\ Bounce\\ Nu\\-Drill/one_shots/vocals/",
+       "name_include": "^JSB_VBND_Vocal_Serum\\.wav$"
+      },
+      {
+       "key": 41,
+       "name": "Squeal",
+       "pack": "jazzfeezy-jazzfeezy-x-sikky-beats-verified-bounce-nu-drill",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)Jazzfeezy\\ Jazzfeezy\\ X\\ Sikky\\ Beats\\ \\-\\ Verified\\ Bounce\\ Nu\\-Drill/one_shots/vocals/",
+       "name_include": "^JSB_VBND_Vocal_Squeal\\.wav$"
+      }
+     ]
+    }
+   },
+   "voice": {
+    "attack_s": 0.003,
+    "release_s": 0.25
+   },
+   "key_names": true,
+   "measure": {
+    "keys": [
+     36,
+     41,
+     3
+    ],
+    "vel": 100,
+    "dur": 1.0,
+    "window_s": 1.0
+   }
+  }
+ ]
+}

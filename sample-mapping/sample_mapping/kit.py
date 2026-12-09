@@ -10,7 +10,7 @@ Slot options: key, name, pack (default: the patch's pack), tier (default: the pa
 sits in the other tier), include/exclude (regex on the pack-relative
 path; add (?i) for any case), name_include/name_exclude (the same, on the file name alone), dur / t20 / centroid (min, max ranges from the inventory), pitched
 (true/false), rr (how many hits, default 4), peak_db (level the slot's typical hit peaks at, default -3),
-gain_db (extra), layers (velocity layers, default 1: the softest hits go to the lowest layer and the loudest to the highest, each layer
+gain_db (extra), full (true: the zone's "d" is the file's whole length, for vocals and phrases that play to their end), layers (velocity layers, default 1: the softest hits go to the lowest layer and the loudest to the highest, each layer
 with its own round robins), grp / off_by (choke groups: a voice whose zone has off_by=g is cut when group g plays).
 """
 from __future__ import annotations
@@ -131,6 +131,8 @@ def build_kit_zones(datasets_root, tier, pack_id, inventory_dir, options=None):
                      "root": int(s["key"]), "g": round(gain, 2), "st": 0.0, "os": 1, "rl": 0.0}
                 if (r.get("lead_s") or 0.0) > 0.004:
                     z["st"] = round(r["lead_s"] - 0.002, 4)
+                if s.get("full") and r.get("dur_s"):             # a whole phrase or hook: the pack builder keeps all of it
+                    z["d"] = round(float(r["dur_s"]) + 0.05, 2)
                 if len(chosen) > 1:
                     z["rr"] = [pos, len(chosen)]
                 if "grp" in s:

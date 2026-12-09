@@ -134,6 +134,15 @@ def _fx_of(p):
         raise BuildError(str(e))
 
 
+def _key_names_of(p, mode, zones):
+    """{'key_names': {key: name}} for a kit patch that sets "key_names": true: a UI shows what each key plays (the lyric of a vocal, say)."""
+    if mode != "kit" or not p.get("key_names"):
+        return {}
+    played = {z["lk"] for z in zones}
+    names = {str(sl["key"]): sl["name"] for sl in p["source"]["options"]["slots"] if sl.get("name") and sl["key"] in played}
+    return {"key_names": names} if names else {}
+
+
 def _hidden_of(p):
     """{'hidden': True} for a patch that only exists as a layer of others (a UI leaves it out of the sound list)."""
     return {"hidden": True} if p.get("hidden") else {}
@@ -184,7 +193,7 @@ def build_instrument(spec, datasets_root, inventory_dir, allow_private=False):
             used[pid] = {"pack": pid, "tier": tiers.get(pid, tier), **{k: v for k, v in packs.get(pid, {}).items() if k != "tier"}}
         voice = {**VOICE_DEFAULTS, **(p.get("voice") or {})}
         built.append({"id": p["id"], "name": p.get("name", p["id"]), "note": p.get("note", ""),
-                      "voice": voice, "zones": zones, **_fx_of(p), **_hidden_of(p)})
+                      "voice": voice, "zones": zones, **_fx_of(p), **_hidden_of(p), **_key_names_of(p, mode, zones)})
         report["patches"][p["id"]] = rep
 
     for p in patches_in:

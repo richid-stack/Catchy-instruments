@@ -47,6 +47,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--genres", default=",".join(GENRES))
     ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--reuse", action="store_true", help="keep samples an earlier build already wrote (after adding a few sounds)")
     a = ap.parse_args()
     for g in [x for x in a.genres.split(",") if x]:
         if g not in GENRES:
@@ -54,7 +55,7 @@ def main():
         path = manifest_of(g)
         ids = patch_ids(path)
         print(f"{g}: {len(ids)} sounds from {os.path.relpath(path)}", flush=True)
-        build_pack.build_instrument(path, a.datasets, ids, g, GENRES[g], a.out, jobs=a.jobs, genre=GENRES[g])
+        build_pack.build_instrument(path, a.datasets, ids, g, GENRES[g], a.out, jobs=a.jobs, genre=GENRES[g], reuse=a.reuse)
 
 
 if __name__ == "__main__":

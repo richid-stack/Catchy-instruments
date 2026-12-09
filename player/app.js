@@ -218,7 +218,14 @@
     const title = cleanTitle(c.title);
     return `Photo by ${cleanAuthor(c.author) || "unknown author"}, ${c.licence}: ${title.length > 70 ? title.slice(0, 68) + "…" : title}`;
   }
-  function slotOfPatch(entry, p) { return photos.forSound(p.id, p.name, p.group) || photos.forSound(entry.id, entry.name) || photos.forGenre(entry.genre); }
+  // a voice is not shown by a photograph of a person: vocals get a painted picture
+  const isVocal = (p) => Fx.typeOf(p.group, p.name) === "Vocals";
+  function slotOfPatch(entry, p) { if (isVocal(p)) return null; return photos.forSound(p.id, p.name, p.group) || photos.forSound(entry.id, entry.name) || photos.forGenre(entry.genre); }
+  function thumbFor(box, entry, p) {
+    const slot = slotOfPatch(entry, p);
+    if (slot) V.setPhoto(box, photos.url(slot), slot, true); else artThumb(box, entry.id + "/" + p.id, entry.genre, "silk");
+    return box;
+  }
   function slotOfSet(entry) {
     const first = entry.patches && entry.patches[0];
     return (first && photos.forSound(first.id, first.name, first.group)) || photos.forSound(entry.id, entry.name) || photos.forGenre(entry.genre);
@@ -322,7 +329,7 @@
   // a sound in a list: the photo of its instrument, the name, a star
   function soundRow(entry, p, attrs, onclick) {
     const thumb = h("span", { class: "thumb" });
-    V.setPhoto(thumb, photos.url(slotOfPatch(entry, p)), slotOfPatch(entry, p) || "", true);
+    thumbFor(thumb, entry, p);
     const row = h("button", Object.assign({ type: "button", class: "srow", onclick }, attrs), thumb, h("span", { class: "nm" }, shortName(p.name)));
     if (current && current.setId === entry.id && current.patchId === p.id) row.setAttribute("aria-current", "true");
     return h("li", {}, row, favButton(entry.id, p.id));
@@ -578,9 +585,10 @@
       const slot = slotOfPatch(rec.entry, { id: patchId, name: def.name, group: listed.group });
       // the big picture is painted for this sound; the photo of the real instrument sits in the corner, in the deck and in the lists
       V.setPhoto($("#hero-art"), Art.url(setId + "/" + patchId, { genre: rec.entry.genre, style: Art.styleOf(Fx.typeOf(listed.group, def.name)), w: 760, h: 320 }), "art:" + patchId);
-      withPhoto($("#hero-thumb"), slot); withPhoto($("#deck-thumb"), slot);
+      const me = { id: patchId, name: def.name, group: listed.group };
+      thumbFor($("#hero-thumb"), rec.entry, me); thumbFor($("#deck-thumb"), rec.entry, me);
       $("#deck-set").textContent = rec.manifest.name; $("#deck-name").textContent = shortName(def.name || patchId);
-      $("#photo-credit").textContent = creditLine(slot);
+      $("#photo-credit").textContent = slot ? creditLine(slot) : "";
       let cached = patchCache.get(key);
       if (!cached) {
         load.hidden = false; $("#load-fill").style.width = "0%"; $("#load-text").textContent = "Loading sounds…";
@@ -659,10 +667,18 @@
   function paintKeys() {
     for (const [k, e] of keyEls) e.classList.toggle("down", (down.get(k) || 0) > 0);
   }
+  // what a key plays, for the sounds whose keys are different things (a vocal's lyric, a drum): the player shows it and the key says it
+  function keyName(k) { return (current && current.def && current.def.key_names && current.def.key_names[k]) || ""; }
   function paintRange() {
     if (!current) return;
     const [lo, hi] = patchRange(current.def, current.inst);
-    for (const [k, e] of keyEls) e.classList.toggle("out", k < lo || k > hi);
+    for (const [k, e] of keyEls) {
+      e.classList.toggle("out", k < lo || k > hi);
+      const nm = keyName(k);
+      e.classList.toggle("named", !!nm);
+      e.title = nm || "";
+      e.setAttribute("aria-label", nm ? `${noteName(k)}, ${nm}` : noteName(k));
+    }
   }
 
   function velocity() { return +$("#vel").value; }
@@ -674,7 +690,8 @@
     held.set(id, k);
     down.set(k, (down.get(k) || 0) + 1);
     current.patch.noteOn(k, vel);
-    $("#last-note").textContent = `${noteName(k)}  ${vel}`;
+    const nm = keyName(k);
+    $("#last-note").textContent = nm ? nm : `${noteName(k)}  ${vel}`;
     paintKeys();
   }
   function noteOff(id) {

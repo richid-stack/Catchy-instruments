@@ -163,7 +163,8 @@ def build_fixture(folder):
     eq = {"type": "eq", "bands": [{"type": "hp", "freq": 90}, {"type": "peak", "freq": 1200, "gain_db": 3.0, "q": 1.1},
                                     {"type": "high_shelf", "freq": 6000, "gain_db": -4.0, "slope": 0.8}, {"type": "low_shelf", "freq": 200, "gain_db": 2.0}]}
     patches = [
-        {"id": "dry", "name": "Dry piano", "voice": voice(), "zones": piano, "fx": []},
+        {"id": "dry", "name": "Dry piano", "voice": voice(), "zones": piano, "fx": [],
+         "key_names": {"69": "Take you back \u00b7 Em \u00b7 70 BPM", "71": "Hold up"}},
         {"id": "filtered", "name": "Tone filters", "voice": voice(highpass_hz=120, lowpass_hz=4000, decay_s=0.9), "zones": piano, "fx": []},
         {"id": "rr", "name": "Round robin", "voice": voice(release_s=0.1), "zones": rr, "fx": []},
         {"id": "loop", "name": "Loop", "voice": voice(attack_s=0.05, release_s=0.4, loop_decay_s=2.0), "zones": loop, "fx": []},
@@ -707,6 +708,34 @@ class PlayerScreensTests(unittest.TestCase):
         page.click("#p-fav")
         self.assertEqual(page.eval_on_selector_all("#patch-list .srow", "e => e.map(b => b.dataset.patch)"), ["room"])
         self.assertEqual(self.errors, [])
+
+    def test_keys_that_have_names_say_them(self):
+        page = self.open()
+        page.goto(f"http://127.0.0.1:{self.port}/")
+        page.wait_for_function("document.querySelector('#start-state').textContent.startsWith('Found')")
+        page.click("#start-btn")
+        self.started(page)
+        self.assertEqual(page.eval_on_selector_all("#keys .key.named", "e => e.map(k => k.dataset.key)"), ["69", "71"])
+        self.assertEqual(page.get_attribute('#keys .key[data-key="71"]', "title"), "Hold up")
+        self.assertIn("Take you back", page.get_attribute('#keys .key[data-key="69"]', "aria-label"))
+        box = page.locator('#keys .key[data-key="69"]').bounding_box()
+        page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] - 6)
+        self.assertEqual(page.inner_text("#last-note"), "Take you back \u00b7 Em \u00b7 70 BPM")
+        box = page.locator('#keys .key[data-key="64"]').bounding_box()               # a key with no name shows the note and the velocity
+        page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] - 6)
+        self.assertRegex(page.inner_text("#last-note"), r"^E4\s+\d+$")
+        self.assertEqual(self.errors, [])
+
+    def test_vocals_get_their_own_controls(self):
+        page = self.open()
+        page.goto(f"http://127.0.0.1:{self.port}/")
+        got = page.evaluate("""() => { const F = CatchyFx;
+          return { kind: F.kindOf('Vocals', 'Vocals: Hooks'), type: F.typeOf('Vocals', 'Vocals: Adlibs'), types: F.TYPES,
+                   ids: F.SETS.vocals.flatMap(([t, ids]) => ids) }; }""")
+        self.assertEqual((got["kind"], got["type"]), ("vocals", "Vocals"))
+        self.assertIn("Vocals", got["types"])
+        self.assertNotIn("release", got["ids"])                          # vocals play to their end
+        self.assertIn("decay", got["ids"]); self.assertIn("trem", got["ids"]); self.assertGreaterEqual(len(got["ids"]), 9)
 
     def test_the_dynamics_dots_and_the_steppers_move_the_values_the_player_reads(self):
         page = self.open()

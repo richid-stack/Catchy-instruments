@@ -1,0 +1,273 @@
+{
+ "name": "Amapiano Vocals",
+ "genre": "amapiano",
+ "type": "vocals",
+ "description": "Vocals for Amapiano: the vocal loops of the Afroplug Essentials pack and the Oriah Dlala vocal chops and chants, one on each key.",
+ "default_patch": "loops",
+ "match_loudness": true,
+ "target_rms_db": -26.0,
+ "max_trim_db": 18,
+ "patches": [
+  {
+   "id": "loops",
+   "name": "Vocal loops",
+   "note": "Sung and chanted vocal loops, with their key and tempo in the name. 8 vocals on keys 36 to 43.",
+   "source": {
+    "tier": "research-private",
+    "mode": "kit",
+    "pack": "afrobeats-and-amapiano-essentials",
+    "options": {
+     "slots": [
+      {
+       "key": 36,
+       "name": "Lover Boy · C · 95 BPM",
+       "pack": "afrobeats-and-amapiano-essentials",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)Afroplug\\ Afrobeats\\ and\\ Amapiano\\ Essentials/Melody_Loops/Vocal_Loops/",
+       "name_include": "^AFP_AAE_95_Vox_Lover_Boy_C_maj\\.wav$",
+       "grp": 1,
+       "off_by": 1
+      },
+      {
+       "key": 37,
+       "name": "Melly · C · 115 BPM",
+       "pack": "afrobeats-and-amapiano-essentials",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)Afroplug\\ Afrobeats\\ and\\ Amapiano\\ Essentials/Melody_Loops/Vocal_Loops/",
+       "name_include": "^AFP_AAE_115_Choir_Vocals_Melly_C_Maj\\.wav$",
+       "grp": 1,
+       "off_by": 1
+      },
+      {
+       "key": 38,
+       "name": "Melly · C · 115 BPM (2)",
+       "pack": "afrobeats-and-amapiano-essentials",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)Afroplug\\ Afrobeats\\ and\\ Amapiano\\ Essentials/Melody_Loops/Vocal_Loops/",
+       "name_include": "^AFP_AAE_115_Vocal_Melly_C_Maj\\.wav$",
+       "grp": 1,
+       "off_by": 1
+      },
+      {
+       "key": 39,
+       "name": "Helper · Cm · 112 BPM",
+       "pack": "afrobeats-and-amapiano-essentials",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)Afroplug\\ Afrobeats\\ and\\ Amapiano\\ Essentials/Melody_Loops/Vocal_Loops/",
+       "name_include": "^AFP_AAE_112_Vocals_Helper_C_min\\.wav$",
+       "grp": 1,
+       "off_by": 1
+      },
+      {
+       "key": 40,
+       "name": "Olu · G · 100 BPM",
+       "pack": "afrobeats-and-amapiano-essentials",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)Afroplug\\ Afrobeats\\ and\\ Amapiano\\ Essentials/Melody_Loops/Vocal_Loops/",
+       "name_include": "^AFP_AAE_100_Vocals_Olu_G_Maj\\.wav$",
+       "grp": 1,
+       "off_by": 1
+      },
+      {
+       "key": 41,
+       "name": "Fx Babari · 112 BPM",
+       "pack": "afrobeats-and-amapiano-essentials",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)Afroplug\\ Afrobeats\\ and\\ Amapiano\\ Essentials/Melody_Loops/Vocal_Loops/",
+       "name_include": "^AFP_AAE_112_Vox_fx_Babari\\.wav$",
+       "grp": 1,
+       "off_by": 1
+      },
+      {
+       "key": 42,
+       "name": "Kabani · 115 BPM",
+       "pack": "afrobeats-and-amapiano-essentials",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)Afroplug\\ Afrobeats\\ and\\ Amapiano\\ Essentials/Melody_Loops/Vocal_Loops/",
+       "name_include": "^AFP_AAE_115_Vocal_Chop_Kabani\\.wav$",
+       "grp": 1,
+       "off_by": 1
+      },
+      {
+       "key": 43,
+       "name": "Shuperu · 115 BPM",
+       "pack": "afrobeats-and-amapiano-essentials",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)Afroplug\\ Afrobeats\\ and\\ Amapiano\\ Essentials/Melody_Loops/Vocal_Loops/",
+       "name_include": "^AFP_AAE_115_Vocal_Chop_Shuperu\\.wav$",
+       "grp": 1,
+       "off_by": 1
+      }
+     ]
+    }
+   },
+   "voice": {
+    "attack_s": 0.003,
+    "release_s": 0.25
+   },
+   "key_names": true,
+   "measure": {
+    "keys": [
+     36,
+     43,
+     3
+    ],
+    "vel": 100,
+    "dur": 1.0,
+    "window_s": 1.0
+   }
+  },
+  {
+   "id": "chops",
+   "name": "Chops",
+   "note": "Vocal chops and vocal loops from the Oriah Dlala kits (112 to 115 BPM) and the chants. 9 vocals on keys 36 to 44.",
+   "source": {
+    "tier": "research-private",
+    "mode": "kit",
+    "pack": "oriah-dlala-ipiano-amapiano-vibes-wav-midi-arcadia",
+    "options": {
+     "slots": [
+      {
+       "key": 36,
+       "name": "Vocal chop · D · 112 BPM",
+       "pack": "oriah-dlala-ipiano-amapiano-vibes-wav-midi-arcadia",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)ORIAH\\ Dlala\\ IPiano\\ Amapiano\\ Vibes\\ WAV\\ MiDi\\-ARCADiA/Kit_1_112BPM/Vocals\\ \\&\\ Other\\ Loops/",
+       "name_include": "^Kit_1_Vocal_chop_D_112BPM\\.wav$"
+      },
+      {
+       "key": 37,
+       "name": "Vocal chop 2 · D · 112 BPM",
+       "pack": "oriah-dlala-ipiano-amapiano-vibes-wav-midi-arcadia",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)ORIAH\\ Dlala\\ IPiano\\ Amapiano\\ Vibes\\ WAV\\ MiDi\\-ARCADiA/Kit_1_112BPM/Vocals\\ \\&\\ Other\\ Loops/",
+       "name_include": "^Kit_1_Vocal_chop_2_D_112BPM\\.wav$"
+      },
+      {
+       "key": 38,
+       "name": "Vocal Chop · Fm · 115 BPM",
+       "pack": "oriah-dlala-ipiano-amapiano-vibes-wav-midi-arcadia",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)ORIAH\\ Dlala\\ IPiano\\ Amapiano\\ Vibes\\ WAV\\ MiDi\\-ARCADiA/Kit_5_115BPM/Vocals\\ \\&\\ Others\\ loops/",
+       "name_include": "^Kit_5_Vocal_Chop_Fm_115BPM\\.wav$"
+      },
+      {
+       "key": 39,
+       "name": "Chants · Abm · 112 BPM",
+       "pack": "oriah-dlala-ipiano-amapiano-vibes-wav-midi-arcadia",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)ORIAH\\ Dlala\\ IPiano\\ Amapiano\\ Vibes\\ WAV\\ MiDi\\-ARCADiA/Kit_3_112BPM/Vocals\\ \\&\\ Others\\ loops/",
+       "name_include": "^Kit_3_Vocal_Chants_Abm112BPM\\.wav$"
+      },
+      {
+       "key": 40,
+       "name": "Chants 2 · A · 112 BPM",
+       "pack": "oriah-dlala-ipiano-amapiano-vibes-wav-midi-arcadia",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)ORIAH\\ Dlala\\ IPiano\\ Amapiano\\ Vibes\\ WAV\\ MiDi\\-ARCADiA/Kit_3_112BPM/Vocals\\ \\&\\ Others\\ loops/",
+       "name_include": "^Kit_3_Vocal_Chants_2_A_112BPM\\.wav$"
+      },
+      {
+       "key": 41,
+       "name": "Eeh",
+       "pack": "oriah-dlala-ipiano-amapiano-vibes-wav-midi-arcadia",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)ORIAH\\ Dlala\\ IPiano\\ Amapiano\\ Vibes\\ WAV\\ MiDi\\-ARCADiA/Kit_3_112BPM/OneShot/Vocal\\ Chants/",
+       "name_include": "^Eeh\\.wav$"
+      },
+      {
+       "key": 42,
+       "name": "Ho",
+       "pack": "oriah-dlala-ipiano-amapiano-vibes-wav-midi-arcadia",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)ORIAH\\ Dlala\\ IPiano\\ Amapiano\\ Vibes\\ WAV\\ MiDi\\-ARCADiA/Kit_3_112BPM/OneShot/Vocal\\ Chants/",
+       "name_include": "^Ho\\.wav$"
+      },
+      {
+       "key": 43,
+       "name": "Vocals · 112 BPM",
+       "pack": "oriah-dlala-ipiano-amapiano-vibes-wav-midi-arcadia",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)ORIAH\\ Dlala\\ IPiano\\ Amapiano\\ Vibes\\ WAV\\ MiDi\\-ARCADiA/Kit_4_112BPM/Vocals\\ \\&\\ Others\\ loops/",
+       "name_include": "^Kit_4_Vocals_112BPM\\.wav$"
+      },
+      {
+       "key": 44,
+       "name": "Vocals 2 · 112 BPM",
+       "pack": "oriah-dlala-ipiano-amapiano-vibes-wav-midi-arcadia",
+       "tier": "research-private",
+       "rr": 1,
+       "peak_db": -3,
+       "full": true,
+       "include": "(?i)ORIAH\\ Dlala\\ IPiano\\ Amapiano\\ Vibes\\ WAV\\ MiDi\\-ARCADiA/Kit_4_112BPM/Vocals\\ \\&\\ Others\\ loops/",
+       "name_include": "^Kit_4_Vocals_2_112BPM\\.wav$"
+      }
+     ]
+    }
+   },
+   "voice": {
+    "attack_s": 0.003,
+    "release_s": 0.25
+   },
+   "key_names": true,
+   "measure": {
+    "keys": [
+     36,
+     44,
+     3
+    ],
+    "vel": 100,
+    "dur": 1.0,
+    "window_s": 1.0
+   }
+  }
+ ]
+}

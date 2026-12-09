@@ -1,7 +1,7 @@
 {
  "name": "R&B All-in-One",
  "genre": "rnb",
- "description": "The whole R&B set in one instrument: drums, 808, bass, keys, guitar and vibes. The parts play a full band from one MIDI file: channel 10 drums, 1 808, 2 bass, 3 Rhodes (a real 1977 Stage 73, dreamy), 4 lead, 5 guitar, 6 vibes. Strings play a warm string pad on channel 7, a dream flute plays on channel 8 and a dream piano on channel 11 (the full song \"Velvet Hours\" uses all ten parts). Rhodes has six patches: Dream Rhodes, Stage 73, Suitcase, Tape Keys, Bell Rhodes and Rhodes Cloud. Mallets and Bells (Dream Vibes, Steel Pan, Warm Marimba, Soft Xylophone, Music Box, Pan Cloud) is included for playing. Soft Winds (Breathy Flute, Pure Flute, Warm Clarinet, Dream Flute, Flute Cloud) is included. Soft Keys (Felt Upright, Upright, Dream Piano, Lo-fi Upright) is included.",
+ "description": "The whole R&B set in one instrument: drums, 808, bass, keys, guitar and vibes. The parts play a full band from one MIDI file: channel 10 drums, 1 808, 2 bass, 3 Rhodes (a real 1977 Stage 73, dreamy), 4 lead, 5 guitar, 6 vibes. Strings play a warm string pad on channel 7, a dream flute plays on channel 8 and a dream piano on channel 11 (the full song \"Velvet Hours\" uses all ten parts). Rhodes has six patches: Dream Rhodes, Stage 73, Suitcase, Tape Keys, Bell Rhodes and Rhodes Cloud. Mallets and Bells (Dream Vibes, Steel Pan, Warm Marimba, Soft Xylophone, Music Box, Pan Cloud) is included for playing. Soft Winds (Breathy Flute, Pure Flute, Warm Clarinet, Dream Flute, Flute Cloud) is included. Soft Keys (Felt Upright, Upright, Dream Piano, Lo-fi Upright) is included. Vocals (hooks, phrases, adlibs, one-shots, chops and stacks from the Jaded and Pure Water packs) is included for playing: one real sung vocal on each key, named by its lyric, key and tempo.",
  "instruments": [
   {
    "dir": "drums",
@@ -137,6 +137,11 @@
      "target_lufs": -28.0
     }
    ]
+  },
+  {
+   "dir": "vocals",
+   "label": "Vocals",
+   "parts": []
   }
  ]
 }

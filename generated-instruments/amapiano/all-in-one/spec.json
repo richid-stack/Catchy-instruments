@@ -1,7 +1,7 @@
 {
  "name": "Amapiano All-in-One",
  "genre": "amapiano",
- "description": "The whole amapiano set in one instrument: log drum, basses, keys, guitar, flute, sax and drums. The parts play a full band from one MIDI file: channel 10 drums, 1 bass, 2 log drum, 3 piano, 4 Rhodes, 5 bell keys, 6 guitar, 7 flute, 8 sax. Strings play an airy string pad on channel 9. A real 1977 Rhodes (six patches, from Dream Rhodes to Rhodes Cloud) is included for playing. Mallets and Bells (Dream Vibes, Steel Pan, Warm Marimba, Soft Xylophone, Music Box, Pan Cloud) is included for playing. Soft Winds (Breathy Flute, Pure Flute, Warm Clarinet, Dream Flute, Flute Cloud) is included for playing. Soft Keys (Felt Upright, Upright, Dream Piano, Lo-fi Upright) is included for playing.",
+ "description": "The whole amapiano set in one instrument: log drum, basses, keys, guitar, flute, sax and drums. The parts play a full band from one MIDI file: channel 10 drums, 1 bass, 2 log drum, 3 piano, 4 Rhodes, 5 bell keys, 6 guitar, 7 flute, 8 sax. Strings play an airy string pad on channel 9. A real 1977 Rhodes (six patches, from Dream Rhodes to Rhodes Cloud) is included for playing. Mallets and Bells (Dream Vibes, Steel Pan, Warm Marimba, Soft Xylophone, Music Box, Pan Cloud) is included for playing. Soft Winds (Breathy Flute, Pure Flute, Warm Clarinet, Dream Flute, Flute Cloud) is included for playing. Soft Keys (Felt Upright, Upright, Dream Piano, Lo-fi Upright) is included for playing. Vocals (the Afroplug loops and the Oriah Dlala chops and chants) is included for playing: one real vocal on each key, named by what it is, its key and tempo.",
  "instruments": [
   {
    "dir": "drums",
@@ -133,6 +133,11 @@
   {
    "dir": "softkeys",
    "label": "Soft Keys",
+   "parts": []
+  },
+  {
+   "dir": "vocals",
+   "label": "Vocals",
    "parts": []
   }
  ]

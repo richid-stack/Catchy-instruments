@@ -108,6 +108,8 @@ def zone_needs(zones, max_s):
     for z in zones:
         if z.get("loop"):
             want = float(z["loop"][1]) + 0.05
+        elif z.get("d"):                       # a whole phrase or hook that plays to its end
+            want = float(z["d"])
         else:
             want = max_s
         need[z["s"]] = max(need.get(z["s"], 0.0), want)
@@ -138,7 +140,7 @@ def reverb_key(fx):
     return json.dumps({k: fx.get(k) for k in keys}, sort_keys=True)
 
 
-def build_instrument(manifest_path, datasets, patch_ids, inst_id, name, out, max_s=8.0, jobs=4, sr_ir=44100, genre=None):
+def build_instrument(manifest_path, datasets, patch_ids, inst_id, name, out, max_s=8.0, jobs=4, sr_ir=44100, genre=None, reuse=False):
     with open(manifest_path, encoding="utf-8") as fh:
         man = json.load(fh)
     by_id = {p["id"]: p for p in man["patches"]}
@@ -159,6 +161,8 @@ def build_instrument(manifest_path, datasets, patch_ids, inst_id, name, out, max
             need[path] = max(need.get(path, 0.0), secs)
     names = {path: hashlib.sha1(path.encode()).hexdigest()[:12] + ".ogg" for path in need}
     tasks = [(os.path.join(datasets, path), os.path.join(dest, "samples", names[path]), secs) for path, secs in need.items()]
+    if reuse:                  # a sample already encoded by an earlier build of the same sources is kept
+        tasks = [t for t in tasks if not os.path.exists(t[1])]
 
     def work(t):
         return encode_sample(t[0], t[1], t[2], SAMPLE_QUALITY)

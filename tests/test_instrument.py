@@ -692,6 +692,76 @@ class AutomapTests(unittest.TestCase):
             self.assertLess(abs(res["pitch_midi"] - key) * 100, 8.0, (key, res))
 
 
+class VocalsTests(unittest.TestCase):
+    """Vocal packs name a vocal by tempo, key and a few words of the lyric; a vocal becomes one named key that plays to its end."""
+
+    @classmethod
+    def setUpClass(cls):
+        import make_vocals
+        cls.mv = make_vocals
+        cls.tmp = tempfile.TemporaryDirectory()
+        base = Path(cls.tmp.name)
+        cls.datasets = base / "datasets"
+        pack = cls.datasets / "research-private" / "vox"
+        (pack / "loops" / "Vocal_Loops" / "Vocal_Hooks" / "Dry").mkdir(parents=True)
+        t = np.arange(int(3.0 * SR)) / SR
+        for name, f in (("91V_JVR_70_vocal_hook_take_you_back_dry_Em.wav", 330), ("91V_JVR_72_vocal_hook_sunsets_dry_Fm.wav", 349),
+                        ("91V_JVR_108_vocal_hook_safe_refuge_dry_B.wav", 247)):
+            sf.write(pack / "loops" / "Vocal_Loops" / "Vocal_Hooks" / "Dry" / name, (0.3 * np.sin(2 * np.pi * f * t)).astype(np.float32), SR)
+        cls.inv = base / "inventory"
+        inventory.process_pack("research-private", "vox", str(pack), str(cls.inv), str(base / "reports"), 1, True)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_tempo_key_and_title_come_out_of_the_file_name(self):
+        p = self.mv.parse
+        self.assertEqual(p("a/91V_JVR_70_vocal_hook_take_you_back_dry_Em.wav"), {"bpm": 70, "key": "Em", "title": "Take you back", "wet": False})
+        self.assertEqual(p("x/AFP_AAE_100_Vocals_Olu_G_Maj.wav")["key"], "G")
+        self.assertEqual((p("x/AFP_AAE_112_Vocals_Helper_C_min.wav")["key"], p("x/AFP_AAE_112_Vocals_Helper_C_min.wav")["bpm"]), ("Cm", 112))
+        one = p("a/Vocal_One_Shots/91V_JVR_vocal_one_shot_go_dry.wav")
+        self.assertEqual((one["bpm"], one["key"], one["title"]), (None, None, "Go"))
+        self.assertTrue(p("a/Vocal_Hooks/Wet/91V_JVR_108_vocal_hook_safe_refuge_wet_B.wav")["wet"])
+        self.assertEqual(self.mv.nice("dont go whos there ive been"), "Don't go who's there I've been")
+
+    def test_odd_file_names_still_give_a_readable_name_key_and_tempo(self):
+        p = self.mv.parse
+        # key and tempo glued together, a flat key, and a take number that belongs to the name
+        got = p("Kit_3_Vocal_Chants_Abm112BPM.wav")
+        self.assertEqual((got["key"], got["bpm"], self.mv.nice(got["title"])), ("Abm", 112, "Chants"))
+        got = p("Kit_3_Vocal_Chants_2_A_112BPM.wav")
+        self.assertEqual((got["key"], got["bpm"], got["title"]), ("A", 112, "Chants 2"))
+        # a name that is only the word "Vocal": the pack code, the dry or wet word and the pack's own file number are dropped
+        got = p("FA_BA_04_DRY_140BPM_Cmin_Vocal 2.wav")
+        self.assertEqual((got["key"], got["bpm"], got["title"]), ("Cm", 140, "Vocal 2"))
+        got = p("FA_BA_05_WET_138BPM_D#min_Choir.wav")
+        self.assertEqual((got["key"], got["bpm"], got["title"]), ("D#m", 138, "Choir"))
+        # shouted and stretched names
+        self.assertEqual(self.mv.nice(p("CHOIRY (1).wav")["title"]), "Choiry 1")
+        self.assertEqual(p("ChoirRRRRRR.wav")["title"], "RRR")                      # "choir" is in the patch name already
+        self.assertEqual(self.mv.nice(p("VOX.wav")["title"]), "Vox")
+
+    def test_every_vocal_gets_a_key_sorted_by_key_with_a_readable_name_and_its_whole_length(self):
+        old = self.mv.GENRES
+        self.mv.GENRES = {"t": {"name": "T Vocals", "description": "d", "patches": [
+            ("hooks", "Hooks", "Hooks.", [("vox", r"/loops/Vocal_Loops/Vocal_Hooks/Dry/")], True)]}}
+        try:
+            spec = self.mv.make_spec("t", str(self.inv))
+        finally:
+            self.mv.GENRES = old
+        slots = spec["patches"][0]["source"]["options"]["slots"]
+        self.assertEqual([s["name"] for s in slots], ["Take you back \u00b7 Em \u00b7 70 BPM", "Sunsets \u00b7 Fm \u00b7 72 BPM", "Safe refuge \u00b7 B \u00b7 108 BPM"])
+        self.assertEqual([s["key"] for s in slots], [36, 37, 38])
+        self.assertTrue(all(s["full"] and s["grp"] == 1 and s["off_by"] == 1 for s in slots))       # a new hook cuts the one before
+        manifest, report = build_instrument({**spec, "match_loudness": False}, str(self.datasets), str(self.inv), allow_private=True)
+        patch = manifest["patches"][0]
+        self.assertEqual(patch["key_names"]["36"], "Take you back \u00b7 Em \u00b7 70 BPM")
+        self.assertEqual(sorted(z["lk"] for z in patch["zones"]), [36, 37, 38])
+        self.assertTrue(all(z["os"] == 1 and abs(z["d"] - 3.05) < 0.01 for z in patch["zones"]))       # the zone says it needs all 3 seconds
+        self.assertEqual(report["patches"]["hooks"]["empty_slots"], [])
+
+
 class KitTests(unittest.TestCase):
     """Drum hits mapped into a kit."""
 
