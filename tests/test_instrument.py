@@ -3006,5 +3006,308 @@ class HighlifeSunriseSongTests(unittest.TestCase):
             self.assertTrue((self.root / p["demo"]).exists(), p["demo"])
 
 
+class ChopsTests(unittest.TestCase):
+    """The vocal chops: cutting a take into syllables, the five versions of a chop, and the committed spec and manifest."""
+
+    root = ROOT / "generated-instruments" / "rnb" / "chops"
+
+    @classmethod
+    def setUpClass(cls):
+        import make_chops
+        cls.mc = make_chops
+
+    def _take(self, td):
+        """Three sung notes with silence between: A#3, F3 and D#4, 0.4 s each, 0.15 s apart."""
+        sr = SR
+        parts, starts, t = [], [], 0.0
+        for f in (233.08, 174.61, 311.13):
+            parts.append(np.zeros(int(0.15 * sr)))
+            starts.append(t + 0.15)
+            n = int(0.4 * sr)
+            tt = np.arange(n) / sr
+            env = np.minimum(1.0, tt / 0.02) * np.minimum(1.0, (0.4 - tt) / 0.04)
+            parts.append(0.4 * env * (np.sin(2 * np.pi * f * tt) + 0.4 * np.sin(2 * np.pi * 2 * f * tt)))
+            t += 0.55
+        parts.append(np.zeros(int(0.3 * sr)))
+        x = np.concatenate(parts)
+        path = os.path.join(td, "take.wav")
+        sf.write(path, np.stack([x, x], axis=1), sr, subtype="PCM_24")
+        return path, starts
+
+    def test_a_take_is_cut_at_the_silences_and_each_piece_knows_its_note(self):
+        with tempfile.TemporaryDirectory() as td:
+            path, starts = self._take(td)
+            _x, _sr, pieces = self.mc.chops_of(path)
+        pitched = [p for p in pieces if p["pitch"] is not None]
+        self.assertEqual(len(pitched), 3, pieces)
+        for p, want_start, want_midi in zip(pitched, starts, (58, 53, 63)):
+            self.assertAlmostEqual(p["start"], want_start, delta=0.06)
+            self.assertAlmostEqual(p["pitch"], want_midi, delta=0.6)
+            self.assertGreaterEqual(p["end"] - p["start"], self.mc.MIN_DUR)
+        self.assertEqual([self.mc.note_name(p["pitch"]) for p in pitched], ["A#", "F", "D#"])
+        self.assertIsNone(self.mc.note_name(None))
+
+    def test_the_best_pieces_stay_two_of_a_note_at_most_and_breaths_are_kept_apart(self):
+        pieces = [{"start": i, "end": i + 0.3, "level": -float(i), "pitch": 58.0, "hit": 0.02} for i in range(5)]
+        pieces += [{"start": 9, "end": 9.3, "level": -5.0, "pitch": None, "hit": 0.02}]
+        kept = self.mc.choose(pieces)
+        self.assertEqual(len([p for p in kept if p["pitch"] is not None]), 2)
+        self.assertEqual(len([p for p in kept if p["pitch"] is None]), 1)
+
+    def test_a_reverse_swell_is_two_beats_long_and_grows_to_its_end_and_a_wet_chop_rings_on(self):
+        mc = self.mc
+        sr = SR
+        tt = np.arange(int(0.3 * sr)) / sr
+        x = np.stack([0.4 * np.sin(2 * np.pi * 233 * tt)] * 2, axis=1)
+        rev = mc.make_variant("rev", x, sr)
+        self.assertEqual(len(rev), int(sr * mc.SWELL))
+        n = len(rev) // 10
+        self.assertGreater(np.sqrt(np.mean(rev[-n:] ** 2)), 10 * np.sqrt(np.mean(rev[:n] ** 2)))
+        wet = mc.make_variant("wet", x, sr)
+        self.assertGreater(len(wet), len(x) + int(sr * 1.5))                       # the echo and the room go on after the chop
+        tail = wet[len(x) + int(sr * 0.65):len(x) + int(sr * 0.8)]               # a dotted eighth (0.6 s) after the chop ends: the first echo
+        self.assertGreater(np.abs(tail).max(), 0.02)
+        dry = mc.make_variant("dry", x, sr)
+        self.assertEqual(len(dry), len(x))
+        self.assertLess(abs(dry[len(dry) // 2:len(dry) // 2 + 100]).max(), 0.5)
+
+    @unittest.skipUnless(__import__("shutil").which("ffmpeg"), "ffmpeg is not installed")
+    def test_low_is_darker_and_high_is_brighter_than_the_chop(self):
+        mc = self.mc
+        sr = SR
+        tt = np.arange(int(0.4 * sr)) / sr
+        f = 220.0
+        x = 0.3 * sum(np.sin(2 * np.pi * f * k * tt) / k for k in range(1, 12))
+        x = np.stack([x, x], axis=1)
+
+        def centroid(y):
+            sp = np.abs(np.fft.rfft(y.mean(axis=1) * np.hanning(len(y))))
+            return float((sp * np.fft.rfftfreq(len(y), 1 / sr)).sum() / sp.sum())
+        try:
+            low, high = mc.make_variant("low", x, sr), mc.make_variant("high", x, sr)
+        except SystemExit:
+            self.skipTest("this ffmpeg has no rubberband filter")
+        self.assertLess(centroid(low), 0.7 * centroid(x))
+        self.assertGreater(centroid(high), 1.4 * centroid(x))
+
+    def test_the_spec_and_the_manifest_agree_and_every_patch_has_the_same_chop_on_the_same_key(self):
+        with open(self.root / "spec.json", encoding="utf-8") as f:
+            spec = json.load(f)
+        with open(self.root / "manifest.json", encoding="utf-8") as f:
+            man = json.load(f)
+        keys = [c["key"] for c in man["chops"]]
+        self.assertEqual(keys, list(range(36, 36 + len(keys))))
+        self.assertEqual(len({c["name"] for c in man["chops"]}), len(keys))         # every key has its own name
+        self.assertEqual([p["id"] for p in spec["patches"]], self.mc.VARIANTS)
+        for patch in spec["patches"]:
+            slots = patch["source"]["options"]["slots"]
+            self.assertEqual([(s["key"], s["name"]) for s in slots], [(c["key"], c["name"]) for c in man["chops"]], patch["id"])
+            self.assertTrue(all(s["full"] and s["tier"] == "research-private" for s in slots))
+            self.assertTrue(all(s["include"] == "(?i)^" + patch["id"] + "/" for s in slots))
+        self.assertEqual(man["bpm"], 75.0)
+        notes = {c["note"] for c in man["chops"] if c["note"]}
+        self.assertTrue({"F", "G#", "C", "D#", "A#", "C#"} <= notes)               # the notes of Fm9, Ebm9, Bbm9, Gbmaj9 and Dbmaj9 are all there
+        self.assertTrue(all(0.14 <= c["dur"] <= 1.4 for c in man["chops"]))
+
+    def test_every_slot_finds_its_file_in_the_inventory_of_the_derived_pack(self):
+        import gzip
+        import re
+        inv = ROOT / "analysis" / "inventory" / "derived-vocal-chops.jsonl.gz"
+        if not inv.exists():
+            self.skipTest("the derived pack is not inventoried here")
+        with gzip.open(inv, "rt", encoding="utf-8") as f:
+            paths = [json.loads(line)["path"] for line in f if line.strip()]
+        with open(self.root / "spec.json", encoding="utf-8") as f:
+            spec = json.load(f)
+        for patch in spec["patches"]:
+            for slot in patch["source"]["options"]["slots"]:
+                hit = [p for p in paths if re.search(slot["include"], "/" + p) or re.search(slot["include"], p)]
+                hit = [p for p in hit if re.search(slot["name_include"], p.rsplit("/", 1)[-1])]
+                self.assertEqual(len(hit), 1, (patch["id"], slot["name"]))
+
+
+class NightDriveSongTests(unittest.TestCase):
+    """The modern R&B beat: the beat leads and the voice is chopped texture. Structure, where the chops sit and the committed MIDI."""
+
+    root = ROOT / "generated-instruments" / "rnb"
+
+    @classmethod
+    def setUpClass(cls):
+        import song_rnb_modern
+        cls.sg = song_rnb_modern
+        cls.song = song_rnb_modern.Song()
+        cls.parts = cls.song.build()
+        cls.chops = {c["key"]: c for c in song_rnb_modern.load_chops()}
+        cls.part_of = {display: part for part, (display, _patch) in song_rnb_modern.PARTS.items()}
+
+    def test_sections_make_forty_four_bars_at_75_bpm(self):
+        sg = self.sg
+        self.assertEqual([n for _, n in sg.SECTIONS], [4, 8, 8, 4, 8, 8, 4])
+        self.assertEqual(self.song.bars, 44)
+        self.assertAlmostEqual(self.song.bars * 4 * 60.0 / sg.BPM, 140.8, delta=0.1)
+        for name, n in sg.SECTIONS:
+            self.assertEqual(len(sg.PROGRESSION[name]), n, name)
+
+    def test_every_chop_sits_on_a_tone_of_the_chord_under_it(self):
+        sg = self.sg
+        self.assertEqual(sg.chop_fit(self.song), [])
+        pitched = [p for p in self.song.placed if p["note"]]
+        self.assertGreater(len(pitched), 60)
+        for p in pitched:
+            self.assertIn(sg.NOTE_PC[p["note"]], sg.CHORD_PCS[p["chord"]], p)
+            self.assertEqual(p["note"], self.chops[p["key"]]["note"])
+
+    def test_the_voice_is_texture_not_a_line(self):
+        sg = self.sg
+        patches = {v[1] for k, v in sg.PARTS.items() if k in sg.CHOP_PARTS}
+        self.assertEqual(patches, {"chops.dry", "chops.low", "chops.high", "chops.wet", "chops.rev"})
+        self.assertFalse([v for v in sg.PARTS.values() if v[1].startswith("vocals.")])             # no sung line from the vocals patches
+        self.assertFalse([n for p in ("lead", "flute") for n in self.parts.get(p, [])])           # and no instrument lead
+        per_bar = {}
+        for p in self.song.placed:
+            if not p.get("swell"):
+                per_bar[p["bar"]] = per_bar.get(p["bar"], 0) + 1
+        self.assertLessEqual(max(per_bar.values()), 4)                                              # never more than four chops in a bar
+        self.assertGreaterEqual(44 - len(per_bar), 8)                                               # and bars with none at all
+        for section, b in self.sg.QUIET:                                                            # the bars the voice stays out of are empty
+            self.assertNotIn(self.song.bar[section] + b + 1, per_bar)
+        sounding = sum(self.chops[p["key"]]["dur"] for p in self.song.placed if p["part"] in ("Chops", "Low", "High"))
+        self.assertLess(sounding, 0.2 * self.song.bars * 4 * 60.0 / sg.BPM)                       # the dry voice sounds under a fifth of the time
+        for part in ("chops", "low", "high"):                                                       # and a chop never starts on top of the last one
+            starts = sorted(n[0] for n in self.parts[part])
+            self.assertTrue(all(b - a >= 0.45 for a, b in zip(starts, starts[1:])), part)
+
+    def test_each_chop_lands_on_its_beat_with_its_first_attack_and_a_little_behind(self):
+        sg = self.sg
+        for p in self.song.placed:
+            if p.get("swell"):
+                continue
+            part = self.part_of[p["part"]]
+            c = self.chops[p["key"]]
+            want = round(max(0.0, (p["bar"] - 1) * 4.0 + sg.swung(p["beat"]) - (c["hit"] - sg.LAYBACK_S) / sg.BEAT_S), 4)
+            self.assertIn((want, p["key"]), [(n[0], n[2]) for n in self.parts[part]], p)
+        self.assertEqual(sg.swung(0.75), 0.75 + sg.SWING)                                          # off-sixteenths are late, the rest is not
+        self.assertEqual(sg.swung(1.5), 1.5)
+        self.assertEqual(sg.swung(2.0), 2.0)
+
+    def test_a_reverse_swell_ends_on_the_first_beat_of_every_section_and_half_drop(self):
+        sg = self.sg
+        swells = [p for p in self.song.placed if p.get("swell")]
+        bars = sorted(p["bar"] for p in swells)
+        firsts = [self.song.bar[name] + 1 for name, _ in sg.SECTIONS if name != "intro"]
+        halves = [self.song.bar[name] + 5 for name, _ in sg.SECTIONS if name.startswith("drop")]
+        self.assertEqual(bars, sorted(firsts + halves))
+        for p in swells:
+            self.assertIn((round((p["bar"] - 1) * 4.0 - 2.0, 4), p["key"]), [(n[0], n[2]) for n in self.parts["swells"]])
+        self.assertEqual(len(self.parts["swells"]), len(swells))
+
+    def test_the_beat_comes_and_goes_around_the_voice(self):
+        sg = self.sg
+        bar = self.song.bar
+        first = lambda part: min(n[0] for n in self.parts[part]) / 4.0       # bar index at which the part first plays  # noqa: E731
+        self.assertLess(first("keys"), 1.0)                                    # the Rhodes opens the song
+        self.assertGreaterEqual(first("drums"), bar["intro"] + 3)              # the drums only ghost in at the end of the intro
+        self.assertGreaterEqual(first("bass"), bar["drop_2"])                  # the bass only joins in the last drop
+        brk = [n for n in self.parts["drums"] if bar["break"] * 4 <= n[0] < bar["drop_1"] * 4]
+        self.assertFalse([n for n in brk if n[2] in (36, 39, 40)])             # no kick, clap or rim in the break
+        self.assertTrue(all(n[2] in (44, 38) for n in brk))
+        kicks = [n for n in self.parts["drums"] if n[2] == 36 and bar["groove_1"] * 4 <= n[0] < bar["break"] * 4]
+        self.assertGreater(len(kicks), 12)
+        hats = lambda b: [n for n in self.parts["drums"] if n[2] == 42 and b * 4 <= n[0] < (b + 1) * 4]  # noqa: E731
+        self.assertLess(len(hats(bar["groove_1"] + 3)), len(hats(bar["groove_1"] + 1)))      # the hats leave room at the end of a loop
+        self.assertGreater(len(hats(bar["drop_1"])), len(hats(bar["groove_1"] + 1)))        # and the drop is busier than the groove
+
+    def test_the_keys_name_the_chops_in_the_chops_patches(self):
+        path = self.root / "all-in-one" / "instrument.private.json"
+        if not path.exists():
+            self.skipTest("the private all-in-one is not built here")
+        with open(path, encoding="utf-8") as f:
+            man = json.load(f)
+        patches = {p["id"]: p for p in man["patches"]}
+        for part in self.sg.CHOP_PARTS:
+            patch = patches[self.sg.PARTS[part][1]]
+            notes = self.parts[part]
+            self.assertTrue(notes, part)
+            for n in notes:
+                self.assertEqual(patch["key_names"][str(n[2])], self.chops[n[2]]["name"], (part, n[2]))
+                self.assertTrue(1 <= n[3] <= 127 and n[0] >= 0)
+            zones = patch["zones"]
+            lo, hi = min(z["lk"] for z in zones), max(z["hk"] for z in zones)
+            self.assertTrue(all(lo <= n[2] <= hi for n in notes), (part, lo, hi))
+
+    def test_it_is_deterministic_and_matches_the_committed_files(self):
+        sg = self.sg
+        self.assertEqual(sg.Song().build(), self.parts)
+        out = self.root / "songs" / "night-drive"
+        with open(out / "song.json", encoding="utf-8") as f:
+            sheet = json.load(f)
+        self.assertEqual((sheet["bpm"], sheet["key"], sheet["bars"]), (75.0, "B-flat minor", 44))
+        self.assertEqual([s["name"] for s in sheet["sections"]], [n for n, _ in sg.SECTIONS])
+        self.assertEqual(sheet["parts"]["chops"]["patch"], "chops.dry")
+        self.assertEqual(sheet["parts"]["swells"]["patch"], "chops.rev")
+        self.assertEqual(sorted(v["midi_channel"] for v in sheet["parts"].values()), sorted(c + 1 for c in sg.CHANNELS.values()))
+        self.assertEqual(len(sheet["chops"]), len(self.song.placed))
+        for name, notes in self.parts.items():
+            self.assertEqual(notes_from_midi(read_midi(out / f"{name}.mid")).__len__(), len(notes), name)
+        band = notes_from_midi(read_midi(out / "band.mid"))
+        self.assertEqual(len(band), sum(len(n) for n in self.parts.values()))
+        self.assertEqual(sorted({n.channel for n in band}), sorted(sg.CHANNELS.values()))
+        names = {v["part"] for v in sheet["parts"].values()}
+        self.assertTrue(all(n.isalnum() for n in names), names)               # a part's name is its stem's file name
+        self.assertFalse((self.root / "songs" / "dont-go").exists())          # the first version, with sung lines, is gone
+
+
+class PrivateInstallerWorkflowTests(unittest.TestCase):
+    """The public repo's workflow that builds the installer with the private sounds: it must keep them private."""
+
+    path = ROOT / ".github" / "workflows" / "build-private-installer.yml"
+
+    @classmethod
+    def setUpClass(cls):
+        try:
+            import yaml
+        except ImportError:
+            raise unittest.SkipTest("PyYAML is not installed")
+        with open(cls.path, encoding="utf-8") as f:
+            cls.text = f.read()
+        cls.wf = yaml.safe_load(cls.text)
+        cls.steps = cls.wf["jobs"]["build"]["steps"]
+
+    def test_only_the_owner_can_start_it_by_hand_and_the_default_token_only_reads(self):
+        triggers = self.wf.get("on", self.wf.get(True))
+        self.assertEqual(set(triggers), {"workflow_dispatch"})
+        self.assertEqual(self.wf["permissions"], {"contents": "read"})
+        self.assertIn("repository_owner", self.wf["jobs"]["build"]["if"])
+
+    def test_nothing_is_kept_as_a_run_artifact_and_the_installer_goes_to_the_private_release(self):
+        uses = [s.get("uses", "") for s in self.steps]
+        self.assertFalse([u for u in uses if "upload-artifact" in u or "upload-pages" in u or "release" in u.lower() and "gh-release" in u])
+        publish = [s for s in self.steps if "private release" in s.get("name", "") and "Publish" in s.get("name", "")][0]
+        self.assertIn("gh release upload catchy-player-private --repo $env:STORE_REPO", publish["run"])
+        self.assertEqual(self.wf["env"]["STORE_REPO"], "richid-stack/Game-Asset")
+
+    def test_it_stops_when_the_store_is_not_private_or_the_secret_is_missing(self):
+        first = self.steps[0]
+        self.assertIn("is not set", first["run"])
+        self.assertIn(".private", first["run"])
+        self.assertIn("throw", first["run"])
+
+    def test_the_token_is_only_given_to_the_steps_that_need_it_and_is_not_left_in_a_checkout(self):
+        self.assertNotIn("secrets.", json.dumps(self.wf.get("env", {})))
+        holders = [s.get("name", s.get("uses", "")) for s in self.steps if "secrets.GAME_ASSET_TOKEN" in json.dumps(s)]
+        self.assertEqual(len(holders), 3, holders)                             # the check, the checkout of the sounds, the publish
+        for s in self.steps:
+            if s.get("uses", "").startswith("actions/checkout"):
+                self.assertIs(s["with"]["persist-credentials"], False, s["name"])
+        for s in self.steps:                                                   # electron-builder tries to publish by itself when a token is set
+            self.assertNotIn("GH_TOKEN", json.dumps(s.get("env", {})) if "Build the installer" in s.get("name", "") else "")
+
+    def test_the_log_never_lists_sound_names(self):
+        for s in self.steps:
+            run = s.get("run", "")
+            self.assertNotIn("Get-ChildItem $bundle", run)
+            self.assertNotIn("$z.Name", run)
+
+
 if __name__ == "__main__":
     unittest.main()

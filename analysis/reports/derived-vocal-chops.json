@@ -1,0 +1,262 @@
+{
+ "pack": "derived-vocal-chops",
+ "tier": "research-private",
+ "summary": {
+  "files": 230,
+  "errors": 0,
+  "minutes": 4.93,
+  "formats": [
+   "WAV"
+  ],
+  "subtypes": [
+   "PCM_24"
+  ],
+  "sample_rates": [
+   44100
+  ],
+  "channels": [
+   2
+  ],
+  "pitched_ratio": 0.73,
+  "pitch_range": [
+   "G#2",
+   "F#6"
+  ],
+  "distinct_pitches": 26,
+  "gaps_over_4_semitones": [
+   [
+    "C#6",
+    "F#6",
+    5
+   ]
+  ],
+  "files_per_pitch_median": 6.0,
+  "envelope": {
+   "percussive": 132,
+   "sustained": 42,
+   "decaying": 56
+  },
+  "centroid_hz_median": 2761.0,
+  "level_db_median": -17.4,
+  "lead_silence_s_median": 0.005,
+  "attack_s_median": 0.149,
+  "duration_s_median": 0.5,
+  "flags": {
+   "dual_mono_files": 115,
+   "cut_off_ending": 184
+  },
+  "sfz_files": 0
+ },
+ "groups": {
+  "dry": {
+   "files": 46,
+   "errors": 0,
+   "minutes": 0.27,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.67,
+   "pitch_range": [
+    "G#3",
+    "F#5"
+   ],
+   "distinct_pitches": 10,
+   "gaps_over_4_semitones": [
+    [
+     "G#4",
+     "C#5",
+     5
+    ],
+    [
+     "C#5",
+     "F#5",
+     5
+    ]
+   ],
+   "files_per_pitch_median": 3.0,
+   "envelope": {
+    "percussive": 20,
+    "sustained": 23,
+    "decaying": 3
+   },
+   "centroid_hz_median": 3031.0,
+   "level_db_median": -15.9,
+   "lead_silence_s_median": 0.001,
+   "attack_s_median": 0.089,
+   "duration_s_median": 0.31,
+   "flags": {
+    "dual_mono_files": 44,
+    "cut_off_ending": 46
+   }
+  },
+  "high": {
+   "files": 46,
+   "errors": 0,
+   "minutes": 0.27,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.72,
+   "pitch_range": [
+    "G#4",
+    "F#6"
+   ],
+   "distinct_pitches": 12,
+   "gaps_over_4_semitones": [
+    [
+     "C#6",
+     "F#6",
+     5
+    ]
+   ],
+   "files_per_pitch_median": 2.0,
+   "envelope": {
+    "percussive": 40,
+    "sustained": 2,
+    "decaying": 4
+   },
+   "centroid_hz_median": 4767.0,
+   "level_db_median": -17.2,
+   "lead_silence_s_median": 0.003,
+   "attack_s_median": 0.066,
+   "duration_s_median": 0.304,
+   "flags": {
+    "dual_mono_files": 35,
+    "cut_off_ending": 46
+   }
+  },
+  "low": {
+   "files": 46,
+   "errors": 0,
+   "minutes": 0.27,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.83,
+   "pitch_range": [
+    "G#2",
+    "C#4"
+   ],
+   "distinct_pitches": 9,
+   "files_per_pitch_median": 4,
+   "envelope": {
+    "decaying": 4,
+    "percussive": 25,
+    "sustained": 17
+   },
+   "centroid_hz_median": 1017.0,
+   "level_db_median": -17.85,
+   "lead_silence_s_median": 0.008,
+   "attack_s_median": 0.114,
+   "duration_s_median": 0.31,
+   "flags": {
+    "dual_mono_files": 36,
+    "cut_off_ending": 46
+   }
+  },
+  "rev": {
+   "files": 46,
+   "errors": 0,
+   "minutes": 1.23,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.72,
+   "pitch_range": [
+    "G#3",
+    "F#5"
+   ],
+   "distinct_pitches": 11,
+   "gaps_over_4_semitones": [
+    [
+     "C#5",
+     "F#5",
+     5
+    ]
+   ],
+   "files_per_pitch_median": 2,
+   "envelope": {
+    "decaying": 5,
+    "percussive": 41
+   },
+   "centroid_hz_median": 2531.0,
+   "level_db_median": -42.75,
+   "lead_silence_s_median": 0.392,
+   "attack_s_median": 0.948,
+   "duration_s_median": 1.6,
+   "flags": {
+    "cut_off_ending": 46
+   }
+  },
+  "wet": {
+   "files": 46,
+   "errors": 0,
+   "minutes": 2.88,
+   "formats": [
+    "WAV"
+   ],
+   "subtypes": [
+    "PCM_24"
+   ],
+   "sample_rates": [
+    44100
+   ],
+   "channels": [
+    2
+   ],
+   "pitched_ratio": 0.72,
+   "pitch_range": [
+    "G#3",
+    "C5"
+   ],
+   "distinct_pitches": 9,
+   "files_per_pitch_median": 4,
+   "envelope": {
+    "decaying": 40,
+    "percussive": 6
+   },
+   "centroid_hz_median": 2803.0,
+   "level_db_median": -15.7,
+   "lead_silence_s_median": 0.001,
+   "attack_s_median": 0.154,
+   "duration_s_median": 3.71,
+   "flags": {}
+  }
+ }
+}

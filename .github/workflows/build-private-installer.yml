@@ -1,0 +1,159 @@
+# Builds the Catchy Player installer WITH THE SOUNDS INSIDE on this repo's free Actions minutes, and puts the result in the PRIVATE
+# release "catchy-player-private" of richid-stack/Game-Asset. It does the same job as Game-Asset's own "Catchy Player private build
+# (Windows)", for the days when Game-Asset has used up its monthly Actions minutes (this repo is public, so its minutes are free).
+#
+# What keeps the sounds private:
+#   - The installer is never kept as a run artifact (the artifacts of a public repo can be downloaded by anyone). It goes straight to
+#     the private release in Game-Asset, and nowhere else.
+#   - The sounds are fetched from Game-Asset with the secret GAME_ASSET_TOKEN, and the token is only handed to the steps that need it.
+#   - It refuses to run if Game-Asset is not private, or if the secret is missing, or if someone other than the owner starts it.
+#   - The run log shows counts and sizes only. Never add a step that lists sound or instrument names.
+#
+# One-time setup (the repo owner, on github.com):
+#   1. Settings (your account) > Developer settings > Personal access tokens > Fine-grained tokens > Generate new token.
+#      Resource owner: richid-stack. Repository access: Only select repositories > Game-Asset.
+#      Permissions: Repository permissions > Contents: Read and write (Metadata: Read-only comes with it). Pick an expiry date.
+#   2. In THIS repo: Settings > Secrets and variables > Actions > New repository secret.
+#      Name: GAME_ASSET_TOKEN   Secret: the token.
+# Then: Actions > "Catchy Player private installer" > Run workflow. It takes 15 to 30 minutes. The result is on Game-Asset >
+# Releases > catchy-player-private as Catchy-Player-private-windows-latest.zip (and a numbered copy of the run).
+name: Catchy Player private installer
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "Upload the installer to the private release catchy-player-private in Game-Asset (the only place it is kept)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: catchy-player-private-installer
+  cancel-in-progress: false
+
+env:
+  STORE_REPO: richid-stack/Game-Asset
+
+jobs:
+  build:
+    if: ${{ github.actor == github.repository_owner }}
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Stop unless the secret is set and the sound store is private
+        env:
+          GH_TOKEN: ${{ secrets.GAME_ASSET_TOKEN }}
+        run: |
+          if (-not $env:GH_TOKEN) { throw "The secret GAME_ASSET_TOKEN is not set in this repo (see the top of this workflow file)." }
+          $private = gh api "repos/$env:STORE_REPO" --jq .private
+          if ($LASTEXITCODE -ne 0) { throw "The token cannot read $env:STORE_REPO. Check its repository access and that it has not expired." }
+          if ($private -ne "true") { throw "$env:STORE_REPO is not private. This build holds restricted sounds and will not run." }
+          Write-Host "The sound store is private and the token works."
+
+      - name: Check out Catchy Player (this repo)
+        uses: actions/checkout@v4
+        with:
+          path: src
+          persist-credentials: false
+
+      - name: Check out the sounds (private repo)
+        uses: actions/checkout@v4
+        with:
+          repository: richid-stack/Game-Asset
+          token: ${{ secrets.GAME_ASSET_TOKEN }}
+          path: store
+          sparse-checkout: catchy-player
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install and test
+        working-directory: src/desktop
+        run: |
+          npm ci
+          npm test
+
+      - name: Put the sounds from the zips into one folder
+        working-directory: src/desktop
+        run: |
+          $bundle = Join-Path $env:RUNNER_TEMP "sounds-bundle"
+          New-Item -ItemType Directory -Force $bundle | Out-Null
+          $zips = Get-ChildItem (Join-Path $env:GITHUB_WORKSPACE "store/catchy-player/sounds") -Filter *.zip | Sort-Object Name
+          if (-not $zips) { throw "There are no sound zips in catchy-player/sounds of the sound store." }
+          $total = 0
+          foreach ($z in $zips) {
+            $n = node -e "console.log(require('./lib/pack').importZip(process.argv[1], process.argv[2]))" $z.FullName $bundle
+            $total += [int]$n
+          }
+          Write-Host "$($zips.Count) zips, $total files"
+          $summary = node -e "const l = require('./lib/pack').mergedLibrary([process.argv[1]]); console.log(l.songs.length + ' songs, ' + l.instruments.length + ' instrument sets'); if (!l.songs.length || !l.instruments.length) process.exit(1)" $bundle
+          Write-Host "The installer will hold: $summary"
+          "CATCHY_BUNDLE_SOUNDS=$bundle" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+      - name: Build the installer with the sounds inside
+        working-directory: src/desktop
+        run: npx electron-builder --win nsis --x64 --config electron-builder.config.js --publish never
+
+      - name: Install it the way a person would, then start it in test mode
+        working-directory: src/desktop
+        run: |
+          $setup = Get-ChildItem dist -Filter "Catchy-Player-Setup-*.exe" | Select-Object -First 1
+          Write-Host "Installing the installer ($([math]::Round($setup.Length / 1MB)) MB)"
+          Start-Process -FilePath $setup.FullName -ArgumentList "/S" -Wait
+          $exe = $null
+          for ($i = 0; $i -lt 30 -and -not $exe; $i++) {
+            $hit = Get-ChildItem $env:LOCALAPPDATA, $env:ProgramFiles -Recurse -Filter "Catchy Player.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($hit) { $exe = $hit.FullName } else { Start-Sleep -Seconds 2 }
+          }
+          if (-not $exe) { throw "The installer did not put Catchy Player.exe anywhere under AppData or Program Files." }
+          $env:CATCHY_USER_DATA = Join-Path $env:RUNNER_TEMP "catchy-userdata"
+          $env:CATCHY_SOUNDS = Join-Path $env:RUNNER_TEMP "catchy-sounds-empty"      # nothing added by hand: the sounds must come from the installer
+          $env:CATCHY_EXPECT_SOUNDS = "1"
+          $env:CATCHY_SELFTEST_OUT = Join-Path $env:RUNNER_TEMP "selftest.txt"
+          $p = Start-Process -FilePath $exe -ArgumentList "--selftest" -Wait -PassThru
+          if (Test-Path $env:CATCHY_SELFTEST_OUT) { Get-Content $env:CATCHY_SELFTEST_OUT } else { Write-Host "The test mode wrote no result." }   # checks and counts only, no names
+          Write-Host "Exit code: $($p.ExitCode)"
+          if (-not (Test-Path $env:CATCHY_SELFTEST_OUT) -or -not (Select-String -Path $env:CATCHY_SELFTEST_OUT -Pattern '"ok":true' -Quiet)) { throw "The installed app failed its self-test." }
+
+      - name: Pack the installer
+        run: |
+          $setup = Get-ChildItem src/desktop/dist -Filter "Catchy-Player-Setup-*.exe" | Select-Object -First 1
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item $setup.FullName out/
+          @(
+            "Catchy Player, with the sounds inside.",
+            "",
+            "1. Double-click $($setup.Name). It installs for you alone and starts by itself.",
+            "   If Windows says 'Windows protected your PC': More info, then Run anyway (the file is not signed).",
+            "2. Plug in the MIDI keyboard before you start the program.",
+            "3. Sounds you get later: File > Add sound zips.",
+            "",
+            "Private: the sounds are made from private sample packs. Do not share this file."
+          ) | Set-Content out/INSTALL.txt
+          Compress-Archive -Path out/* -DestinationPath Catchy-Player-private-windows.zip -CompressionLevel NoCompression
+          Write-Host "Zip: $([math]::Round((Get-Item Catchy-Player-private-windows.zip).Length / 1MB)) MB"
+
+      # No upload-artifact step on purpose: a public repo's artifacts are public. The only copy goes to the private release.
+      - name: Publish to the private release catchy-player-private in Game-Asset
+        if: ${{ inputs.publish_release }}
+        env:
+          GH_TOKEN: ${{ secrets.GAME_ASSET_TOKEN }}
+        run: |
+          gh release view catchy-player-private --repo $env:STORE_REPO *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create catchy-player-private --repo $env:STORE_REPO --title "catchy-player-private" --notes "PRIVATE Windows installers of Catchy Player with the sounds inside. Do not share."
+            if ($LASTEXITCODE -ne 0) { throw "Could not create the private release." }
+          }
+          Copy-Item Catchy-Player-private-windows.zip "Catchy-Player-private-windows-run$env:GITHUB_RUN_NUMBER.zip"
+          Copy-Item Catchy-Player-private-windows.zip "Catchy-Player-private-windows-latest.zip"
+          gh release upload catchy-player-private --repo $env:STORE_REPO "Catchy-Player-private-windows-run$env:GITHUB_RUN_NUMBER.zip" "Catchy-Player-private-windows-latest.zip" --clobber
+          if ($LASTEXITCODE -ne 0) { throw "The upload to the private release failed." }
+          Write-Host "Uploaded to the private release of $env:STORE_REPO."

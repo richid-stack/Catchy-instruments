@@ -83,7 +83,21 @@ Three routes, in order of effort:
    **Licence:** apart from Trap, these are sung vocals from commercial packs in the private tier. They are for private use and
    builds only; the pack licences must be cleared before any of it is sold or released. The safe routes for a product are 2 and 3.
 
-   Not done yet: chops cut from the long loops by onset detection, sung notes that can be played as a melody (pitched), and
-   textures made by resampling.
+   **Vocal chops: R&B, started.** Modern R&B does not put a singer on top of the beat; it cuts the voice into syllables and uses
+   them as texture in the gaps. The R&B all-in-one has a **Vocal chops** group for that: `instrument-builder/make_chops.py` cuts the
+   six dry 75 BPM, A# minor takes of the Jaded pack (the hook "Don't go" and five phrases and adlibs) at the dips between syllables
+   and at the changes of note, keeps the best 8 pitched pieces and a breath of each, and makes every chop five ways: **dry**, **low**
+   (an octave down, darkened), **high** (an octave up), **wet** (a dotted-eighth echo and a long dark room) and **reverse** swells
+   2 beats long that end on the beat. That is 46 chops on keys 36 to 81, and chop *n* is on the same key in every patch. The audio is
+   written to `datasets/research-private/derived-vocal-chops` (never in git); the spec and `manifest.json` (key, note, length, where
+   the first attack lands) are in `generated-instruments/rnb/chops/`.
+   The song "Night Drive" (`instrument-builder/song_rnb_modern.py`, `generated-instruments/rnb/songs/night-drive`) is built the way
+   the research says R&B is made (Output's R&B type-beat guide, RouteNote and MusicRadar on vocal textures): the beat first, then
+   chops, swells and echoes in the gaps, every chop on a tone of the chord under it, landing on the beat with a slight lay-back.
+   An earlier song with sung lines on top was rejected by the owner ("the vocals are just used to support the beat, in a dreamy and
+   choppy way") and removed.
+
+   Not done yet: chops for the other genres, sung notes that can be played as a melody (pitched, so a chop can follow any chord),
+   and textures made by resampling.
 2. **Sung or spoken parts recorded by the owner**, placed in the songs as their own stem.
 3. **A trained voice model** from the owner's own recordings: a separate project with its own data, consent and quality work.
