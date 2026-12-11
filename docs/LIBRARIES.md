@@ -91,11 +91,12 @@ Three routes, in order of effort:
    2 beats long that end on the beat. That is 46 chops on keys 36 to 81, and chop *n* is on the same key in every patch. The audio is
    written to `datasets/research-private/derived-vocal-chops` (never in git); the spec and `manifest.json` (key, note, length, where
    the first attack lands) are in `generated-instruments/rnb/chops/`.
-   The song "Night Drive" (`instrument-builder/song_rnb_modern.py`, `generated-instruments/rnb/songs/night-drive`) is built the way
-   the research says R&B is made (Output's R&B type-beat guide, RouteNote and MusicRadar on vocal textures): the beat first, then
-   chops, swells and echoes in the gaps, every chop on a tone of the chord under it, landing on the beat with a slight lay-back.
-   An earlier song with sung lines on top was rejected by the owner ("the vocals are just used to support the beat, in a dreamy and
-   choppy way") and removed.
+   Songs built on the chops ("Don't Go", then "Night Drive") were both rejected by the owner and removed: the owner wanted the beat
+   carried by a real-sounding guitar, like the reference beat they sent, not by vocal chops. The chops stay in the R&B all-in-one as
+   an instrument. The current R&B song is the guitar-led "Low Light" (`instrument-builder/song_rnb_guitar.py`,
+   `generated-instruments/rnb/songs/low-light`): 95 bpm, D minor, 64 bars, a one-cell hook over the chords, a played clean guitar taken
+   from the Afrobeat all-in-one, drums, 808 and bass from the R&B one. The owner found its guitar and beat poor too (2026-12-11); the
+   next try builds the beat from real guitar loops in the owner's packs and mixes it with plugins rendered headless in a DAW host.
 
    Not done yet: chops for the other genres, sung notes that can be played as a melody (pitched, so a chop can follow any chord),
    and textures made by resampling.

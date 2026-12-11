@@ -124,7 +124,9 @@ one sung vocal on each key with its lyric, key and tempo as the name, played to 
 Those packs are private tier, so it is for private use until the licences are cleared.
 
 **Chops, R&B: started.** The voice as modern R&B uses it, cut into syllables (dry, low, high, wet, reverse swells) and used as texture
-under the beat; the song "Night Drive" is built that way (see `docs/LIBRARIES.md`).
+under the beat. The songs built on them were rejected; the guitar-led R&B song "Low Light" replaced them and is being redone from
+real guitar loops (see `docs/LIBRARIES.md`). A DAW host (Ardour, LMMS, DawDreamer with VST3 plugins) was checked on 2026-12-11: it
+renders headless on a GitHub machine, so it can do the mixing stage.
 
 Next: chops for the other genres, pitched sung notes you can play as a melody, then the routes that are safe to sell: the owner's
 own recorded vocals as a song stem, and a trained voice model from the owner's recordings (a separate project with its own data,

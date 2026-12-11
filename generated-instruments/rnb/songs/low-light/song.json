@@ -1,0 +1,113 @@
+{
+ "title": "Low Light (working title)",
+ "genre": "R&B",
+ "bpm": 95.0,
+ "key": "D minor",
+ "bars": 64,
+ "seconds": 161.7,
+ "chords": {
+  "loop": [
+   "Dm9",
+   "Bbmaj9",
+   "Gm9",
+   "A7sus4",
+   "Dm9",
+   "Bbmaj9",
+   "Fmaj9",
+   "A7sus4"
+  ],
+  "bridge": [
+   "Gm9",
+   "A7sus4",
+   "Bbmaj9",
+   "Fmaj9",
+   "Gm9",
+   "A7sus4",
+   "Dm9",
+   "A7sus4"
+  ]
+ },
+ "sections": [
+  {
+   "name": "intro",
+   "bars": 16,
+   "first_bar": 1,
+   "start_s": 0.0
+  },
+  {
+   "name": "drop_1",
+   "bars": 8,
+   "first_bar": 17,
+   "start_s": 40.4
+  },
+  {
+   "name": "verse",
+   "bars": 8,
+   "first_bar": 25,
+   "start_s": 60.6
+  },
+  {
+   "name": "bridge",
+   "bars": 8,
+   "first_bar": 33,
+   "start_s": 80.8
+  },
+  {
+   "name": "drop_2",
+   "bars": 16,
+   "first_bar": 41,
+   "start_s": 101.1
+  },
+  {
+   "name": "outro",
+   "bars": 8,
+   "first_bar": 57,
+   "start_s": 141.5
+  }
+ ],
+ "parts": {
+  "808": {
+   "midi_channel": 1,
+   "part": "808",
+   "patch": "808.flawless",
+   "gain_db": -1.7
+  },
+  "bass": {
+   "midi_channel": 2,
+   "part": "Bass",
+   "patch": "bass.finger_slide",
+   "gain_db": -1.1
+  },
+  "guitar": {
+   "midi_channel": 3,
+   "part": "Guitar",
+   "patch": "ll.guitar",
+   "gain_db": -7.0
+  },
+  "lead": {
+   "midi_channel": 4,
+   "part": "Lead",
+   "patch": "ll.lead",
+   "gain_db": -8.5
+  },
+  "stabs": {
+   "midi_channel": 5,
+   "part": "Stabs",
+   "patch": "ll.stabs",
+   "gain_db": -10.0
+  },
+  "harmony": {
+   "midi_channel": 6,
+   "part": "Harmony",
+   "patch": "ll.harmony",
+   "gain_db": -10.0
+  },
+  "drums": {
+   "midi_channel": 10,
+   "part": "Drums",
+   "patch": "drums.kit",
+   "gain_db": 0.0
+  }
+ },
+ "lead_notes": 269
+}
