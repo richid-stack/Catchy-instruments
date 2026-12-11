@@ -1,0 +1,51 @@
+name: DAW check (throwaway)
+
+# A test only: does a DAW and a real VST3 synth render sound on a GitHub machine?
+# Nothing is published, uploaded or kept; the log shows versions and levels only.
+on:
+  push:
+    branches: [daw-check]
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Install the DAWs and the Python plugin host
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ardour lmms fluidsynth xvfb
+          python3 -m venv /tmp/v && /tmp/v/bin/pip install -q dawdreamer pedalboard numpy soundfile
+          ardour8-lua --help | head -1 || true
+          lmms --version 2>&1 | head -1 || true
+          /tmp/v/bin/python -c "import dawdreamer, pedalboard; print('dawdreamer', dawdreamer.__version__ if hasattr(dawdreamer,'__version__') else 'ok'); print('pedalboard', pedalboard.__version__)"
+          df -h / | tail -1; nproc; free -g | head -2
+      - name: Get a free VST3 synth (Surge XT) from its GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view -R surge-synthesizer/releases-xt --json tagName,assets --jq '.tagName, (.assets[].name)' | head -40
+          gh release download -R surge-synthesizer/releases-xt --pattern '*linux*x64*.deb' --dir /tmp/surge || gh release download -R surge-synthesizer/releases-xt --pattern '*inux*.deb' --dir /tmp/surge
+          ls -la /tmp/surge
+          sudo apt-get install -y /tmp/surge/*.deb || sudo dpkg -i /tmp/surge/*.deb
+          find / -iname "*Surge*XT*.vst3" -maxdepth 6 2>/dev/null | head
+      - name: Render a note through the VST3 synth with DawDreamer
+        run: |
+          VST=$(find / -iname "Surge XT.vst3" -maxdepth 6 2>/dev/null | head -1)
+          echo "plugin: $VST"
+          xvfb-run -a /tmp/v/bin/python - "$VST" <<'PY'
+          import sys, numpy as np, dawdreamer as daw
+          eng = daw.RenderEngine(44100, 512)
+          synth = eng.make_plugin_processor("surge", sys.argv[1])
+          print("parameters:", synth.get_plugin_parameter_size())
+          for n, v in ((57, 100), (60, 90), (64, 90), (67, 90)):
+              synth.add_midi_note(n, v, 0.0, 2.5)
+          eng.load_graph([(synth, [])])
+          eng.render(4.0)
+          a = eng.get_audio()
+          print("shape", a.shape, "peak", float(np.abs(a).max()), "rms", float(np.sqrt((a**2).mean())))
+          assert np.abs(a).max() > 0.01, "silent"
+          print("OK: a real VST3 synth rendered audio headless")
+          PY
