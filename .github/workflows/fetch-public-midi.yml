@@ -1,0 +1,40 @@
+# Fetches MIDI files of public-domain pieces (Mutopia Project editions only) on a GitHub runner, because the Claude sandbox cannot reach those sites.
+# The files come back as the artifact "midi" (kept 3 days); nothing is committed. Use: compose --midi <file> --title "..." in instrument-builder/playing_video.py.
+name: Fetch public-domain MIDI
+
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: "MIDI file URLs on https://www.ibiblio.org/mutopia/ (public domain or CC0 editions), separated by spaces"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Download and check
+        env:
+          URLS: ${{ inputs.urls }}
+        run: |
+          mkdir out
+          for u in $URLS; do
+            case "$u" in
+              https://www.ibiblio.org/mutopia/ftp/*.mid) ;;
+              *) echo "not on the list of sources: $u"; exit 1 ;;
+            esac
+            f="out/$(basename "$u")"
+            curl -fsSL --max-filesize 5000000 -o "$f" "$u"
+            if [ "$(head -c4 "$f")" != "MThd" ]; then echo "not a MIDI file: $u"; exit 1; fi
+          done
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: midi
+          path: out
+          retention-days: 3
