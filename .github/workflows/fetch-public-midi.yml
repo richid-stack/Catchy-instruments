@@ -1,5 +1,5 @@
 # Fetches MIDI files of public-domain pieces (Mutopia Project editions only) on a GitHub runner, because the Claude sandbox cannot reach those sites.
-# The files come back as the artifact "midi" (kept 3 days); nothing is committed. Use: compose --midi <file> --title "..." in instrument-builder/playing_video.py.
+# The files are put on the branch midi-fetch (replaced every run; the sandbox cannot download Actions artifacts). Use: compose --midi <file> --title "..." in instrument-builder/playing_video.py.
 name: Fetch public-domain MIDI
 
 on:
@@ -11,13 +11,14 @@ on:
         required: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   fetch:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
+      - uses: actions/checkout@v4
       - name: Download and check
         env:
           URLS: ${{ inputs.urls }}
@@ -33,8 +34,11 @@ jobs:
             if [ "$(head -c4 "$f")" != "MThd" ]; then echo "not a MIDI file: $u"; exit 1; fi
           done
           ls -l out
-      - uses: actions/upload-artifact@v4
-        with:
-          name: midi
-          path: out
-          retention-days: 3
+      - name: Put the files on the branch midi-fetch
+        run: |
+          git config user.name "midi-fetch"; git config user.email "noreply@github.com"
+          git checkout --orphan midi-fetch
+          git rm -rf --cached . >/dev/null 2>&1 || true
+          git add -f out
+          git commit -q -m "Fetched MIDI files"
+          git push -f origin midi-fetch
