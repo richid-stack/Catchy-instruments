@@ -381,7 +381,7 @@ def from_midi(path, title, slug, subtitle="", split=60, humanize=True, chords=Tr
         t = n.time / speed + shift
         dur = (min(n.dur, (end - n.time) if end is not None else n.dur)) / speed
         jitter = rnd.uniform(-0.006, 0.006) if humanize else 0.0
-        vel = n.vel
+        vel = 0 if (humanize and flat) else n.vel                     # flat dynamics are replaced below by melody over accompaniment
         hand = None if by_channel is None else ("R" if n.channel == by_channel else "L")
         if humanize:
             vel += rnd.randint(-3, 3)
@@ -392,7 +392,7 @@ def from_midi(path, title, slug, subtitle="", split=60, humanize=True, chords=Tr
     rebalance_hands(notes)
     for n in notes:
         if humanize and flat:
-            n["vel"] += (70 if n["hand"] == "R" else 52) - 90 + (4 if n["key"] < 52 else 0)
+            n["vel"] += (72 if n["hand"] == "R" else 54) + (4 if n["key"] < 52 else 0)
         n["vel"] = int(max(30, min(120, n["vel"])))
     pedal, state = [], 0
     for tick, kind, ch, a, b in midi["events"]:
