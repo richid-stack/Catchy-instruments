@@ -1,4 +1,4 @@
-# Fetches MIDI files of public-domain pieces (Mutopia Project editions only) on a GitHub runner, because the Claude sandbox cannot reach those sites.
+# Fetches MIDI files of public-domain pieces (Mutopia Project editions only; zips of MIDI files are unpacked) on a GitHub runner, because the Claude sandbox cannot reach those sites.
 # The files are put on the branch midi-fetch (replaced every run; the sandbox cannot download Actions artifacts). Use: compose --midi <file> --title "..." in instrument-builder/playing_video.py.
 name: Fetch public-domain MIDI
 
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       urls:
-        description: "MIDI file URLs on https://www.ibiblio.org/mutopia/ (public domain or CC0 editions), separated by spaces"
+        description: "MIDI (or zip of MIDI) file URLs on ibiblio.org/mutopia or mutopiaproject.org (Mutopia Project editions), separated by spaces"
         type: string
         required: true
 
@@ -23,15 +23,21 @@ jobs:
         env:
           URLS: ${{ inputs.urls }}
         run: |
-          mkdir out
+          mkdir out tmp
           for u in $URLS; do
             case "$u" in
-              https://www.ibiblio.org/mutopia/ftp/*.mid) ;;
+              https://www.ibiblio.org/mutopia/ftp/*.mid | https://www.mutopiaproject.org/ftp/*.mid | https://www.ibiblio.org/mutopia/ftp/*.zip | https://www.mutopiaproject.org/ftp/*.zip) ;;
               *) echo "not on the list of sources: $u"; exit 1 ;;
             esac
-            f="out/$(basename "$u")"
+            f="tmp/$(basename "$u")"
             curl -fsSL --max-filesize 5000000 -o "$f" "$u"
-            if [ "$(head -c4 "$f")" != "MThd" ]; then echo "not a MIDI file: $u"; exit 1; fi
+            case "$f" in
+              *.zip) unzip -j -o "$f" '*.mid' -d out ;;
+              *) mv "$f" out/ ;;
+            esac
+          done
+          for f in out/*; do
+            if [ "$(head -c4 "$f")" != "MThd" ]; then echo "not a MIDI file: $f"; exit 1; fi
           done
           ls -l out
       - name: Put the files on the branch midi-fetch
