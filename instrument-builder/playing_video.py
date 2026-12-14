@@ -2,7 +2,8 @@
 """A playing video: a short piece played on one of our instruments, shown the way "falling keys" clips show it: coloured bars drop onto a
 large keyboard and two hands play it, inside the Catchy Player's own interface.
 
-    python3 -I instrument-builder/playing_video.py compose --out <folder>
+    python3 -I instrument-builder/playing_video.py compose --out <folder> [--piece slow-summer|sunday-light]
+    python3 -I instrument-builder/playing_video.py compose --out <folder> --midi <file.mid> --title "<name>" [--subtitle "<composer>"]
         -> perf.json (every note in seconds, the pedal, the chords) and slow-summer.mid (the same piece, straight in time, for a DAW)
     python3 -I instrument-builder/playing_video.py audio --perf <folder>/perf.json --instrument <instrument.private.json> --datasets datasets
         -> audio.wav (the piece played by the instrument, mastered to -14 LUFS) and the scope data of every video frame, added to perf.json
@@ -224,6 +225,137 @@ def compose_sunday_light():
 PIECES = {"slow-summer": compose_slow_summer, "sunday-light": compose_sunday_light}
 
 
+# ---------------------------------------------------------------------------------------------------------------- any piece, from a MIDI file
+NAMES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"]
+SHAPES = {"": (0, 4, 7), "m": (0, 3, 7), "7": (0, 4, 7, 10), "maj7": (0, 4, 7, 11), "m7": (0, 3, 7, 10), "sus4": (0, 5, 7), "add9": (0, 2, 4, 7), "dim": (0, 3, 6)}
+
+
+def name_chord(weights, bass_pc):
+    """The chord that best explains the pitch classes sounding in a window (weights: 12 numbers), or "" when nothing explains them well."""
+    total = sum(weights)
+    if total <= 0:
+        return ""
+    best, best_score = "", 0.0
+    for root in range(12):
+        for suffix, shape in SHAPES.items():
+            tones = {(root + i) % 12 for i in shape}
+            covered = sum(weights[pc] for pc in tones)
+            other = total - covered
+            missing = sum(1 for pc in tones if weights[pc] < 0.05 * total)
+            score = covered - 0.6 * other - 0.12 * total * missing + (0.25 * total if root == bass_pc else 0.0)
+            if score > best_score and covered / total >= 0.72:
+                best, best_score = NAMES[root] + suffix, score
+    return best
+
+
+def white_span(lo, hi, least=22):
+    """A keyboard from a white key to a white key that holds lo..hi with a little room, at least `least` white keys wide."""
+    black = (1, 3, 6, 8, 10)
+    lo -= 1
+    hi += 1
+    while lo % 12 in black:
+        lo -= 1
+    while hi % 12 in black:
+        hi += 1
+    def whites(a, b):
+        return sum(1 for k in range(a, b + 1) if k % 12 not in black)
+    flip = 0
+    while whites(lo, hi) < least:
+        if flip % 2 == 0 and hi < 107:
+            hi += 1
+            while hi % 12 in black:
+                hi += 1
+        elif lo > 24:
+            lo -= 1
+            while lo % 12 in black:
+                lo -= 1
+        flip += 1
+    return lo, hi
+
+
+def assign_hands(notes, split=60):
+    """Which hand plays each note. Clearly low notes are the left hand's and clearly high ones the right's; the notes around `split` go to the
+    hand that was playing nearest to them a moment ago, so a left hand that reaches up past middle C is not handed to the right."""
+    last = {"L": (None, -9.0), "R": (None, -9.0)}
+    for n in sorted(notes, key=lambda x: (x["t"], x["key"])):
+        if n["key"] >= split + 5:
+            h = "R"
+        elif n["key"] <= split - 6:
+            h = "L"
+        else:
+            dist = {}
+            for side, (key, t) in last.items():
+                dist[side] = abs(n["key"] - key) if key is not None and n["t"] - t < 1.5 else None
+            if dist["L"] is None and dist["R"] is None or dist["L"] == dist["R"]:
+                h = "R" if n["key"] >= split else "L"
+            elif dist["L"] is None:
+                h = "R"
+            elif dist["R"] is None:
+                h = "L"
+            else:
+                h = "L" if dist["L"] < dist["R"] else "R"
+        n["hand"] = h
+        last[h] = (n["key"], n["t"])
+    return notes
+
+
+def from_midi(path, title, slug, subtitle="", split=60, humanize=True, chords=True):
+    """Turns a MIDI file into a performance for the video: the right hand plays the notes from `split` (middle C) up, the left hand the rest.
+    The pedal is the file's own sustain pedal (CC 64). A little unevenness (a few milliseconds, a few steps of velocity) is added from a fixed seed
+    unless humanize is off, because a MIDI file made from a score is exactly in time and the picture of two hands playing it looks stiff."""
+    from sampler.midi import read_midi, notes_from_midi, _tick_to_seconds
+    midi = read_midi(path)
+    to_s = _tick_to_seconds(midi["ppq"], midi["tempos"])
+    raw = notes_from_midi(midi, pedal=False)
+    if not raw:
+        raise ValueError("the MIDI file has no notes")
+    first = raw[0].time
+    shift = LEAD_IN_S - first
+    rnd = random.Random(7)
+    bpm = 60e6 / midi["tempos"][0][1]
+    notes = []
+    for n in raw:
+        jitter = rnd.uniform(-0.006, 0.006) if humanize else 0.0
+        vel = n.vel + (rnd.randint(-3, 3) if humanize else 0)
+        t0 = max(0.05, n.time + shift + jitter)
+        notes.append({"t": round(t0, 4), "dur": round(max(0.12, n.dur - 0.02), 4), "key": n.key, "vel": int(max(30, min(120, vel))),
+                      "hand": "R" if n.key >= split else "L", "beat": round(n.time * bpm / 60.0, 3), "beats": round(n.dur * bpm / 60.0, 3)})
+    assign_hands(notes, split)
+    pedal, state = [], 0
+    for tick, kind, ch, a, b in midi["events"]:
+        if kind == "cc" and a == 64:
+            v = 127 if b >= 64 else 0
+            if v != state:
+                pedal.append((round(max(0.03, to_s(tick) + shift), 4), v))
+                state = v
+    last_end = max(n["t"] + n["dur"] for n in notes)
+    if state:
+        pedal.append((round(last_end + 1.0, 4), 0))
+    out = []
+    if chords:
+        win = 2 * 60.0 / bpm
+        t = notes[0]["t"]
+        while t < last_end:
+            w, bass = [0.0] * 12, None
+            for n in notes:
+                a, b = max(n["t"], t), min(n["t"] + n["dur"], t + win)
+                if b > a:
+                    w[n["key"] % 12] += (b - a) * (1.0 + n["vel"] / 127.0)
+                    if n["t"] >= t - 0.001 and (bass is None or n["key"] < bass):
+                        bass = n["key"]
+            name = name_chord(w, (bass if bass is not None else 0) % 12)
+            if name:
+                if out and out[-1]["name"] == name and abs(out[-1]["t1"] - t) < 1e-3:
+                    out[-1]["t1"] = round(t + win, 3)
+                else:
+                    out.append({"t0": round(t, 3), "t1": round(t + win, 3), "name": name})
+            t += win
+    lo, hi = white_span(min(n["key"] for n in notes), max(n["key"] for n in notes))
+    notes.sort(key=lambda n: (n["t"], n["key"]))
+    return {"slug": slug, "title": title, "subtitle": subtitle, "bpm": round(bpm, 2), "fps": FPS, "patch": PATCH, "range": [lo, hi], "lead_in": LEAD_IN_S,
+            "duration": round(last_end + TAIL_S, 3), "tail": TAIL_S, "notes": notes, "pedal": pedal, "chords": out}
+
+
 def write_midi_file(perf, path):
     """The same notes straight in time (no breathing, no jitter), for a DAW."""
     from sampler.midi import write_midi
@@ -291,10 +423,17 @@ def scope_frames(audio, sr, fps, count):
 
 def cmd_compose(a):
     os.makedirs(a.out, exist_ok=True)
-    perf = PIECES[a.piece]()
+    if a.midi:
+        if not a.title:
+            raise SystemExit("--title is needed with --midi")
+        slug = "".join(c if c.isalnum() else "-" for c in a.title.lower()).strip("-")
+        perf = from_midi(a.midi, a.title, slug, subtitle=a.subtitle, split=a.split, humanize=not a.exact, chords=not a.no_chords)
+    else:
+        perf = PIECES[a.piece]()
     with open(os.path.join(a.out, "perf.json"), "w", encoding="utf-8") as f:
         json.dump(perf, f)
-    write_midi_file(perf, os.path.join(a.out, perf["slug"] + ".mid"))
+    if "pedal_beats" in perf:                    # our own pieces also come as a MIDI file for a DAW; a piece that came from a MIDI file already has one
+        write_midi_file(perf, os.path.join(a.out, perf["slug"] + ".mid"))
     print(f"{len(perf['notes'])} notes, {perf['duration']} s -> {a.out}")
 
 
@@ -331,6 +470,12 @@ def main():
     c = sub.add_parser("compose")
     c.add_argument("--out", required=True)
     c.add_argument("--piece", default="slow-summer", choices=sorted(PIECES))
+    c.add_argument("--midi", help="play this MIDI file instead of one of our own pieces (needs --title)")
+    c.add_argument("--title", default="")
+    c.add_argument("--subtitle", default="", help="the line under the title, e.g. the composer; default: an original piece")
+    c.add_argument("--split", type=int, default=60, help="the key from which up the right hand plays (60 = middle C)")
+    c.add_argument("--exact", action="store_true", help="play exactly as written, without the little unevenness")
+    c.add_argument("--no-chords", action="store_true", help="do not show chord names")
     u = sub.add_parser("audio")
     u.add_argument("--perf", required=True)
     u.add_argument("--instrument", required=True)

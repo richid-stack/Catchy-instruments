@@ -124,6 +124,71 @@ class SundayLightTests(PieceTests, unittest.TestCase):
         self.assertLessEqual(top, self.perf["range"][1] - 2)
 
 
+class ImportTests(unittest.TestCase):
+    """Any piece can be played from a MIDI file; our own pieces make a fair test, because we know which hand plays what."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.dir = tempfile.TemporaryDirectory()
+        cls.truth = pv.compose_sunday_light()
+        path = Path(cls.dir.name) / "x.mid"
+        pv.write_midi_file(cls.truth, str(path))
+        cls.imp = pv.from_midi(str(path), "Round trip", "round-trip", subtitle="a test")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.dir.cleanup()
+
+    def test_every_note_and_the_pedal_come_through(self):
+        self.assertEqual(len(self.imp["notes"]), len(self.truth["notes"]))
+        self.assertEqual(len(self.imp["pedal"]), len(self.truth["pedal"]))
+        self.assertAlmostEqual(self.imp["bpm"], 72.0, places=1)
+        self.assertEqual((self.imp["title"], self.imp["subtitle"]), ("Round trip", "a test"))
+
+    def test_the_hands_are_told_apart_even_where_the_left_reaches_past_middle_c(self):
+        truth = {(round(n["beat"], 2), n["key"]): n["hand"] for n in self.truth["notes"]}
+        same = sum(1 for n in self.imp["notes"] if truth.get((round(n["beat"], 2), n["key"])) == n["hand"])
+        self.assertGreaterEqual(same / len(self.imp["notes"]), 0.98)
+
+    def test_the_first_note_comes_after_the_lead_in(self):
+        self.assertAlmostEqual(min(n["t"] for n in self.imp["notes"]), pv.LEAD_IN_S, delta=0.02)
+
+    def test_the_keyboard_holds_every_note_and_starts_and_ends_on_white_keys(self):
+        lo, hi = self.imp["range"]
+        self.assertTrue(all(lo < n["key"] < hi for n in self.imp["notes"]))
+        self.assertNotIn(lo % 12, (1, 3, 6, 8, 10))
+        self.assertNotIn(hi % 12, (1, 3, 6, 8, 10))
+        self.assertGreaterEqual(sum(1 for k in range(lo, hi + 1) if k % 12 not in (1, 3, 6, 8, 10)), 22)
+
+    def test_it_is_the_same_every_time_and_exact_when_asked(self):
+        again = pv.from_midi(str(Path(self.dir.name) / "x.mid"), "Round trip", "round-trip", subtitle="a test")
+        self.assertEqual(json.dumps(again, sort_keys=True), json.dumps(self.imp, sort_keys=True))
+        exact = pv.from_midi(str(Path(self.dir.name) / "x.mid"), "Round trip", "round-trip", humanize=False)
+        beats = {round(n["beat"], 2) for n in exact["notes"]}
+        self.assertTrue(all(abs(n["t"] - pv.LEAD_IN_S - n["beat"] * 60 / 72) < 0.02 for n in exact["notes"] if n["beat"] in beats and n["beat"] < 1))
+
+    def test_the_chords_are_named_from_what_is_sounding(self):
+        w = [0.0] * 12
+        for pc in (0, 4, 7):
+            w[pc] = 1.0
+        self.assertEqual(pv.name_chord(w, 0), "C")
+        w = [0.0] * 12
+        for pc in (9, 0, 4, 7):
+            w[pc] = 1.0
+        self.assertEqual(pv.name_chord(w, 9), "Am7")
+        self.assertEqual(pv.name_chord([0.0] * 12, 0), "")
+        self.assertEqual(pv.name_chord([1.0] * 12, 0), "")           # everything at once says nothing
+        names = [c["name"] for c in self.imp["chords"]]
+        self.assertGreaterEqual(sum(1 for n in names if n[0] in "CEAFG"), len(names) - 1)
+
+    def test_a_file_with_no_notes_is_refused(self):
+        from sampler.midi import write_midi
+        empty = Path(self.dir.name) / "empty.mid"
+        write_midi(str(empty), [], bpm=100.0)
+        with self.assertRaises(ValueError):
+            pv.from_midi(str(empty), "x", "x")
+
+
 class ScopeTests(unittest.TestCase):
     def test_the_scope_follows_a_tone_and_falls_after_it(self):
         sr = 44100

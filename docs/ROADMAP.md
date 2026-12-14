@@ -166,8 +166,9 @@ and the same engine that plays in the app renders the audio. It looks live; it i
 
 Pieces to reuse for more clips: `compose` (any note list with hand, pedal and chord labels), `audio` (any instrument patch from the all-ins),
 `stage.js` (bars, keyboard, hands, chord label, title card) and `capture.js` (frames to MP4). The owner wants photoreal hands later (a 3D scan from photos of their own right hand, mirrored for the left, or real filmed hands once they have a keyboard) and a
-"learn piano" series (finger numbers, slow tempo, loops, chord names). Known pieces: public-domain ones from proper scores, others only from a MIDI or score the
-owner supplies. Next steps for a real content pipeline:
+"learn piano" series (finger numbers, slow tempo, loops, chord names). Any piece can be played from a MIDI file (`compose --midi file.mid --title ... --subtitle ...`: hands told apart by pitch and by which hand was nearby,
+the file's own sustain pedal, chord names worked out from what is sounding). Known pieces: public-domain ones from proper scores, others only from a MIDI file the
+owner supplies (a picture of a score would mean typing the notes out, which is not done for a modern copyrighted piece). Next steps for a real content pipeline:
 more pieces and instruments (guitar and drums need their own stage), a GitHub Actions workflow once the private sound packs can be reached
 from a runner (the runner has ffmpeg and Chromium; the sounds are the part that needs the private-token route), and captions per clip.
 The sounds come from private packs, so the clips are for the owner's own use until the sample licences are cleared.

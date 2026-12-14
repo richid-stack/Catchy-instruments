@@ -315,7 +315,7 @@
       g.fillStyle = "rgba(15,15,17,.72)"; g.beginPath(); g.roundRect(W / 2 - 330, 330, 660, 210, 24); g.fill();
       g.fillStyle = C.text; g.font = "600 70px Sora, sans-serif"; g.fillText(P.title, W / 2, 425);
       g.fillStyle = C.pink2; g.font = "600 24px Inter, sans-serif"; g.fillText("PLAYED ON " + (P.sound || "FELT GRAND").toUpperCase() + " IN CATCHY PLAYER", W / 2, 480);
-      g.fillStyle = C.dim; g.font = "500 22px Inter, sans-serif"; g.fillText("an original piece", W / 2, 516);
+      g.fillStyle = C.dim; g.font = "500 22px Inter, sans-serif"; g.fillText(P.subtitle || "an original piece", W / 2, 516);
       g.restore();
     }
   }
