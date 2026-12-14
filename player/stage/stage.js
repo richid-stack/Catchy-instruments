@@ -237,7 +237,9 @@
         const nx = xOf(n.key), dist = Math.abs(nx - kx), limit = (thumb ? 1.7 : 2.2) * kw;
         let reach = smooth((t - (n.t - 0.3)) / 0.22) * (1 - smooth((t - (n.t + n.dur - 0.01)) / 0.09));
         if (dist > limit) reach *= Math.max(0, 1 - (dist - limit) / (1.2 * kw));           // a finger does not stretch across the keyboard: it lets go
-        tx = lerp(tx, nx, reach);
+        // a finger leans only a little (a real one comes straight down from its knuckle, the hand does the moving): at most 0.7 key sideways, the thumb 1.0
+        const lat = clamp(nx - kx, -(thumb ? 1.0 : 0.7) * kw, (thumb ? 1.0 : 0.7) * kw);
+        tx = lerp(tx, kx + lat, reach);
         press = pressOf(n, t) * (reach > 0.5 ? 1 : reach * 2); lift = liftOf(n, t);
         ty = lerp(ty, yPress + (thumb ? kw * 0.65 : name === "pinky" ? kw * 0.3 : 0), Math.max(press, reach * 0.6));
         ty -= lift * 16;
@@ -260,8 +262,11 @@
       g.fillStyle = "rgba(255,244,236,.82)"; g.beginPath();
       g.ellipse(tip[0], tip[1] + kw * 0.14, kw * 0.21, kw * 0.27, 0, 0, Math.PI * 2); g.fill();
       g.strokeStyle = "rgba(110,62,44,.26)"; g.lineWidth = 2;
-      const midx = lerp(fg.kx, fg.tx, 0.5), midy = lerp(fg.ky, fg.ty, 0.5);
-      g.beginPath(); g.moveTo(midx - kw * 0.2, midy); g.lineTo(midx + kw * 0.2, midy); g.stroke();
+      // the two creases of the finger's joints (the knuckle nearest the palm is under the palm)
+      for (const u of [0.42, 0.74]) {
+        const mx = lerp(fg.kx, fg.tx, u), my = lerp(fg.ky, fg.ty, u), hw = lerp(fg.f.w0, fg.f.w1, u) * kw * 0.30;
+        g.beginPath(); g.moveTo(mx - hw, my); g.quadraticCurveTo(mx, my + kw * 0.05, mx + hw, my); g.stroke();
+      }
     };
     // fingers first, then the palm over their bases, then the thumb
     const long = fingers.filter((f) => !f.thumb).sort((a, b) => b.f.len - a.f.len);

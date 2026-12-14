@@ -155,14 +155,19 @@ non-audio tests but has no audio device.
 
 ## 8. Playing videos (social content)
 
-**First one is done: "Slow Summer"** (`instrument-builder/playing_video.py`, `player/stage/`). A short original piece played on Felt Grand,
+**Two are done: "Slow Summer" and, written after the owner asked for more catchy, nostalgic and soulful, "Sunday Light"** (a one-minute hook piece: a repeating
+long-short hook, a lift in thirds, a bittersweet F minor, then home; `compose --piece sunday-light`). The hands were redrawn after the first video, because
+fingers that leaned like rods looked broken: a finger now comes straight down from its knuckle, with joint creases, and the hand does the moving. The first one is
+**"Slow Summer"** (`instrument-builder/playing_video.py`, `player/stage/`). A short original piece played on Felt Grand,
 shown the way "falling keys" clips are shown: coloured bars fall onto a large keyboard and two hands play it, inside the Catchy Player's
 own interface (the real page in a headless browser: header, artwork, scope, knobs and the keys of the app all move with the music).
 1080 x 1920, 30 fps, 38 s, mastered to -14 LUFS. It is made frame by frame (not recorded in real time), so it is the same every time,
 and the same engine that plays in the app renders the audio. It looks live; it is not a live stream.
 
 Pieces to reuse for more clips: `compose` (any note list with hand, pedal and chord labels), `audio` (any instrument patch from the all-ins),
-`stage.js` (bars, keyboard, hands, chord label, title card) and `capture.js` (frames to MP4). Next steps for a real content pipeline:
+`stage.js` (bars, keyboard, hands, chord label, title card) and `capture.js` (frames to MP4). The owner wants photoreal hands later (a 3D scan from photos of their own right hand, mirrored for the left, or real filmed hands once they have a keyboard) and a
+"learn piano" series (finger numbers, slow tempo, loops, chord names). Known pieces: public-domain ones from proper scores, others only from a MIDI or score the
+owner supplies. Next steps for a real content pipeline:
 more pieces and instruments (guitar and drums need their own stage), a GitHub Actions workflow once the private sound packs can be reached
 from a runner (the runner has ffmpeg and Chromium; the sounds are the part that needs the private-token route), and captions per clip.
 The sounds come from private packs, so the clips are for the owner's own use until the sample licences are cleared.

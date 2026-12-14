@@ -29,14 +29,69 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "audio-engine"))
 
-BPM = 72.0
 FPS = 30
 LEAD_IN_S = 1.3                     # bars are already falling before the first sound
 TAIL_S = 3.2                        # the last chord rings out while the hands rest
-KEY_LO, KEY_HI = 45, 81             # the big keyboard: A2 to A5 (22 white keys)
-TITLE = "Slow Summer"
+KEY_LO, KEY_HI = 45, 81             # the big keyboard of Slow Summer: A2 to A5 (22 white keys)
 PATCH = "keys.felt_grand"
 
+
+def rubato(total_beats, bpm, ritard=0.55):
+    """Seconds at the start of every 1/96 beat: a slow breathing of the tempo and a slow-down in the last bar."""
+    step = 1.0 / 96
+    t, out = 0.0, [0.0]
+    for i in range(int(total_beats * 96) + 96):
+        b = i * step
+        k = 1.0 + 0.025 * math.sin(2 * math.pi * b / 8.0)
+        if b > total_beats - 4:
+            k *= 1.0 + ritard * ((b - (total_beats - 4)) / 4.0) ** 2
+        t += (60.0 / bpm) * k * step
+        out.append(t)
+    return out
+
+
+class Player:
+    """Plays a piece: turns beats into seconds (with the breathing of the tempo) and adds a little human unevenness from a fixed seed."""
+
+    def __init__(self, bpm, total_beats, seed=7, ritard=0.55):
+        self.rnd = random.Random(seed)
+        self.table = rubato(total_beats, bpm, ritard)
+        self.notes = []
+
+    def sec(self, beat):
+        x = beat * 96
+        i = max(0, min(int(x), len(self.table) - 2))
+        return LEAD_IN_S + self.table[i] + (self.table[i + 1] - self.table[i]) * (x - i)
+
+    def add(self, beat, dur, key, vel, hand, spread):
+        jitter = self.rnd.uniform(-spread, spread)
+        t0 = max(0.05, self.sec(beat) + jitter)
+        t1 = self.sec(beat + dur)
+        self.notes.append({"t": round(t0, 4), "dur": round(max(0.12, t1 - t0 - 0.02), 4), "key": key,
+                           "vel": int(max(30, min(120, vel + self.rnd.randint(-4, 4)))), "hand": hand, "beat": round(beat, 3), "beats": dur})
+
+    def finish(self, slug, title, bpm, key_range, chords, pedal_beats, total_beats, tail=TAIL_S):
+        """chords: [(beat, name)]; pedal_beats: the beats where the pedal is let go and pressed again (the first one only presses)."""
+        notes = self.notes
+        last_end = max(n["t"] + n["dur"] for n in notes)
+        pedal = []
+        for i, b in enumerate(pedal_beats):
+            if i:
+                pedal.append((round(self.sec(b) - 0.07, 4), 0))
+            pedal.append((round(self.sec(b) + 0.03, 4), 127))
+        pedal.append((round(last_end + 1.6, 4), 0))
+        out = []
+        for i, (b, name) in enumerate(chords):
+            t1 = self.sec(chords[i + 1][0]) if i + 1 < len(chords) else last_end + 1.6
+            out.append({"t0": round(self.sec(b), 3), "t1": round(t1, 3), "name": name})
+        notes.sort(key=lambda n: (n["t"], n["key"]))
+        return {"slug": slug, "title": title, "bpm": bpm, "fps": FPS, "patch": PATCH, "range": list(key_range), "lead_in": LEAD_IN_S,
+                "duration": round(last_end + tail, 3), "tail": tail, "notes": notes, "pedal": pedal, "chords": out,
+                "pedal_beats": list(pedal_beats), "total_beats": total_beats}
+
+
+# ---------------------------------------------------------------------------------------------------------------- Slow Summer
+SS_BPM = 72.0
 # chord name, bass root, fifth, third (all within one hand's five fingers: root to fifth is five white keys)
 CH = {"Fmaj7": (53, 60, 57), "Em7": (52, 59, 55), "Dm7": (50, 57, 53), "Cmaj7": (48, 55, 52), "Cadd9": (48, 55, 52), "G7sus4": (55, 62, 60)}
 BARS = ["Fmaj7", "Em7", "Dm7", "Cmaj7", "Fmaj7", "Em7", "Dm7", "Cadd9"]
@@ -54,40 +109,9 @@ MELODY = [
 ]
 
 
-def rubato(total_beats):
-    """Seconds at the start of every 1/96 beat: a slow breathing of the tempo and a slow-down in the last bar."""
-    step = 1.0 / 96
-    t, out = 0.0, [0.0]
-    for i in range(int(total_beats * 96) + 96):
-        b = i * step
-        k = 1.0 + 0.025 * math.sin(2 * math.pi * b / 8.0)
-        if b > total_beats - 4:
-            k *= 1.0 + 0.55 * ((b - (total_beats - 4)) / 4.0) ** 2
-        t += (60.0 / BPM) * k * step
-        out.append(t)
-    return out
-
-
-def compose():
-    rnd = random.Random(7)
-    total_beats = 8 * 4
-    table = rubato(total_beats)
-
-    def sec(beat):
-        x = beat * 96
-        i = int(x)
-        i = max(0, min(i, len(table) - 2))
-        return LEAD_IN_S + table[i] + (table[i + 1] - table[i]) * (x - i)
-
-    notes = []
-
-    def add(beat, dur, key, vel, hand, spread):
-        jitter = rnd.uniform(-spread, spread)
-        t0 = max(0.05, sec(beat) + jitter)
-        t1 = sec(beat + dur)
-        notes.append({"t": round(t0, 4), "dur": round(max(0.12, t1 - t0 - 0.02), 4), "key": key, "vel": int(max(30, min(120, vel + rnd.randint(-4, 4)))), "hand": hand,
-                      "beat": round(beat, 3), "beats": dur})
-
+def compose_slow_summer():
+    pl = Player(SS_BPM, 8 * 4)
+    add = pl.add
     for bar, name in enumerate(BARS):
         b0 = bar * 4
         root, fifth, third = CH[name]
@@ -96,8 +120,7 @@ def compose():
             for i, k in enumerate((root, fifth, third, fifth)):
                 add(b0 + i, 1.0, k, 58 + (6 if i == 0 else 0) + grow, "L", 0.006)
         elif bar < 7:                                                # eighth notes: root, third, fifth, third ...
-            tones = {"Fmaj7": CH["Fmaj7"], "Em7": CH["Em7"], "Dm7": CH["Dm7"]}[name]
-            r, f, t = tones
+            r, f, t = CH[name]
             if bar == 6:
                 for half, (rr, ff, tt) in enumerate((CH["Dm7"], CH["G7sus4"])):
                     for i, k in enumerate((rr, tt, ff, tt)):
@@ -111,28 +134,94 @@ def compose():
         for i, (beat, dur, k) in enumerate(MELODY[bar]):
             vel = 74 + grow + (8 if beat in (2, 2.0) else 0) - (6 if beat == 3.5 else 0)
             add(b0 + beat, dur, k, vel, "R", 0.010)
+    chords = [(b * 4, name) for b, name in enumerate(BARS)]
+    chords[6:7] = [(24, "Dm7"), (26, "G7sus4")]
+    return pl.finish("slow-summer", "Slow Summer", SS_BPM, (KEY_LO, KEY_HI), chords, [b * 4 for b in range(8)], 32)
 
-    # the pedal: let go and press again just after every chord change, down to the end
-    pedal = []
-    for bar in range(8):
+
+compose = compose_slow_summer
+
+
+# ---------------------------------------------------------------------------------------------------------------- Sunday Light
+SL_BPM = 72.0
+SL_RANGE = (45, 83)                 # A2 to B5 (23 white keys)
+# the left hand's chords: root, third, fifth. All of them lie inside one hand's five fingers (root to fifth is five white keys), below middle C's neighbour D4.
+SL = {"Cadd9": (48, 52, 55), "Em7": (52, 55, 59), "Am7": (45, 48, 52), "Fmaj7": (53, 57, 60), "G": (55, 59, 62), "Fm": (53, 56, 60), "G7sus4": (55, 60, 62)}
+# bar by bar: the chords (a bar may change half way)
+SL_BARS = ["Cadd9", "Em7", "Am7", "Fmaj7", "Cadd9", "Em7", "Am7", ("Fmaj7", "G"),
+           "Fmaj7", "G", "Em7", "Am7", "Fmaj7", "Fm", ("Cadd9", "G7sus4"), "Cadd9"]
+# The tune: (beat, length, key, key of a second note played with it, or None).
+# One rhythm opens nearly every bar (long, short, then two more): that is what makes the hook easy to sing back. The first three bars
+# are E D C D / E G E D / C D E C: close steps around the home note, with one little leap up to G. The second time it ends higher and
+# turns towards the dominant. Bars 9 to 12 are the lift: the same shapes carried up, in thirds, with the left hand playing fuller.
+# Bar 14 is the bittersweet one: the chord goes from F major to F minor under C, A flat, F. Then home.
+SL_MELODY = [
+    [(0, 1.5, 76, None), (1.5, .5, 74, None), (2, 1, 72, None), (3, 1, 74, None)],       # E D C D          Cadd9
+    [(0, 1.5, 76, None), (1.5, .5, 79, None), (2, 1, 76, None), (3, 1, 74, None)],       # E G E D          Em7
+    [(0, 1.5, 72, None), (1.5, .5, 74, None), (2, 1, 76, None), (3, 1, 72, None)],       # C D E C          Am7
+    [(0, 1.5, 69, None), (1.5, .5, 72, None), (2, 2, 76, None)],                         # A C E held       Fmaj7 (the E is its seventh, left open)
+    [(0, 1.5, 76, None), (1.5, .5, 74, None), (2, 1, 72, None), (3, 1, 76, None)],       # E D C E
+    [(0, 1.5, 76, None), (1.5, .5, 79, None), (2, 1, 76, None), (3, 1, 74, None)],       # E G E D
+    [(0, 1.5, 72, None), (1.5, .5, 74, None), (2, 1, 76, None), (3, 1, 79, None)],       # C D E G         up, towards the lift
+    [(0, 1, 72, None), (1, 1, 69, None), (2, 1, 71, None), (3, 1, 74, None)],            # C A B D          F then G: an open question
+    [(0, 1.5, 81, 77), (1.5, .5, 79, 76), (2, 1, 77, 74), (3, 1, 79, 76)],               # A G F G in thirds, over Fmaj7
+    [(0, 1.5, 79, 76), (1.5, .5, 81, 77), (2, 1, 79, 76), (3, 1, 77, 74)],               # G A G F          over G
+    [(0, 1.5, 79, 76), (1.5, .5, 76, 72), (2, 1, 74, 71), (3, 1, 76, 72)],               # G E D E          over Em7
+    [(0, 2.5, 81, 76), (2.5, .5, 79, 76), (3, 1, 76, 72)],                               # A held (with the E under it), G, E: the top of the piece
+    [(0, 1.5, 76, None), (1.5, .5, 74, None), (2, 2, 72, None)],                         # E D C held       the hook's own fall, now over F
+    [(0, 1.5, 72, None), (1.5, .5, 68, None), (2, 2, 65, None)],                         # C A flat F held  over F minor: the bittersweet turn
+    [(0, 1, 67, None), (1, 1, 72, None), (2, 2, 74, None)],                              # G C D            C then G7sus4: nearly home
+    [(0, 1.5, 76, None), (1.5, .5, 74, None), (2, 6, 72, None)],                         # E D C, held to the end
+]
+
+
+def compose_sunday_light():
+    pl = Player(SL_BPM, 16 * 4, seed=11, ritard=0.5)
+    add = pl.add
+    # how strongly each part plays in each stretch of the piece: (left hand, right hand)
+    level = [(46, 70)] * 4 + [(52, 76)] * 4 + [(60, 84)] * 4 + [(50, 72), (48, 70), (56, 74), (48, 70)]
+    for bar, spec in enumerate(SL_BARS):
         b0 = bar * 4
-        if bar:
-            pedal.append((round(sec(b0) - 0.07, 4), 0))
-        pedal.append((round(sec(b0) + 0.03, 4), 127))
-    last_end = max(n["t"] + n["dur"] for n in notes)
-    pedal.append((round(last_end + 1.6, 4), 0))
-
+        lv, rv = level[bar]
+        halves = spec if isinstance(spec, tuple) else None
+        if bar < 8 or bar in (14,):                                  # soft rolling eighths: root, third, fifth, third
+            for half in range(2 if halves else 1):
+                r, t, f = SL[halves[half] if halves else spec]
+                span, off = (2, half * 2) if halves else (4, 0)
+                for i in range(span * 2):
+                    k = (r, t, f, t)[i % 4]
+                    add(b0 + off + i * 0.5, 0.5, k, lv + (6 if i % 4 == 0 else 0), "L", 0.006)
+        elif bar < 12:                                               # fuller: the root and fifth together at the start of each half bar
+            r, t, f = SL[spec]
+            for i in range(8):
+                if i % 4 == 0:
+                    add(b0 + i * 0.5, 0.5, r, lv + 6, "L", 0.006)
+                    add(b0 + i * 0.5, 0.5, f, lv + 2, "L", 0.006)
+                else:
+                    add(b0 + i * 0.5, 0.5, (r, t, f, t)[i % 4], lv, "L", 0.006)
+        elif bar < 15:                                               # quarter notes again, tender: root, fifth, third, fifth
+            r, t, f = SL[spec]
+            for i, k in enumerate((r, f, t, f)):
+                add(b0 + i, 1.0, k, lv + (4 if i == 0 else 0), "L", 0.006)
+        else:                                                        # the last bar: C, G, E, G rolled slowly under the held tune
+            for i, k in enumerate((48, 55, 52, 55)):
+                add(b0 + i, 1.0 if i < 3 else 3.0, k, 50, "L", 0.006)
+        for beat, dur, k, low in SL_MELODY[bar]:
+            vel = rv + (6 if beat == 0 else 0) - (6 if dur == .5 else 0) + (6 if bar == 11 and beat == 0 else 0)
+            add(b0 + beat, dur, k, vel, "R", 0.010)
+            if low is not None:
+                add(b0 + beat, dur, low, vel - 10, "R", 0.010)
     chords = []
-    for bar, name in enumerate(BARS):
-        b0 = bar * 4
-        if bar == 6:
-            chords += [{"t0": round(sec(b0), 3), "t1": round(sec(b0 + 2), 3), "name": "Dm7"}, {"t0": round(sec(b0 + 2), 3), "t1": round(sec(b0 + 4), 3), "name": "G7sus4"}]
+    for b, spec in enumerate(SL_BARS):
+        if isinstance(spec, tuple):
+            chords += [(b * 4, spec[0]), (b * 4 + 2, spec[1])]
         else:
-            chords.append({"t0": round(sec(b0), 3), "t1": round(sec(b0 + 4) if bar < 7 else last_end + 1.6, 3), "name": name})
-    notes.sort(key=lambda n: (n["t"], n["key"]))
-    duration = round(last_end + TAIL_S, 3)
-    return {"title": TITLE, "bpm": BPM, "fps": FPS, "patch": PATCH, "range": [KEY_LO, KEY_HI], "lead_in": LEAD_IN_S, "duration": duration,
-            "notes": notes, "pedal": pedal, "chords": chords}
+            chords.append((b * 4, spec))
+    pedal_beats = [b for b, _ in chords]                         # the pedal changes with every chord
+    return pl.finish("sunday-light", "Sunday Light", SL_BPM, SL_RANGE, chords, pedal_beats, 64)
+
+
+PIECES = {"slow-summer": compose_slow_summer, "sunday-light": compose_sunday_light}
 
 
 def write_midi_file(perf, path):
@@ -140,12 +229,12 @@ def write_midi_file(perf, path):
     from sampler.midi import write_midi
     out = [(n["beat"] + 0.0, n["beats"], n["key"], 80 if n["hand"] == "R" else 62) for n in perf["notes"]]
     pedal = []
-    for bar in range(8):
-        if bar:
-            pedal.append((bar * 4 - 0.05, 0))
-        pedal.append((bar * 4 + 0.03, 127))
-    pedal.append((8 * 4 + 1.5, 0))
-    write_midi(path, out, bpm=BPM, pedal_events=pedal)
+    for i, b in enumerate(perf["pedal_beats"]):
+        if i:
+            pedal.append((b - 0.05, 0))
+        pedal.append((b + 0.03, 127))
+    pedal.append((perf["total_beats"] + 1.5, 0))
+    write_midi(path, out, bpm=perf["bpm"], pedal_events=pedal)
 
 
 def pedal_down_at(perf, t):
@@ -202,10 +291,10 @@ def scope_frames(audio, sr, fps, count):
 
 def cmd_compose(a):
     os.makedirs(a.out, exist_ok=True)
-    perf = compose()
+    perf = PIECES[a.piece]()
     with open(os.path.join(a.out, "perf.json"), "w", encoding="utf-8") as f:
         json.dump(perf, f)
-    write_midi_file(perf, os.path.join(a.out, "slow-summer.mid"))
+    write_midi_file(perf, os.path.join(a.out, perf["slug"] + ".mid"))
     print(f"{len(perf['notes'])} notes, {perf['duration']} s -> {a.out}")
 
 
@@ -220,7 +309,7 @@ def cmd_audio(a):
     sr = 44100
     inst = Instrument.load(a.instrument)
     engine = Engine(inst, a.datasets, sr=sr)
-    audio, stats = engine.render(played_notes(perf), patch=perf["patch"], tail_s=TAIL_S + 1.0)
+    audio, stats = engine.render(played_notes(perf), patch=perf["patch"], tail_s=perf.get("tail", TAIL_S) + 1.0)
     mastered, rep = master(audio, sr, preset="clean", target_lufs=a.lufs, ceiling_db=-1.0)
     want = int(perf["duration"] * sr)
     if mastered.shape[0] < want:
@@ -241,6 +330,7 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("compose")
     c.add_argument("--out", required=True)
+    c.add_argument("--piece", default="slow-summer", choices=sorted(PIECES))
     u = sub.add_parser("audio")
     u.add_argument("--perf", required=True)
     u.add_argument("--instrument", required=True)

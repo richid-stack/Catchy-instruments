@@ -16,20 +16,24 @@ for sub in ("instrument-builder", "audio-engine"):
 import playing_video as pv  # noqa: E402
 
 
-class PieceTests(unittest.TestCase):
+class PieceTests:
+    """Everything that must hold for every piece; the classes below say which piece."""
+    piece = "slow-summer"
+    chord_names = []
+
     @classmethod
     def setUpClass(cls):
-        cls.perf = pv.compose()
+        cls.perf = pv.PIECES[cls.piece]()
 
     def hand(self, h):
         return [n for n in self.perf["notes"] if n["hand"] == h]
 
     def test_the_piece_is_the_same_every_time(self):
-        self.assertEqual(json.dumps(self.perf, sort_keys=True), json.dumps(pv.compose(), sort_keys=True))
+        self.assertEqual(json.dumps(self.perf, sort_keys=True), json.dumps(pv.PIECES[self.piece](), sort_keys=True))
 
     def test_every_note_is_on_the_keyboard_that_is_drawn(self):
         lo, hi = self.perf["range"]
-        self.assertEqual((lo, hi), (pv.KEY_LO, pv.KEY_HI))
+        self.assertEqual(self.perf["slug"], self.piece)
         for n in self.perf["notes"]:
             self.assertTrue(lo <= n["key"] <= hi, n)
             self.assertTrue(30 <= n["vel"] <= 120, n)
@@ -67,12 +71,12 @@ class PieceTests(unittest.TestCase):
         ch = self.perf["chords"]
         for a, b in zip(ch, ch[1:]):
             self.assertAlmostEqual(a["t1"], b["t0"], places=2)
-        self.assertEqual([c["name"] for c in ch], ["Fmaj7", "Em7", "Dm7", "Cmaj7", "Fmaj7", "Em7", "Dm7", "G7sus4", "Cadd9"])
+        self.assertEqual([c["name"] for c in ch], self.chord_names)
 
     def test_the_last_chord_rings_out_before_the_end(self):
         last = max(n["t"] + n["dur"] for n in self.perf["notes"])
         self.assertGreaterEqual(self.perf["duration"] - last, 2.5)
-        self.assertLess(self.perf["duration"], 45)
+        self.assertLess(self.perf["duration"], 70)
 
     def test_the_pedal_holds_a_note_that_ends_while_it_is_down(self):
         notes = pv.played_notes(self.perf)
@@ -87,6 +91,37 @@ class PieceTests(unittest.TestCase):
             out = Path(d) / "slow-summer.mid"
             pv.write_midi_file(self.perf, str(out))
             self.assertEqual(out.read_bytes()[:4], b"MThd")
+
+
+class SlowSummerTests(PieceTests, unittest.TestCase):
+    piece = "slow-summer"
+    chord_names = ["Fmaj7", "Em7", "Dm7", "Cmaj7", "Fmaj7", "Em7", "Dm7", "G7sus4", "Cadd9"]
+
+
+class SundayLightTests(PieceTests, unittest.TestCase):
+    piece = "sunday-light"
+    chord_names = ["Cadd9", "Em7", "Am7", "Fmaj7", "Cadd9", "Em7", "Am7", "Fmaj7", "G", "Fmaj7", "G", "Em7", "Am7", "Fmaj7", "Fm", "Cadd9", "G7sus4", "Cadd9"]
+
+    def test_the_hook_opens_the_bars_with_the_same_long_short_rhythm(self):
+        # the first notes of bars 1, 2, 3, 5, 6 and 7 are a long one then a short one: that is what makes the tune easy to sing back
+        for bar in (0, 1, 2, 4, 5, 6, 12):
+            right = sorted((n for n in self.perf["notes"] if n["hand"] == "R" and bar * 4 <= n["beat"] < bar * 4 + 4), key=lambda n: (n["beat"], n["key"]))
+            self.assertEqual((right[0]["beats"], right[1]["beats"]), (1.5, 0.5), bar)
+
+    def test_the_lift_is_played_in_pairs_of_notes(self):
+        lift = [n for n in self.perf["notes"] if n["hand"] == "R" and 32 <= n["beat"] < 48]
+        starts = sorted(n["beat"] for n in lift)
+        self.assertGreaterEqual(sum(starts.count(b) == 2 for b in set(starts)), 10)
+
+    def test_the_tune_has_its_bittersweet_chord(self):
+        # bar 14: F minor, with the A flat (key 68) in the tune
+        bar14 = [n for n in self.perf["notes"] if n["hand"] == "R" and 52 <= n["beat"] < 56]
+        self.assertIn(68, [n["key"] for n in bar14])
+        self.assertIn("Fm", [c["name"] for c in self.perf["chords"]])
+
+    def test_the_tune_stays_inside_the_keyboard_with_room_for_the_hand(self):
+        top = max(n["key"] for n in self.perf["notes"])
+        self.assertLessEqual(top, self.perf["range"][1] - 2)
 
 
 class ScopeTests(unittest.TestCase):
