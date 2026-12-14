@@ -152,3 +152,17 @@ Windows and Mac builds come from GitHub Actions (the Pamplejuce template in sect
 without setting up a C++ toolchain. Sound can only be judged on the owner's machine; this sandbox can compile and run the
 non-audio tests but has no audio device.
 
+
+## 8. Playing videos (social content)
+
+**First one is done: "Slow Summer"** (`instrument-builder/playing_video.py`, `player/stage/`). A short original piece played on Felt Grand,
+shown the way "falling keys" clips are shown: coloured bars fall onto a large keyboard and two hands play it, inside the Catchy Player's
+own interface (the real page in a headless browser: header, artwork, scope, knobs and the keys of the app all move with the music).
+1080 x 1920, 30 fps, 38 s, mastered to -14 LUFS. It is made frame by frame (not recorded in real time), so it is the same every time,
+and the same engine that plays in the app renders the audio. It looks live; it is not a live stream.
+
+Pieces to reuse for more clips: `compose` (any note list with hand, pedal and chord labels), `audio` (any instrument patch from the all-ins),
+`stage.js` (bars, keyboard, hands, chord label, title card) and `capture.js` (frames to MP4). Next steps for a real content pipeline:
+more pieces and instruments (guitar and drums need their own stage), a GitHub Actions workflow once the private sound packs can be reached
+from a runner (the runner has ffmpeg and Chromium; the sounds are the part that needs the private-token route), and captions per clip.
+The sounds come from private packs, so the clips are for the owner's own use until the sample licences are cleared.
