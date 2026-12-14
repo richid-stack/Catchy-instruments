@@ -299,36 +299,123 @@ def assign_hands(notes, split=60):
     return notes
 
 
-def from_midi(path, title, slug, subtitle="", split=60, humanize=True, chords=True):
-    """Turns a MIDI file into a performance for the video: the right hand plays the notes from `split` (middle C) up, the left hand the rest.
-    The pedal is the file's own sustain pedal (CC 64). A little unevenness (a few milliseconds, a few steps of velocity) is added from a fixed seed
-    unless humanize is off, because a MIDI file made from a score is exactly in time and the picture of two hands playing it looks stiff."""
+def rebalance_hands(notes, reach=12):
+    """A hand cannot play keys more than an octave apart at once. Where the file asks the right hand for a wide chord (a high melody note with chord notes far below
+    it) the low notes go to the left hand, and the other way round, as long as that hand can reach them."""
+    ordered = sorted(notes, key=lambda x: (x["t"], x["key"]))
+    clusters, current = [], []
+    for n in ordered:
+        if current and n["t"] - current[0]["t"] > 0.05:
+            clusters.append(current)
+            current = []
+        current.append(n)
+    if current:
+        clusters.append(current)
+    span = lambda g: (max(x["key"] for x in g) - min(x["key"] for x in g)) if g else 0
+    for cluster in clusters:
+        for hand, other in (("R", "L"), ("L", "R")):
+            group = sorted((x for x in cluster if x["hand"] == hand), key=lambda x: x["key"])
+            moved = []
+            while len(group) > 1 and span(group) > reach:
+                moved.append(group.pop(0) if hand == "R" else group.pop(-1))
+            if moved and span([x for x in cluster if x["hand"] == other] + moved) <= reach:
+                for x in moved:
+                    x["hand"] = other
+    return notes
+
+
+def release_for_reach(notes, max_held=5, max_span=9):
+    """With the pedal down a pianist does not keep every key down: the bass note is let go as soon as the chord above it is played. A MIDI file made from a
+    score holds every note for its written length, which asks one hand to hold keys more than an octave and a half apart. Here the key that has been
+    down the longest is let go when a new one would make the hand's grip too wide or hold too many; the pedal keeps the sound (so only call this with a pedal)."""
+    for hand in "LR":
+        held = []
+        for n in sorted((x for x in notes if x["hand"] == hand), key=lambda x: (x["t"], x["key"])):
+            held = [m for m in held if m["t"] + m["dur"] > n["t"] + 1e-6]
+            mates = [m for m in held if abs(m["t"] - n["t"]) < 0.05]            # the rest of the same chord stays
+            while True:
+                keys = [m["key"] for m in held] + [n["key"]]
+                if len(keys) <= max_held and max(keys) - min(keys) <= max_span:
+                    break
+                old = [m for m in held if m not in mates]
+                if not old:
+                    break
+                m = min(old, key=lambda x: x["t"])
+                m["dur"] = round(max(0.15, n["t"] - m["t"] - 0.02), 4)
+                held.remove(m)
+            held.append(n)
+    return notes
+
+
+def from_midi(path, title, slug, subtitle="", split=60, humanize=True, chords=True, start=0.0, end=None, speed=1.0, auto_pedal=False):
+    """Turns a MIDI file into a performance for the video.
+
+    Hands: if the file keeps the two hands on two channels, that is used; otherwise the right hand plays from `split` (middle C) up, the left hand the rest.
+    Pedal: the file's own sustain pedal (CC 64); with auto_pedal and no pedal in the file, the pedal changes at every bass note of the left hand.
+    start, end: the part of the file to play, in seconds of the file; speed: 1.1 plays a tenth faster.
+    humanize: a file made from a score is exactly in time and has flat dynamics, which looks and sounds stiff: a fixed seed adds a few milliseconds of
+    unevenness and a slow drift of the tempo; if every note has the same velocity the melody is made louder than the accompaniment."""
     from sampler.midi import read_midi, notes_from_midi, _tick_to_seconds
     midi = read_midi(path)
     to_s = _tick_to_seconds(midi["ppq"], midi["tempos"])
-    raw = notes_from_midi(midi, pedal=False)
+    raw = [n for n in notes_from_midi(midi, pedal=False) if n.time >= start - 1e-6 and (end is None or n.time < end)]
     if not raw:
-        raise ValueError("the MIDI file has no notes")
+        raise ValueError("the MIDI file has no notes" + (" in that part" if start or end else ""))
     first = raw[0].time
-    shift = LEAD_IN_S - first
+    shift = LEAD_IN_S - first / speed
     rnd = random.Random(7)
-    bpm = 60e6 / midi["tempos"][0][1]
+    bpm = 60e6 / midi["tempos"][0][1] * speed
+    flat = len({n.vel for n in raw}) <= 2
+    channels = sorted({n.channel for n in raw})
+    by_channel = None
+    if len(channels) == 2:
+        means = {c: sum(n.key for n in raw if n.channel == c) / sum(1 for n in raw if n.channel == c) for c in channels}
+        if abs(means[channels[0]] - means[channels[1]]) >= 12:
+            by_channel = max(means, key=means.get)
+
+    def warp(t):                                        # seconds in the video; the tempo drifts slowly (about 5 hundredths of a second, every 7 seconds)
+        return t + (0.05 * math.sin(2 * math.pi * (t - LEAD_IN_S) / 7.0) if humanize else 0.0)
+
     notes = []
     for n in raw:
+        t = n.time / speed + shift
+        dur = (min(n.dur, (end - n.time) if end is not None else n.dur)) / speed
         jitter = rnd.uniform(-0.006, 0.006) if humanize else 0.0
-        vel = n.vel + (rnd.randint(-3, 3) if humanize else 0)
-        t0 = max(0.05, n.time + shift + jitter)
-        notes.append({"t": round(t0, 4), "dur": round(max(0.12, n.dur - 0.02), 4), "key": n.key, "vel": int(max(30, min(120, vel))),
-                      "hand": "R" if n.key >= split else "L", "beat": round(n.time * bpm / 60.0, 3), "beats": round(n.dur * bpm / 60.0, 3)})
-    assign_hands(notes, split)
+        vel = n.vel
+        hand = None if by_channel is None else ("R" if n.channel == by_channel else "L")
+        if humanize:
+            vel += rnd.randint(-3, 3)
+        notes.append({"t": round(max(0.05, warp(t) + jitter), 4), "dur": round(max(0.12, dur - 0.02), 4), "key": n.key, "vel": vel,
+                      "hand": hand, "beat": round(n.time * bpm / 60.0 / speed, 3), "beats": round(n.dur * bpm / 60.0 / speed, 3)})
+    if by_channel is None:
+        assign_hands(notes, split)
+    rebalance_hands(notes)
+    for n in notes:
+        if humanize and flat:
+            n["vel"] += (70 if n["hand"] == "R" else 52) - 90 + (4 if n["key"] < 52 else 0)
+        n["vel"] = int(max(30, min(120, n["vel"])))
     pedal, state = [], 0
     for tick, kind, ch, a, b in midi["events"]:
         if kind == "cc" and a == 64:
+            tt = to_s(tick)
+            if tt < start - 1e-6 or (end is not None and tt >= end):
+                continue
             v = 127 if b >= 64 else 0
             if v != state:
-                pedal.append((round(max(0.03, to_s(tick) + shift), 4), v))
+                pedal.append((round(max(0.03, warp(tt / speed + shift)), 4), v))
                 state = v
     last_end = max(n["t"] + n["dur"] for n in notes)
+    if not pedal and auto_pedal:
+        gap, last_change = 1.4 * 60.0 / bpm, -9.0
+        for n in sorted((x for x in notes if x["hand"] == "L" and x["key"] <= split - 6), key=lambda x: x["t"]):
+            together = [m for m in notes if m["hand"] == "L" and abs(m["t"] - n["t"]) < 0.03]
+            if n["key"] != min(m["key"] for m in together) or n["t"] - last_change < gap:
+                continue
+            if pedal:
+                pedal.append((round(n["t"] - 0.07, 4), 0))
+            pedal.append((round(n["t"] + 0.03, 4), 127))
+            last_change = n["t"]
+        state = 127 if pedal else 0
     if state:
         pedal.append((round(last_end + 1.0, 4), 0))
     out = []
@@ -350,6 +437,8 @@ def from_midi(path, title, slug, subtitle="", split=60, humanize=True, chords=Tr
                 else:
                     out.append({"t0": round(t, 3), "t1": round(t + win, 3), "name": name})
             t += win
+    if pedal:
+        release_for_reach(notes)
     lo, hi = white_span(min(n["key"] for n in notes), max(n["key"] for n in notes))
     notes.sort(key=lambda n: (n["t"], n["key"]))
     return {"slug": slug, "title": title, "subtitle": subtitle, "bpm": round(bpm, 2), "fps": FPS, "patch": PATCH, "range": [lo, hi], "lead_in": LEAD_IN_S,
@@ -427,7 +516,8 @@ def cmd_compose(a):
         if not a.title:
             raise SystemExit("--title is needed with --midi")
         slug = "".join(c if c.isalnum() else "-" for c in a.title.lower()).strip("-")
-        perf = from_midi(a.midi, a.title, slug, subtitle=a.subtitle, split=a.split, humanize=not a.exact, chords=not a.no_chords)
+        perf = from_midi(a.midi, a.title, slug, subtitle=a.subtitle, split=a.split, humanize=not a.exact, chords=not a.no_chords,
+                         start=a.start, end=a.end, speed=a.speed, auto_pedal=a.auto_pedal)
     else:
         perf = PIECES[a.piece]()
     with open(os.path.join(a.out, "perf.json"), "w", encoding="utf-8") as f:
@@ -476,6 +566,10 @@ def main():
     c.add_argument("--split", type=int, default=60, help="the key from which up the right hand plays (60 = middle C)")
     c.add_argument("--exact", action="store_true", help="play exactly as written, without the little unevenness")
     c.add_argument("--no-chords", action="store_true", help="do not show chord names")
+    c.add_argument("--start", type=float, default=0.0, help="play from this second of the file")
+    c.add_argument("--end", type=float, default=None, help="stop at this second of the file")
+    c.add_argument("--speed", type=float, default=1.0, help="1.1 plays a tenth faster")
+    c.add_argument("--auto-pedal", action="store_true", help="the file has no pedal: change it at every bass note of the left hand")
     u = sub.add_parser("audio")
     u.add_argument("--perf", required=True)
     u.add_argument("--instrument", required=True)

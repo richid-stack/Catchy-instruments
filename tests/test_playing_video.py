@@ -181,6 +181,52 @@ class ImportTests(unittest.TestCase):
         names = [c["name"] for c in self.imp["chords"]]
         self.assertGreaterEqual(sum(1 for n in names if n[0] in "CEAFG"), len(names) - 1)
 
+
+    def test_a_part_of_a_file_can_be_played_faster_and_with_the_pedal_made_for_it(self):
+        from sampler.midi import write_midi
+        notes = [(0.0, 1.0, 48, 90, 0), (1.0, 1.0, 72, 90, 1), (2.0, 1.0, 52, 90, 0), (3.0, 1.0, 74, 90, 1), (4.0, 1.0, 48, 90, 0), (6.0, 1.0, 50, 90, 0)]
+        path = Path(self.dir.name) / "nopedal.mid"
+        write_midi(str(path), notes, bpm=60.0)                         # one second a beat, two channels, flat dynamics, no pedal
+        whole = pv.from_midi(str(path), "t", "t", humanize=False)
+        self.assertEqual(whole["pedal"], [])
+        self.assertEqual([n["hand"] for n in whole["notes"]], ["L", "R", "L", "R", "L", "L"])   # the channel with the higher notes is the right hand
+        part = pv.from_midi(str(path), "t", "t", humanize=False, start=0.0, end=5.0, speed=2.0, auto_pedal=True)
+        self.assertEqual(len(part["notes"]), 5)
+        self.assertAlmostEqual(part["bpm"], 120.0, places=1)
+        self.assertAlmostEqual(part["notes"][-1]["t"] - pv.LEAD_IN_S, 2.0, delta=0.02)
+        downs = [t for t, v in part["pedal"] if v]
+        self.assertEqual(len(downs), 3)                                # at the bass notes at 0 s, 1 s (the 52) and 2 s (the 48); the 74 and 72 belong to the right hand
+        self.assertEqual(part["pedal"][-1][1], 0)
+        louder = shaped = pv.from_midi(str(path), "t", "t")
+        right = [n["vel"] for n in shaped["notes"] if n["hand"] == "R"]
+        left = [n["vel"] for n in shaped["notes"] if n["hand"] == "L"]
+        self.assertGreater(min(right), max(left))                      # flat dynamics become melody over accompaniment
+        self.assertIsNotNone(louder)
+
+    def test_with_the_pedal_a_hand_lets_go_of_the_bass_note_when_the_chord_comes(self):
+        from sampler.midi import write_midi
+        # a bass note written as three beats long, with a three-note chord over it: no hand holds keys three octaves apart
+        notes = [(0.0, 3.0, 36, 90, 0), (1.0, 2.0, 60, 90, 0), (1.0, 2.0, 64, 90, 0), (1.0, 2.0, 67, 90, 0), (1.0, 2.0, 79, 90, 1),
+                 (3.0, 3.0, 38, 90, 0), (4.0, 2.0, 62, 90, 0), (4.0, 2.0, 66, 90, 0), (4.0, 2.0, 69, 90, 0), (4.0, 2.0, 81, 90, 1)]
+        path = Path(self.dir.name) / "bass.mid"
+        write_midi(str(path), notes, bpm=60.0, pedal_events=[(0.0, 127), (2.9, 0), (3.0, 127), (5.9, 0)])
+        perf = pv.from_midi(str(path), "t", "t", humanize=False)
+        left = [n for n in perf["notes"] if n["hand"] == "L"]
+        for n in left:
+            held = [m for m in left if m["t"] <= n["t"] + 1e-6 < m["t"] + m["dur"]]
+            self.assertLessEqual(max(m["key"] for m in held) - min(m["key"] for m in held), 9)
+        bass = [n for n in left if n["key"] == 36][0]
+        self.assertLess(bass["dur"], 1.2)                              # let go when the chord comes, not held for three beats
+        self.assertGreater([n for n in left if n["key"] == 60][0]["dur"], 1.5)   # the chord itself keeps its length
+        sounding = pv.played_notes(perf)
+        self.assertGreater([p for p, n in zip(sounding, perf["notes"]) if n["key"] == 36][0].dur, 2.5)   # the pedal still lets it ring
+
+    def test_a_wide_chord_in_one_hand_is_shared_with_the_other(self):
+        notes = [{"t": 1.0, "dur": 1.0, "key": k, "vel": 80, "hand": "R"} for k in (57, 61, 78)] + [{"t": 3.0, "dur": 1.0, "key": k, "vel": 80, "hand": "R"} for k in (60, 64, 67)]
+        pv.rebalance_hands(notes)
+        self.assertEqual({n["key"]: n["hand"] for n in notes[:3]}, {57: "L", 61: "L", 78: "R"})
+        self.assertTrue(all(n["hand"] == "R" for n in notes[3:]))      # a chord that fits one hand stays where it is
+
     def test_a_file_with_no_notes_is_refused(self):
         from sampler.midi import write_midi
         empty = Path(self.dir.name) / "empty.mid"
