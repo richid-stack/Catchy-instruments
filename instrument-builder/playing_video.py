@@ -351,7 +351,7 @@ def from_midi(path, title, slug, subtitle="", split=60, humanize=True, chords=Tr
     """Turns a MIDI file into a performance for the video.
 
     Hands: if the file keeps the two hands on two channels, that is used; otherwise the right hand plays from `split` (middle C) up, the left hand the rest.
-    Pedal: the file's own sustain pedal (CC 64); with auto_pedal and no pedal in the file, the pedal changes at every bass note of the left hand.
+    Pedal: the file's own sustain pedal (CC 64); with auto_pedal and no pedal in the file, the pedal changes at the lowest note the left hand starts, at most once every 1.4 beats.
     start, end: the part of the file to play, in seconds of the file; speed: 1.1 plays a tenth faster.
     humanize: a file made from a score is exactly in time and has flat dynamics, which looks and sounds stiff: a fixed seed adds a few milliseconds of
     unevenness and a slow drift of the tempo; if every note has the same velocity the melody is made louder than the accompaniment."""
@@ -370,7 +370,7 @@ def from_midi(path, title, slug, subtitle="", split=60, humanize=True, chords=Tr
     by_channel = None
     if len(channels) == 2:
         means = {c: sum(n.key for n in raw if n.channel == c) / sum(1 for n in raw if n.channel == c) for c in channels}
-        if abs(means[channels[0]] - means[channels[1]]) >= 12:
+        if abs(means[channels[0]] - means[channels[1]]) >= 6:
             by_channel = max(means, key=means.get)
 
     def warp(t):                                        # seconds in the video; the tempo drifts slowly (about 5 hundredths of a second, every 7 seconds)
@@ -407,7 +407,7 @@ def from_midi(path, title, slug, subtitle="", split=60, humanize=True, chords=Tr
     last_end = max(n["t"] + n["dur"] for n in notes)
     if not pedal and auto_pedal:
         gap, last_change = 1.4 * 60.0 / bpm, -9.0
-        for n in sorted((x for x in notes if x["hand"] == "L" and x["key"] <= split - 6), key=lambda x: x["t"]):
+        for n in sorted((x for x in notes if x["hand"] == "L"), key=lambda x: x["t"]):
             together = [m for m in notes if m["hand"] == "L" and abs(m["t"] - n["t"]) < 0.03]
             if n["key"] != min(m["key"] for m in together) or n["t"] - last_change < gap:
                 continue
@@ -569,7 +569,7 @@ def main():
     c.add_argument("--start", type=float, default=0.0, help="play from this second of the file")
     c.add_argument("--end", type=float, default=None, help="stop at this second of the file")
     c.add_argument("--speed", type=float, default=1.0, help="1.1 plays a tenth faster")
-    c.add_argument("--auto-pedal", action="store_true", help="the file has no pedal: change it at every bass note of the left hand")
+    c.add_argument("--auto-pedal", action="store_true", help="the file has no pedal: change it at the lowest note the left hand starts, at most once every 1.4 beats")
     u = sub.add_parser("audio")
     u.add_argument("--perf", required=True)
     u.add_argument("--instrument", required=True)
