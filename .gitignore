@@ -8,3 +8,6 @@ __pycache__/
 
 # instruments built from research-private samples never go in git
 generated-instruments/**/*.private.json
+
+# samples made by instrument-builder/guitar_model.py (rebuilt by code)
+datasets/generated/
