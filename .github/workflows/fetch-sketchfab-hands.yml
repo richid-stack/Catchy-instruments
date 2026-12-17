@@ -1,0 +1,72 @@
+name: Fetch Sketchfab hand models
+
+# Looks for hand models on Sketchfab (CC0 / CC-BY / CC-BY-SA only) and can download chosen ones.
+# Runs in this public repo, but everything from Sketchfab goes to the PRIVATE repo's branch "hand-models"
+# (needs the private-repo token secret, PRIVATE_REPO_TOKEN or GAME_ASSET_TOKEN; downloading also needs secret SKETCHFAB_TOKEN).
+# Nothing from Sketchfab is put in this repo.
+#   search   : lists candidates with licence, author, face count and small preview pictures (no Sketchfab token needed)
+#   download : fetches the model ids you give (CC-BY needs the credit kept: ATTRIBUTION.txt stays next to each model)
+#   both     : search, then download the best few
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "search | download | both"
+        type: choice
+        options: [search, download, both]
+        default: search
+      uids:
+        description: "download mode: Sketchfab model ids (32 letters/digits) separated by spaces"
+        required: false
+        default: ""
+      top:
+        description: "both mode: how many of the best to download"
+        required: false
+        default: "4"
+      queries:
+        description: "search texts separated by |"
+        required: false
+        default: "hand rigged|realistic human hand|hand anatomy|hand skeleton rig|hand piano|pair of hands rigged"
+
+permissions:
+  contents: read
+
+env:
+  PRIVATE_REPO: richid-stack/Game-Asset
+
+jobs:
+  hands:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      MODE: ${{ inputs.mode }}
+      UIDS: ${{ inputs.uids }}
+      TOP: ${{ inputs.top }}
+      QUERIES: ${{ inputs.queries }}
+      SKETCHFAB_TOKEN: ${{ secrets.SKETCHFAB_TOKEN }}
+      PRIVATE_REPO_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN || secrets.GAME_ASSET_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Token can reach the private repo
+        env:
+          GH_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN || secrets.GAME_ASSET_TOKEN }}
+        run: |
+          [ -n "$PRIVATE_REPO_TOKEN" ] || { echo "Neither secret PRIVATE_REPO_TOKEN nor GAME_ASSET_TOKEN is set."; exit 1; }
+          gh api repos/$PRIVATE_REPO --jq '.full_name + " push=" + (.permissions.push|tostring)'
+      - name: Search and download
+        run: python -u scripts/sketchfab_hands.py --mode "$MODE" --uids "$UIDS" --top "$TOP" --queries "$QUERIES" --out out
+      - name: Put the results on the private repo's branch hand-models
+        if: ${{ always() && hashFiles('out/**') != '' }}
+        run: |
+          set -e
+          basic=$(printf 'x-access-token:%s' "$PRIVATE_REPO_TOKEN" | base64 -w0)
+          echo "::add-mask::$basic"
+          mkdir pub && cd pub
+          git init -q -b hand-models
+          git remote add origin "https://github.com/$PRIVATE_REPO.git"
+          if git -c http.extraheader="AUTHORIZATION: basic $basic" fetch -q --depth 1 origin hand-models; then git reset -q --hard FETCH_HEAD; fi
+          cp -r ../out/. .
+          git add -A
+          git -c user.name=hands-fetch -c user.email=noreply@github.com commit -q -m "Sketchfab hands, run $GITHUB_RUN_NUMBER ($MODE)" || echo "nothing new"
+          git -c http.extraheader="AUTHORIZATION: basic $basic" push -q origin HEAD:hand-models
+          ls -R | head -80
