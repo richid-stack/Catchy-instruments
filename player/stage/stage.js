@@ -21,7 +21,7 @@
   const smooth = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
   const lerp = (a, b, t) => a + (b - a) * t;
 
-  let P, cv, g, W, H, kw, yk, keyLen, whites, wIndex, speed, hands, notesByHand, started = false;
+  let P, cv, g, W, H, kw, yk, keyLen, whites, wIndex, speed, hands, notesByHand, started = false, H3 = null, layer = null, only3D = null;
   const SPEED = 300;                                  // px per second the bars fall
   const HAND_COLORS = { R: [C.pink2, C.pink], L: ["#F4C46B", C.amber] };
 
@@ -216,7 +216,9 @@
     g.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
   }
 
-  function drawHand(hand, t) {
+  // Where one hand is and what each of its fingers is doing at time t. The flat hands are drawn from this, and so are the 3D ones (hands3d.js).
+  // For every finger: its knuckle (kx, ky), where its tip is going (tx, ty, before the raising), and how far down (press), raised (lift) and stretched out to its key (reach) it is.
+  function handPose(hand, t) {
     const side = hand.side, cx = hand.cxAt(t), sp = hand.spreadAt(t) * kw, order = hand.order;
     const yKnuckle = yk + keyLen * 0.74, yRest = yk + keyLen * 0.34, yPress = yk + keyLen * 0.24;
     const out = side === "R" ? -1 : 1;                // the side the thumb is on
@@ -231,7 +233,7 @@
       const slot = i - 2, f = FINGER[name];
       const thumb = name === "thumb";
       const kx = cx + slot * sp * (thumb ? 0.80 : 1), ky = yKnuckle + f.dy * kw;
-      let tx = kx + (thumb ? out * kw * 0.45 : slot * kw * 0.05), ty = yRest + (f.len < 2.5 ? kw * (thumb ? 1.0 : 0.55) : 0), press = 0, lift = 0;
+      let tx = kx + (thumb ? out * kw * 0.45 : slot * kw * 0.05), ty = yRest + (f.len < 2.5 ? kw * (thumb ? 1.0 : 0.55) : 0), press = 0, lift = 0, reachOut = 0;
       const n = cur[name];
       if (n) {
         const nx = xOf(n.key), dist = Math.abs(nx - kx), limit = (thumb ? 1.7 : 2.2) * kw;
@@ -242,10 +244,17 @@
         tx = lerp(tx, kx + lat, reach);
         press = pressOf(n, t) * (reach > 0.5 ? 1 : reach * 2); lift = liftOf(n, t);
         ty = lerp(ty, yPress + (thumb ? kw * 0.65 : name === "pinky" ? kw * 0.3 : 0), Math.max(press, reach * 0.6));
-        ty -= lift * 16;
+        reachOut = reach;
       }
-      return { name, f, kx, ky, tx, ty, slot, thumb };
+      return { name, f, kx, ky, tx, ty, slot, thumb, press, lift, reach: reachOut };
     });
+    return { side, cx, sp, out, yKnuckle, fingers };
+  }
+
+  function drawHand(hand, t) {
+    const pose = handPose(hand, t), side = pose.side, cx = pose.cx, sp = pose.sp, out = pose.out, yKnuckle = pose.yKnuckle;
+    const fingers = pose.fingers;
+    for (const fg of fingers) fg.ty -= fg.lift * 16;                                      // a raised finger is drawn a little higher
     // a soft shadow of the hand on the keys
     g.save();
     const sh = g.createRadialGradient(cx + 10, yKnuckle - kw * 0.3, kw, cx + 10, yKnuckle - kw * 0.3, sp * 3.2);
@@ -293,6 +302,32 @@
     g.fillStyle = SKIN_SHADE;
     for (const f of fingers) if (!f.thumb) { g.beginPath(); g.ellipse(f.kx, f.ky + kw * 0.28, kw * 0.2, kw * 0.1, 0, 0, Math.PI * 2); g.fill(); }
     for (const fg of fingers.filter((f) => f.thumb)) drawFinger(fg);
+  }
+
+  // ------------------------------------------------------------------------------------------------ drawing: 3D hands (hands3d.js), when the page has them
+  function state3D(hand, t) {
+    const p = handPose(hand, t), fingers = {};
+    for (const f of p.fingers) fingers[f.name] = { tx: f.tx, ty: f.ty, press: f.press, lift: f.lift, reach: f.reach };
+    return { cx: p.cx, sp: p.sp, yKnuckle: p.yKnuckle, vx: (hand.cxAt(t + 0.02) - hand.cxAt(t - 0.02)) / 0.04, fingers };
+  }
+
+  function drawHands3D(t) {
+    const st = {};
+    for (const h of hands) if (!only3D || only3D === h.side) st[h.side] = state3D(h, t);
+    st.only = only3D;
+    const c = H3.render(st);
+    if (!layer) { layer = document.createElement("canvas"); layer.width = W; layer.height = H; layer.ctx = layer.getContext("2d"); }
+    const l = layer.ctx;
+    l.globalCompositeOperation = "source-over"; l.clearRect(0, 0, W, H);
+    l.drawImage(c, 0, 0);
+    // the wrists and forearms fade out at the bottom of the stage instead of ending at its edge
+    l.globalCompositeOperation = "destination-out";
+    const fade = l.createLinearGradient(0, H - 150, 0, H - 14); fade.addColorStop(0, "rgba(0,0,0,0)"); fade.addColorStop(1, "rgba(0,0,0,1)");
+    l.fillStyle = fade; l.fillRect(0, H - 150, W, 150);
+    g.save();
+    g.shadowColor = "rgba(0,0,0,.42)"; g.shadowBlur = 18; g.shadowOffsetY = 12;     // a soft shadow of the hands on the keys
+    g.drawImage(layer, 0, 0);
+    g.restore();
   }
 
   // ------------------------------------------------------------------------------------------------ drawing: words
@@ -363,7 +398,8 @@
   }
 
   // ------------------------------------------------------------------------------------------------ the page
-  function init(perf) {
+  function init(perf, opts) {
+    opts = opts || {};
     P = perf;
     for (const n of P.notes) n.beatsDur = n.dur;
     const css = document.createElement("style");
@@ -388,6 +424,7 @@
     kw = W / whites.length;
     keyLen = 300; yk = H - keyLen - 14;
     hands = [buildHand("L"), buildHand("R")];
+    if (window.Hands3D && window.Hands3D.ready && opts.hands3d !== false) { H3 = window.Hands3D; H3.setup({ W, H, kw, view: opts.view }); only3D = opts.only || null; }
     started = true;
     return { top, H, W, kw, yk };
   }
@@ -404,7 +441,7 @@
     drawBars(t);
     drawKeyboard(t, down);
     drawSparks(t);
-    for (const h of hands) drawHand(h, t);
+    if (H3) drawHands3D(t); else for (const h of hands) drawHand(h, t);
     drawWords(t);
     setPlayer(k, t, down);
   }
