@@ -41,7 +41,19 @@ class Hands3DStructureTests(unittest.TestCase):
 
     def test_the_view_is_registered_with_the_flat_keyboard(self):
         # the shear is measured from the camera, so the keys (z = 0) must be put back where the flat keyboard is drawn
-        self.assertIn("elements[13] += CFG.shear * 2 / H * 3000", self.hands)
+        self.assertIn("e[13] += shearY * 2 / H * 3000", self.hands)
+
+    def test_a_left_hand_is_the_right_hand_in_a_mirror(self):
+        # the detailed model is one right hand: the left is posed as a right hand at the mirrored x, and the picture is flipped
+        self.assertIn("function mirrored(hs)", self.hands)
+        self.assertIn("g.scale(-1, 1)", self.hands)
+
+    def test_the_shadow_falls_on_the_keys_not_on_the_screen(self):
+        self.assertIn("shadowCam", self.hands)
+        self.assertIn("overrideMaterial = S.blackMat", self.hands)
+
+    def test_the_arm_leaves_the_picture_in_a_sleeve(self):
+        self.assertIn("function addForearm", self.hands)
 
     def test_the_hands_are_not_random(self):
         self.assertNotIn("Math.random", self.hands)

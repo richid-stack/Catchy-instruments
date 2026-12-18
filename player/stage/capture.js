@@ -4,7 +4,7 @@
  *
  *   node player/stage/capture.js --perf <folder>/perf.json --audio <folder>/audio.wav --pack <pack folder> --out <folder>/video.mp4
  *        [--width 1080] [--height 1920] [--frames 90] [--first 0] [--png <file>]   (--frames and --first make a short test; --png saves one frame)
- *        [--hands <rigged hands .glb>] [--three <three.js folder>] [--view side] [--only L|R] [--shots 120,240,360]
+ *        [--hands <rigged hands .glb>] [--tint '#rrggbb'] [--config '{"shear":0.5}'] [--three <three.js folder>] [--view side] [--only L|R] [--shots 120,240,360]
  *   --hands draws the hands in 3D (hands3d.js, three.js) instead of the flat ones; --three is the folder of the "three" npm package
  *   (found by itself when it is installed); --shots saves several pictures in one run (<png name>-<frame>.png).
  *
@@ -22,7 +22,7 @@ const arg = (name, def) => { const i = process.argv.indexOf("--" + name); return
 const perfPath = arg("perf"), audioPath = arg("audio"), packDir = arg("pack"), outPath = arg("out");
 const width = +arg("width", 1080), height = +arg("height", 1920);
 const first = +arg("first", 0), limit = +arg("frames", 0), pngOut = arg("png", "");
-const handsPath = arg("hands", ""), viewOpt = arg("view", ""), onlyOpt = arg("only", ""), shots = arg("shots", "");
+const handsTint = arg("tint", ""), handsCfg = arg("config", ""), handsPath = arg("hands", ""), viewOpt = arg("view", ""), onlyOpt = arg("only", ""), shots = arg("shots", "");
 let threeDir = arg("three", "");
 if (handsPath && !threeDir) { try { threeDir = path.dirname(require.resolve("three/package.json")); } catch (e) { console.error("three.js not found: npm i three, or pass --three <folder>"); process.exit(2); } }
 if (!perfPath || !packDir || (!outPath && !pngOut && !shots) || (outPath && !audioPath)) { console.error("usage: see the top of this file"); process.exit(2); }
@@ -68,7 +68,9 @@ function serve() {
   await page.addScriptTag({ path: path.join(__dirname, "stage.js") });
   if (handsPath) {
     await page.addScriptTag({ type: "importmap", content: JSON.stringify({ imports: { three: "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }) });
-    await page.evaluate(async () => { await import("/stage/hands3d.js"); await window.Hands3D.load({ url: "/hands/model.glb" }); });
+    const cfg = Object.assign({}, handsCfg ? JSON.parse(handsCfg) : {}, handsTint ? { tint: handsTint } : {});
+    const info = await page.evaluate(async (c) => { await import("/stage/hands3d.js"); return await window.Hands3D.load({ url: "/hands/model.glb", config: c }); }, cfg);
+    console.log("model:", JSON.stringify(info));
     console.log("3D hands loaded");
   }
   const geo = await page.evaluate(([p, o]) => window.Stage.init(p, o), [perf, { view: viewOpt || undefined, only: onlyOpt || undefined }]);

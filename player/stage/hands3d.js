@@ -16,17 +16,22 @@
  */
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const lerp = (a, b, t) => a + (b - a) * t;
 const NAME_RE = /^(wrist|hand|index0[0-3]|middle0[0-3]|ring0[0-3]|pinky0[0-3]|thumb0[1-3])_([LR])_\d+$/;
 const LONG = ["index", "middle", "ring", "pinky"];
+const Y_AXIS = new THREE.Vector3(0, 1, 0);
 const FINGERS = ["thumb", "index", "middle", "ring", "pinky"];
 
 // ---------------------------------------------------------------------------------------------------- the look and the posture (pixels)
 const CFG = {
-  handScale: 1.40,          // the model is a slim hand: this makes its knuckles about one key apart
-  keyMeters: 0.0235,        // the width of a real white key
+  spanKeys: { pair: 2.7, solo: 3.05 },   // how many white keys wide the knuckles are, index to little finger (a real hand: about 3.2)
+  envLight: 0.9, hemi: 0.55, keyLight: 1.5, rimLight: 0.7,   // soft room light, sky/ground light, a key light from the upper left, a pink-ish rim from the back right
+  shadowDx: 0.30, shadowDy: -0.42, shadowBlur: 7, shadowOpacity: 0.40,   // the hand's shadow on the keys: where a point 1 px high falls (right, toward the player) and how it is softened
+  sleeve: "#1d1c22", sleeveCover: 0.34, sleeveFit: [1.12, 1.5],   // the sleeve: colour, how far up the wrist it reaches (knuckle spans) and how much wider than the wrist it is (across, thick)
+  fadeBottom: 0,            // pixels over which the wrists fade out at the bottom (0: the arms just leave the picture)
   shear: 0.62,              // oblique view: a point z pixels above the keys is drawn this many times z higher
   knuckleZ: 92,             // height of the knuckles over the keys
   pitch: 0.20,              // the hand slopes down toward the fingers (radians); the wrist is higher than the knuckles
@@ -37,72 +42,154 @@ const CFG = {
   comfort: 0.80,            // a finger that has to play is kept within this share of its full length from its knuckle (it stays curved)
   shiftMax: 120, shiftBack: 30,   // how far the hand may go toward the far end of the keys, and back (pixels)
   azimuth: 0.46,            // a finger can swing this far (radians) from straight ahead
-  tint: null,               // a colour multiplied into the skin (e.g. "#9a6a55"), or null for the model's own
+  tint: "auto",             // a colour multiplied into the skin (e.g. "#9a6a55"); "auto": the detailed hand is darkened to the owner's skin (matched to their photos); null: the model's own
 };
 
 const S = { ready: false };
 
 // ---------------------------------------------------------------------------------------------------- load
+// Two kinds of model are understood:
+//   "pair"  a rigged pair of hands, one rig per hand (wrist_L, hand_L, index00..03_L ... thumb01..03_R)
+//   "solo"  a single, detailed right hand (pulseR, handR, index_01R .. pinky_03R, thumb_baseR ..); the left hand is this hand mirrored
+const bonesNamed = (bones, base) => { const re = new RegExp("^" + base + "_\\d+$"); return bones.find((b) => re.test(b.name)); };
+
 async function load(opts) {
   Object.assign(CFG, opts.config || {});
   const gltf = await new GLTFLoader().loadAsync(opts.url);
   const scene = gltf.scene;
+  const junk = []; scene.traverse((o) => { if (o.isLight || o.isCamera) junk.push(o); });   // some downloads carry their own lights and camera
+  for (const o of junk) o.parent.remove(o);
+  if (gltf.animations.length) {                       // a model that comes in a fist may carry an "open / close" animation: its first frame is the open hand
+    const mixer = new THREE.AnimationMixer(scene);
+    mixer.clipAction(gltf.animations[0]).play(); mixer.setTime(0);
+  }
   scene.updateMatrixWorld(true);
   const bones = [];
   scene.traverse((o) => { if (o.isBone) bones.push(o); });
   for (const b of bones) b.userData.rest = { p: b.position.clone(), q: b.quaternion.clone(), s: b.scale.clone() };
-  const named = {};
-  for (const b of bones) { const m = NAME_RE.exec(b.name); if (m) named[m[1] + "_" + m[2]] = b; }
-  const need = ["wrist", "hand", "thumb01", "thumb02", "thumb03"].concat(LONG.flatMap((f) => [f + "01", f + "02", f + "03"]));
+  const solo = bones.some((b) => /^pulseR_\d+$/.test(b.name));
+  const wp = (b) => new THREE.Vector3().setFromMatrixPosition(b.matrixWorld);
   const rigs = {};
-  for (const side of ["L", "R"]) {
-    const nb = (k) => named[k + "_" + side];
-    for (const k of need) if (!nb(k)) throw new Error("the hand model has no bone " + k + "_" + side);
-    const rig = { side, wrist: nb("wrist"), hand: nb("hand"), fingers: {}, len: {}, ref: {} };
-    for (const f of LONG) rig.fingers[f] = [nb(f + "01"), nb(f + "02"), nb(f + "03")];
-    rig.fingers.thumb = [nb("thumb01"), nb("thumb02"), nb("thumb03")];
+  const tipOf = {};                                   // finger -> bones whose skin makes the fingertip
+  if (solo) {
+    const nb = (k) => { const b = bonesNamed(bones, k); if (!b) throw new Error("the hand model has no bone " + k); return b; };
+    const rig = { side: "R", kind: "solo", wrist: nb("pulseR"), hand: nb("handR"), fingers: {}, len: {}, ref: {}, end: {} };
+    for (const f of LONG) { rig.fingers[f] = [nb(f + "_01R"), nb(f + "_02R"), nb(f + "_03R")]; rig.end[f] = nb(f + "_03R_end"); tipOf[f] = [rig.fingers[f][2]]; }
+    rig.fingers.thumb = [nb("thumb_baseR"), nb("thumb_01R"), nb("thumb_02R")]; rig.end.thumb = nb("thumb_03R"); tipOf.thumb = [nb("thumb_03R")];
+    rigs.R = rig;
+  } else {
+    for (const side of ["L", "R"]) {
+      const named = {};
+      for (const b of bones) { const m = NAME_RE.exec(b.name); if (m && m[2] === side) named[m[1]] = b; }
+      for (const k of ["wrist", "hand", "thumb01", "thumb02", "thumb03"].concat(LONG.flatMap((f) => [f + "01", f + "02", f + "03"]))) if (!named[k]) throw new Error("the hand model has no bone " + k + "_" + side);
+      const rig = { side, kind: "pair", wrist: named.wrist, hand: named.hand, fingers: {}, len: {}, ref: {}, end: {} };
+      for (const f of FINGERS) { rig.fingers[f] = [named[f + "01"], named[f + "02"], named[f + "03"]]; tipOf[f] = [named[f + "03"]]; }
+      rigs[side] = rig;
+    }
+  }
+  for (const rig of Object.values(rigs)) {
     rig.restWrist = rig.wrist.matrixWorld.clone();
     rig.parentInv = rig.wrist.parent.matrixWorld.clone().invert();
-    rig.pivot = new THREE.Vector3().setFromMatrixPosition(rig.hand.matrixWorld);
+    rig.pivot = wp(rig.hand);
     const kc = new THREE.Vector3();
-    for (const f of LONG) kc.add(new THREE.Vector3().setFromMatrixPosition(rig.fingers[f][0].matrixWorld));
+    for (const f of LONG) kc.add(wp(rig.fingers[f][0]));
     rig.vk = kc.multiplyScalar(1 / 4).sub(rig.pivot);                 // from the wrist joint to the middle of the four knuckles, at rest
+    rig.span = wp(rig.fingers.index[0]).distanceTo(wp(rig.fingers.pinky[0]));   // index knuckle to little-finger knuckle
     for (const f of FINGERS) {
-      const [a, b, c] = rig.fingers[f].map((x) => new THREE.Vector3().setFromMatrixPosition(x.matrixWorld));
+      const [a, b, c] = rig.fingers[f].map(wp);
       rig.len[f] = [a.distanceTo(b), b.distanceTo(c), 0];
       // the distal bone's own direction at rest, kept in the bone's frame, because it has no child to aim at
-      const dir = c.clone().sub(b).normalize();
-      rig.ref[f] = dir.applyQuaternion(rig.fingers[f][2].getWorldQuaternion(new THREE.Quaternion()).invert());
+      const dir = (rig.end[f] ? wp(rig.end[f]).sub(c) : c.clone().sub(b)).normalize();
+      rig.ref[f] = dir.clone().applyQuaternion(rig.fingers[f][2].getWorldQuaternion(new THREE.Quaternion()).invert());
+      rig.dir0 = rig.dir0 || {}; rig.dir0[f] = dir;
     }
-    rigs[side] = rig;
+    // which way the model lies: fingers (f), toward the thumb (t) and out of the back of the hand (n = f x t for a right hand)
+    const f0 = wp(rig.fingers.middle[2]).sub(wp(rig.fingers.middle[0])).normalize();
+    const t0 = wp(rig.fingers.index[0]).sub(wp(rig.fingers.pinky[0])).normalize();
+    rig.axes = { f: f0, t: t0 };
+    // the rotation that lays this model palm down on the keys, fingers away from the player, thumb on the right for a left hand
+    if (rig.kind === "pair") rig.q0 = new THREE.Quaternion().setFromAxisAngle(Y_AXIS, Math.PI);
+    else {
+      const t1 = t0.clone().addScaledVector(f0, -t0.dot(f0)).normalize(), n1 = f0.clone().cross(t1);   // n: out of the back of the hand
+      const A = new THREE.Matrix4().makeBasis(t1, f0, n1), Tg = new THREE.Matrix4().makeBasis(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1));
+      rig.q0 = new THREE.Quaternion().setFromRotationMatrix(Tg.multiply(A.invert()));
+    }
   }
   // the length of every fingertip: how far the skin that belongs to the last bone reaches past it
+  for (const rig of Object.values(rigs)) for (const f of FINGERS) rig.tipBone = Object.assign(rig.tipBone || {}, { [f]: rig.end[f] && rig.kind === "solo" && f === "thumb" ? rig.end[f] : rig.fingers[f][2] });
   scene.traverse((o) => {
     if (!o.isSkinnedMesh) return;
     const pos = o.geometry.attributes.position, si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight, v = new THREE.Vector3();
+    o.skeleton.update();
+    const owner = new Map();                          // bone -> [rig, finger]
+    for (const rig of Object.values(rigs)) for (const f of FINGERS) owner.set(rig.tipBone[f], [rig, f]);
     for (let i = 0; i < pos.count; i++) {
       let best = 0, bw = -1;
       for (let j = 0; j < 4; j++) { const w = sw.getComponent(i, j); if (w > bw) { bw = w; best = j; } }
-      const bone = o.skeleton.bones[si.getComponent(i, best)];
-      const m = bone && NAME_RE.exec(bone.name);
-      if (!m || !/^(index|middle|ring|pinky|thumb)0[13]$/.test(m[1]) || !/(03)$/.test(m[1])) continue;
-      const rig = rigs[m[2]], f = m[1].replace(/0\d$/, "");
-      const [b2, b3] = [rig.fingers[f][1], rig.fingers[f][2]].map((x) => new THREE.Vector3().setFromMatrixPosition(x.matrixWorld));
-      const d = b3.clone().sub(b2).normalize();
-      v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
-      rig.len[f][2] = Math.max(rig.len[f][2], v.sub(b3).dot(d));
+      const hit = owner.get(o.skeleton.bones[si.getComponent(i, best)]);
+      if (!hit) continue;
+      const [rig, f] = hit;
+      v.fromBufferAttribute(pos, i); o.applyBoneTransform(i, v); v.applyMatrix4(o.matrixWorld);   // where the skin is in the pose the model is in now
+      rig.len[f][2] = Math.max(rig.len[f][2], v.sub(wp(rig.fingers[f][2])).dot(rig.dir0[f]));
     }
     o.frustumCulled = false;
-    if (CFG.tint && o.material) { const mats = Array.isArray(o.material) ? o.material : [o.material]; for (const mt of mats) if (mt.color) mt.color.set(CFG.tint); }
+    const tint = CFG.tint === "auto" ? (solo ? "#99a6bd" : null) : CFG.tint;
+    if (tint && o.material) { const mats = Array.isArray(o.material) ? o.material : [o.material]; for (const mt of mats) if (mt.color) mt.color.set(tint); }
   });
-  S.scene = scene; S.bones = bones; S.rigs = rigs; S.ready = true;
-  return { bones: bones.length, tips: Object.fromEntries(["L", "R"].map((s) => [s, FINGERS.map((f) => +rigs[s].len[f][2].toFixed(4))])) };
+  if (solo) addForearm(scene, rigs.R);
+  S.scene = scene; S.bones = bones; S.rigs = rigs; S.kind = solo ? "solo" : "pair"; S.ready = true;
+  return { kind: S.kind, bones: bones.length, tips: Object.fromEntries(Object.entries(rigs).map(([s, r]) => [s, FINGERS.map((f) => +r.len[f][2].toFixed(4))])) };
+}
+
+
+// The model ends in a hollow, dark-seamed cut at the wrist. A sleeve (a loose tube of fabric fixed to the wrist bone) covers the last bit of the wrist and carries on
+// off the bottom of the stage, so no arm has to end in view. CFG.sleeve is its colour.
+function addForearm(scene, rig) {
+  const wp = (b) => new THREE.Vector3().setFromMatrixPosition(b.matrixWorld);
+  const f = rig.axes.f, t = rig.axes.t.clone().addScaledVector(f, -rig.axes.t.dot(f)).normalize(), n = f.clone().cross(t);
+  let skin = null;
+  scene.traverse((o) => { if (o.isSkinnedMesh && !skin) skin = o; });
+  const pos = skin.geometry.attributes.position, v = new THREE.Vector3(), c0 = wp(rig.hand);
+  skin.skeleton.update();
+  const pts = [];
+  let low = Infinity;
+  for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i); skin.applyBoneTransform(i, v); v.applyMatrix4(skin.matrixWorld); pts.push(v.clone()); low = Math.min(low, v.clone().sub(c0).dot(f)); }
+  const open = low + rig.span * CFG.sleeveCover;                         // where the sleeve opens: a little up the wrist from its cut
+  const ring = pts.filter((p) => Math.abs(p.clone().sub(c0).dot(f) - open) < rig.span * 0.05);
+  const c = ring.reduce((a, p) => a.add(p), new THREE.Vector3()).multiplyScalar(1 / ring.length);
+  let rt = 0, rn = 0;
+  for (const p of ring) { const d = p.clone().sub(c); rt = Math.max(rt, Math.abs(d.dot(t))); rn = Math.max(rn, Math.abs(d.dot(n))); }
+  const len = rig.span * 5, cuff = rig.span * 0.07;
+  const geo = new THREE.CylinderGeometry(1, 1, len, 48, 14, true);       // local +y runs from the opening toward the elbow
+  const p = geo.attributes.position, nrm = geo.attributes.normal, cols = new Float32Array(p.count * 3);
+  geo.computeVertexNormals();
+  for (let i = 0; i < p.count; i++) {
+    const u = p.getY(i) + len / 2;                                       // distance from the opening
+    const k = 1 + 0.45 * Math.min(1, u / (rig.span * 1.6));              // a loose sleeve: wider and wider away from the wrist
+    p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k);
+    const lit = 0.40 + 0.60 * Math.max(0, nrm.getZ(i));                  // brighter on the top of the arm, dark at its sides
+    const rib = u < cuff ? 0.78 : 1;                                     // a tighter, darker rib at the opening
+    cols[i * 3] = cols[i * 3 + 1] = cols[i * 3 + 2] = lit * rib;
+  }
+  geo.setAttribute("color", new THREE.BufferAttribute(cols, 3));
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: new THREE.Color(CFG.sleeve), vertexColors: true, side: THREE.DoubleSide }));
+  const basis = new THREE.Matrix4().makeBasis(t.clone().multiplyScalar(rt * CFG.sleeveFit[0]), f.clone().multiplyScalar(-1), n.clone().multiplyScalar(rn * CFG.sleeveFit[1]));
+  basis.setPosition(c.clone().addScaledVector(f, 0).addScaledVector(f, -len / 2).addScaledVector(f, len / 2));   // the opening sits at c; the tube runs from there toward the elbow
+  basis.setPosition(c.clone().addScaledVector(f, -len / 2));
+  m.matrixAutoUpdate = false;
+  m.matrix.copy(rig.wrist.matrixWorld).invert().multiply(basis);
+  rig.wrist.add(m);
+  m.frustumCulled = false;
+  rig.forearm = { rt: +rt.toFixed(3), rn: +rn.toFixed(3), len: +len.toFixed(2) };
 }
 
 // ---------------------------------------------------------------------------------------------------- setup
+const LIGHTS = { key: [-300, -400, 900], rim: [500, 500, 300] };
 function setup({ W, H, kw, view }) {
   S.W = W; S.H = H; S.kw = kw; S.view = view || "oblique";
-  S.scale = CFG.handScale * kw / CFG.keyMeters;                       // pixels per metre of the model
+  const rig0 = Object.values(S.rigs)[0];
+  // pixels per unit of the model: the knuckles of a hand are about CFG.spanKeys[kind] white keys from the index to the little finger
+  S.scale = kw * CFG.spanKeys[S.kind] / rig0.span;
   S.scene.scale.setScalar(S.scale);
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true });
   r.setPixelRatio(1); r.setSize(W, H); r.setClearColor(0x000000, 0);
@@ -110,23 +197,30 @@ function setup({ W, H, kw, view }) {
   S.renderer = r;
   const root = new THREE.Scene();
   root.add(S.scene);
-  root.add(new THREE.HemisphereLight(0xfff4ec, 0x6a5560, 1.9));
-  const key = new THREE.DirectionalLight(0xfff1e6, 2.6); key.position.set(-300, -400, 900); root.add(key);
-  const rim = new THREE.DirectionalLight(0xffd6e6, 0.9); rim.position.set(500, 500, 300); root.add(rim);
-  S.root = root;
-  if (S.view === "side") {                                            // a debugging view: from the side of the keyboard, fingers pointing right
-    const c = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, 1, 6000);
-    S.camera = c;
-  } else {
+  const pm = new THREE.PMREMGenerator(r);
+  root.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;      // soft room light all round: what makes skin look like skin
+  root.environmentIntensity = CFG.envLight;
+  root.add(new THREE.HemisphereLight(0xfff4ec, 0x6a5560, CFG.hemi));
+  const key = new THREE.DirectionalLight(0xfff1e6, CFG.keyLight); key.position.set(...LIGHTS.key); root.add(key);
+  const rim = new THREE.DirectionalLight(0xffd6e6, CFG.rimLight); rim.position.set(...LIGHTS.rim); root.add(rim);
+  S.root = root; S.key = key; S.rim = rim;
+  S.blackMat = new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.DoubleSide });
+  const mk = (id) => { const c = document.createElement("canvas"); c.width = W; c.height = H; c.ctx = c.getContext("2d"); return c; };
+  S.out = mk(); S.shadow = mk();
+  const cam = (shearX, shearY) => {                                  // an oblique orthographic camera: a point z px above the keys moves (shearX, shearY) * z px on screen
     const c = new THREE.OrthographicCamera(0, W, H, 0, 1, 6000);
-    c.position.set(0, 0, 3000);
-    c.updateMatrixWorld(true);
-    c.projectionMatrix.elements[9] = CFG.shear * 2 / H;             // the shear: screen y gets + shear * z (z is measured from the camera, so the offset puts z = 0, the keys, back where they were)
-    c.projectionMatrix.elements[13] += CFG.shear * 2 / H * 3000;
+    c.position.set(0, 0, 3000); c.updateMatrixWorld(true);
+    const e = c.projectionMatrix.elements;
+    e[8] = shearX * 2 / W; e[9] = shearY * 2 / H;                    // (z is measured from the camera, so the offsets below put z = 0, the keys, back where they were)
+    e[12] += shearX * 2 / W * 3000; e[13] += shearY * 2 / H * 3000;
     c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
-    S.camera = c;
-  }
-  return r.domElement;
+    return c;
+  };
+  S.mkCam = cam;
+  if (S.view === "side") S.camera = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, 1, 6000);   // a debugging view: from the side of the keyboard, fingers pointing right
+  else S.camera = cam(0, CFG.shear);
+  S.shadowCam = { plain: cam(CFG.shadowDx, CFG.shadowDy), flipped: cam(-CFG.shadowDx, CFG.shadowDy) };
+  return S.out;
 }
 
 // ---------------------------------------------------------------------------------------------------- posing
@@ -152,7 +246,7 @@ function placeHand(rig, hs, ctx, shift) {
   const Kz = CFG.knuckleZ + 12 * lift - 9 * pressMax;
   const yaw = clamp(-hs.vx * 0.00022, -0.22, 0.22);
   const rollA = clamp(rsum > 0 ? 0.045 * roll / (rsum + 0.6) : 0, -0.07, 0.07);
-  const Q = qa(Z, yaw).multiply(qa(Y, rollA)).multiply(qa(X, -CFG.pitch)).multiply(qa(Y, Math.PI));   // the model stands with its palm to the viewer: turn it palm down
+  const Q = qa(Z, yaw).multiply(qa(Y, rollA)).multiply(qa(X, -CFG.pitch)).multiply(rig.q0);   // rig.q0 lays the model palm down
   const K = new THREE.Vector3(kx, S.H - hs.yKnuckle + (shift || 0), Kz).multiplyScalar(1 / S.scale);               // where the knuckles go, in the model's metres
   const pw = K.sub(rig.vk.clone().applyQuaternion(Q));                                            // where the wrist joint goes
   const T = new THREE.Matrix4().makeTranslation(pw.x, pw.y, pw.z)
@@ -261,34 +355,64 @@ function poseFingers(rig, hs, ctx) {
   }
 }
 
-function render(states) {
-  resetBones();
-  const ctx = {};
-  for (const side of ["L", "R"]) {
-    const hs = states[side];
-    if (!hs) { S.rigs[side].wrist.position.y -= 1e4; S.rigs[side].wrist.updateMatrixWorld(true); continue; }   // not playing: out of the picture
-    const rig = S.rigs[side];
-    placeHand(rig, hs, ctx, 0);
-    S.scene.updateMatrixWorld(true);
-    for (let i = 0; i < 2; i++) {
-      const sh = reachShift(rig, hs);
-      placeHand(rig, hs, ctx, (ctx.shift || 0) + sh); ctx.shift = (ctx.shift || 0) + sh;
-      S.scene.updateMatrixWorld(true);
-      if (Math.abs(sh) < 0.5) break;
-    }
-    poseFingers(rig, hs, ctx);
-    hs.shift = ctx.shift; ctx.shift = 0;
-  }
-  S.scene.updateMatrixWorld(true);
-  S.last = states;
-  if (S.view === "side") {
-    const only = states.only;
-    const hs = states[only || "R"], cx = hs ? hs.cx : S.W / 2, c = S.camera;
-    c.position.set(cx + 2000, S.H * 0.45, 100); c.up.set(0, 0, 1); c.lookAt(cx, S.H * 0.45, 100); c.updateMatrixWorld(true);
-  }
-  S.renderer.render(S.root, S.camera);
-  return S.renderer.domElement;
+// a left hand is the right-hand model seen in a mirror: pose it as a right hand at the mirrored x and flip the picture
+function mirrored(hs) {
+  const fingers = {};
+  for (const f in hs.fingers) fingers[f] = Object.assign({}, hs.fingers[f], { tx: S.W - hs.fingers[f].tx });
+  return Object.assign({}, hs, { cx: S.W - hs.cx, vx: -hs.vx, fingers });
 }
 
-window.Hands3D = { load, setup, render, config: CFG, get ready() { return S.ready; }, _S: S };
+// pose one hand (rig side `side`), draw it and its shadow on the keys into the two layers
+function pass(side, hs, flip, states) {
+  resetBones();
+  for (const [sd, r] of Object.entries(S.rigs)) if (sd !== side) { r.wrist.position.y -= 1e4; r.wrist.updateMatrixWorld(true); }   // the other hand of a pair: out of the picture
+  const rig = S.rigs[side], ctx = {};
+  placeHand(rig, hs, ctx, 0);
+  S.scene.updateMatrixWorld(true);
+  for (let i = 0; i < 2; i++) {
+    const sh = reachShift(rig, hs);
+    placeHand(rig, hs, ctx, (ctx.shift || 0) + sh); ctx.shift = (ctx.shift || 0) + sh;
+    S.scene.updateMatrixWorld(true);
+    if (Math.abs(sh) < 0.5) break;
+  }
+  poseFingers(rig, hs, ctx);
+  hs.shift = ctx.shift;
+  S.scene.updateMatrixWorld(true);
+  if (S.view === "side") {
+    const c = S.camera;
+    c.position.set(hs.cx + 2000, S.H * 0.45, 100); c.up.set(0, 0, 1); c.lookAt(hs.cx, S.H * 0.45, 100); c.updateMatrixWorld(true);
+  }
+  const into = (cv, flipped) => {
+    const g = cv.ctx;
+    if (flipped) { g.save(); g.translate(S.W, 0); g.scale(-1, 1); g.drawImage(S.renderer.domElement, 0, 0); g.restore(); } else g.drawImage(S.renderer.domElement, 0, 0);
+  };
+  S.key.position.set(flip ? -LIGHTS.key[0] : LIGHTS.key[0], LIGHTS.key[1], LIGHTS.key[2]);
+  S.rim.position.set(flip ? -LIGHTS.rim[0] : LIGHTS.rim[0], LIGHTS.rim[1], LIGHTS.rim[2]);
+  S.renderer.render(S.root, S.camera);
+  into(S.out, flip);
+  if (S.view !== "side") {
+    S.root.overrideMaterial = S.blackMat;                                              // the shadow: the hand flattened onto the keys along the light
+    S.renderer.render(S.root, flip ? S.shadowCam.flipped : S.shadowCam.plain);
+    S.root.overrideMaterial = null;
+    into(S.shadow, flip);
+  }
+}
+
+function render(states) {
+  S.out.ctx.clearRect(0, 0, S.W, S.H); S.shadow.ctx.clearRect(0, 0, S.W, S.H);
+  const sides = S.view === "side" ? [states.only || "R"] : ["L", "R"];
+  for (const side of sides) {
+    const hs = states[side]; if (!hs) continue;
+    if (S.kind === "solo" && side === "L") {
+      const m = mirrored(hs);
+      pass("R", m, true, states);
+      for (const f in hs.fingers) hs.fingers[f].solved = m.fingers[f].solved;
+      hs.shift = m.shift;
+    } else pass(side, hs, false, states);
+  }
+  S.last = states;
+  return S.out;
+}
+
+window.Hands3D = { load, setup, render, config: CFG, get ready() { return S.ready; }, get shadow() { return S.shadow; }, _S: S };
 export { load, setup, render };

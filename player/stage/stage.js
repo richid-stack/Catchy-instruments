@@ -312,22 +312,22 @@
   }
 
   function drawHands3D(t) {
-    const st = {};
+    const st = {}, cfg = H3.config;
     for (const h of hands) if (!only3D || only3D === h.side) st[h.side] = state3D(h, t);
     st.only = only3D;
     const c = H3.render(st);
+    // the shadow of the hands on the keys (they were flattened onto the keys along the light), softened
+    g.save(); g.filter = "blur(" + cfg.shadowBlur + "px)"; g.globalAlpha = cfg.shadowOpacity; g.drawImage(H3.shadow, 0, 0); g.restore();
+    if (!cfg.fadeBottom) { g.drawImage(c, 0, 0); return; }
+    // wrists that would end in view fade out at the bottom of the stage instead
     if (!layer) { layer = document.createElement("canvas"); layer.width = W; layer.height = H; layer.ctx = layer.getContext("2d"); }
     const l = layer.ctx;
     l.globalCompositeOperation = "source-over"; l.clearRect(0, 0, W, H);
     l.drawImage(c, 0, 0);
-    // the wrists and forearms fade out at the bottom of the stage instead of ending at its edge
     l.globalCompositeOperation = "destination-out";
-    const fade = l.createLinearGradient(0, H - 150, 0, H - 14); fade.addColorStop(0, "rgba(0,0,0,0)"); fade.addColorStop(1, "rgba(0,0,0,1)");
-    l.fillStyle = fade; l.fillRect(0, H - 150, W, 150);
-    g.save();
-    g.shadowColor = "rgba(0,0,0,.42)"; g.shadowBlur = 18; g.shadowOffsetY = 12;     // a soft shadow of the hands on the keys
+    const fade = l.createLinearGradient(0, H - cfg.fadeBottom, 0, H - 14); fade.addColorStop(0, "rgba(0,0,0,0)"); fade.addColorStop(1, "rgba(0,0,0,1)");
+    l.fillStyle = fade; l.fillRect(0, H - cfg.fadeBottom, W, cfg.fadeBottom);
     g.drawImage(layer, 0, 0);
-    g.restore();
   }
 
   // ------------------------------------------------------------------------------------------------ drawing: words
