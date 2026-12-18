@@ -34,6 +34,8 @@ const CFG = {
   fadeBottom: 0,            // pixels over which the wrists fade out at the bottom (0: the arms just leave the picture)
   shear: 0.62,              // oblique view: a point z pixels above the keys is drawn this many times z higher
   knuckleZ: 92,             // height of the knuckles over the keys
+  sway: { z: 2.5, roll: 0.03, pitch: 0.035, yaw: 0.025, drop: 0.07, lean: 0.00008 },   // a hand is never still: slow, deterministic drifts of the wrist, and its give when a key goes down
+  idleZ: { thumb: -2, index: 0, middle: 3, ring: -3, pinky: -6 },     // how high each finger hovers when it has nothing to play (px, relative): the little finger rests lower and more curled
   pitch: 0.20,              // the hand slopes down toward the fingers (radians); the wrist is higher than the knuckles
   hover: 26, hoverReach: 14, liftZ: 20, contactZ: 9,   // the height of a fingertip: resting, about to play, raised before the stroke, pressing a key
   dip: 0.65,                // how much the last joint follows the middle one (a real finger cannot bend them separately)
@@ -41,7 +43,12 @@ const CFG = {
   playBias: 34,             // the fingers play this far toward the player from where the flat stage has them: the middle of the keys, not their far end
   comfort: 0.80,            // a finger that has to play is kept within this share of its full length from its knuckle (it stays curved)
   shiftMax: 120, shiftBack: 30,   // how far the hand may go toward the far end of the keys, and back (pixels)
-  azimuth: 0.46,            // a finger can swing this far (radians) from straight ahead
+  azimuthThumb: 1.35,       // the thumb comes from the side of the hand: it swings much further
+  azimuth: 0.62,            // a finger can swing this far (radians) from straight ahead
+  spreadDrop: 30,           // how much lower the knuckles lie (px) when the hand is spread to its widest
+  thumbWide: 0.95,          // in a wide stretch the thumb plays this fraction closer to the knuckle line
+  thumbSpread: 2.6,         // the thumb's base moves out this many times as far as the knuckles when the hand spreads
+  knuckleSpread: 0.35,      // how much further apart the knuckles go when the hand is spread to its widest (a fraction of their distance from the middle)
   tint: "auto",             // a colour multiplied into the skin (e.g. "#9a6a55"); "auto": the detailed hand is darkened to the owner's skin (matched to their photos); null: the model's own
 };
 
@@ -107,6 +114,15 @@ async function load(opts) {
     const f0 = wp(rig.fingers.middle[2]).sub(wp(rig.fingers.middle[0])).normalize();
     const t0 = wp(rig.fingers.index[0]).sub(wp(rig.fingers.pinky[0])).normalize();
     rig.axes = { f: f0, t: t0 };
+    {                                                                 // how each knuckle moves sideways when the hand spreads: the local offset that puts it 100 % further from the middle of the knuckles
+      const tAx = t0.clone().addScaledVector(f0, -t0.dot(f0)).normalize(), mean = rig.vk.clone().add(rig.pivot);
+      rig.knuckle = {};
+      for (const f of FINGERS) {                                      // the thumb's base goes with them
+        const b = rig.fingers[f][0], B = wp(b), inv = b.parent.matrixWorld.clone().invert();
+        const lat = B.clone().sub(mean).dot(tAx);
+        rig.knuckle[f] = B.clone().addScaledVector(tAx, lat).applyMatrix4(inv).sub(B.clone().applyMatrix4(inv));
+      }
+    }
     // the rotation that lays this model palm down on the keys, fingers away from the player, thumb on the right for a left hand
     if (rig.kind === "pair") rig.q0 = new THREE.Quaternion().setFromAxisAngle(Y_AXIS, Math.PI);
     else {
@@ -231,6 +247,13 @@ function resetBones() {
   for (const b of S.bones) { const r = b.userData.rest; b.position.copy(r.p); b.quaternion.copy(r.q); b.scale.copy(r.s); }
 }
 
+// the hand spreads its fingers: the knuckles go a little further apart (k: spread in key widths, 1 = fingers side by side)
+function spreadKnuckles(rig, k) {
+  const f = clamp((k - 1) / 0.75, 0, 1) * CFG.knuckleSpread;
+  if (f <= 0) return;
+  for (const n of FINGERS) rig.fingers[n][0].position.addScaledVector(rig.knuckle[n], f * (n === "thumb" ? CFG.thumbSpread : 1));
+}
+
 function placeHand(rig, hs, ctx, shift) {
   const side = rig.side, sp = hs.sp;
   const kx = hs.cx + (side === "R" ? 0.5 : -0.5) * sp;               // the middle of the four fingers
@@ -243,10 +266,12 @@ function placeHand(rig, hs, ctx, shift) {
   }
   const th = hs.fingers.thumb; if (th) { const p = clamp(th.press, 0, 1); pressMax = Math.max(pressMax, p); roll += (side === "R" ? -2 : 2) * p; rsum += p; }
   lift /= Math.max(1, n);
-  const Kz = CFG.knuckleZ + 12 * lift - 9 * pressMax;
-  const yaw = clamp(-hs.vx * 0.00022, -0.22, 0.22);
-  const rollA = clamp(rsum > 0 ? 0.045 * roll / (rsum + 0.6) : 0, -0.07, 0.07);
-  const Q = qa(Z, yaw).multiply(qa(Y, rollA)).multiply(qa(X, -CFG.pitch)).multiply(rig.q0);   // rig.q0 lays the model palm down
+  const Kz = CFG.knuckleZ + 12 * lift - 9 * pressMax + CFG.sway.z * Math.sin((hs.t || 0) * 1.1 + (side === "R" ? 1.3 : 4.1)) - CFG.spreadDrop * clamp((hs.sp / S.kw - 1) / 0.75, 0, 1);      // a hand stretched wide lies flatter
+  const tt = hs.t || 0, ph = side === "R" ? 0.4 : 2.3, sw = CFG.sway;
+  const w1 = Math.sin(tt * 1.37 + ph) * 0.6 + Math.sin(tt * 0.61 + ph * 1.9) * 0.4, w2 = Math.sin(tt * 0.83 + ph * 2.7) * 0.6 + Math.sin(tt * 1.91 + ph) * 0.4, w3 = Math.sin(tt * 0.47 + ph * 3.1);
+  const yaw = clamp(-hs.vx * 0.00022, -0.22, 0.22) + sw.yaw * w3;
+  const rollA = clamp((rsum > 0 ? 0.045 * roll / (rsum + 0.6) : 0) + sw.roll * w2 + clamp(hs.vx * sw.lean, -0.05, 0.05), -0.12, 0.12);
+  const Q = qa(Z, yaw).multiply(qa(Y, rollA)).multiply(qa(X, -(CFG.pitch + sw.pitch * w1 + sw.drop * pressMax))).multiply(rig.q0);   // rig.q0 lays the model palm down
   const K = new THREE.Vector3(kx, S.H - hs.yKnuckle + (shift || 0), Kz).multiplyScalar(1 / S.scale);               // where the knuckles go, in the model's metres
   const pw = K.sub(rig.vk.clone().applyQuaternion(Q));                                            // where the wrist joint goes
   const T = new THREE.Matrix4().makeTranslation(pw.x, pw.y, pw.z)
@@ -293,9 +318,9 @@ function aim(bone, childWorld, dir) {
   bone.updateMatrixWorld(true);
 }
 
-const PRIOR = {
-  index: { a: 0.45, p: 0.8, w: 900, amin: -0.25, amax: 1.45, pmax: 1.9 }, middle: { a: 0.45, p: 0.8, w: 900, amin: -0.25, amax: 1.45, pmax: 1.9 },
-  ring: { a: 0.45, p: 0.8, w: 900, amin: -0.25, amax: 1.45, pmax: 1.9 }, pinky: { a: 0.4, p: 0.8, w: 900, amin: -0.25, amax: 1.45, pmax: 1.9 },
+const PRIOR = {                                       // how each finger likes to hang when it is not asked to reach: the long fingers are straighter, the ring and little fingers curl more
+  index: { a: 0.42, p: 0.70, w: 900, amin: -0.25, amax: 1.45, pmax: 1.9 }, middle: { a: 0.40, p: 0.62, w: 900, amin: -0.25, amax: 1.45, pmax: 1.9 },
+  ring: { a: 0.50, p: 0.95, w: 900, amin: -0.25, amax: 1.45, pmax: 1.9 }, pinky: { a: 0.45, p: 1.10, w: 900, amin: -0.25, amax: 1.45, pmax: 1.9 },
   thumb: { a: 0.7, p: 0.4, w: 400, amin: -0.1, amax: 1.35, pmax: 1.2 },
 };
 
@@ -303,8 +328,9 @@ const PRIOR = {
 function fingerTarget(f, fs, hs, shift) {
   const thumb = f === "thumb";
   const press = clamp(fs.press, 0, 1), reach = clamp(fs.reach, 0, 1), lift = clamp(fs.lift, 0, 1);
-  const tz = lerp(lerp(CFG.hover, CFG.hoverReach, reach) + CFG.liftZ * lift, CFG.contactZ, press);
-  const ty = thumb ? hs.yKnuckle - (shift || 0) - CFG.thumbAhead + 12 * lift : fs.ty + CFG.playBias;   // the thumb goes with the hand when the arm moves forward
+  const tz = lerp(lerp(CFG.hover + (CFG.idleZ[f] || 0) * (1 - reach), CFG.hoverReach, reach) + CFG.liftZ * lift, CFG.contactZ, press);
+  const wide = clamp((hs.sp / S.kw - 1) / 0.75, 0, 1);
+  const ty = thumb ? hs.yKnuckle - (shift || 0) - CFG.thumbAhead * (1 - CFG.thumbWide * wide) + 12 * lift : fs.ty + CFG.playBias;   // a thumb stretched far out plays nearer the hand   // the thumb goes with the hand when the arm moves forward
   return { tx: fs.tx, tY: S.H - ty, tz, press, reach, lift };
 }
 
@@ -334,7 +360,7 @@ function poseFingers(rig, hs, ctx) {
     const { tx, tY, tz, press, reach } = fingerTarget(f, fs, hs, ctx.shift);
     const B = b1.getWorldPosition(new THREE.Vector3());
     let ph = Math.atan2(tY - B.y, tx - B.x), dist = Math.hypot(tY - B.y, tx - B.x);
-    const fwd = Math.PI / 2 + ctx.yaw, lim = CFG.azimuth;
+    const fwd = Math.PI / 2 + ctx.yaw, lim = thumb ? CFG.azimuthThumb : CFG.azimuth;
     const dev = Math.atan2(Math.sin(ph - fwd), Math.cos(ph - fwd));
     if (Math.abs(dev) > lim) { const c = fwd + Math.sign(dev) * lim; dist *= Math.max(0, Math.cos(ph - c)); ph = c; }   // a finger does not swing further than it can
     const len = rig.len[f].map((l) => l * S.scale); len[2] *= 0.82;
@@ -351,6 +377,8 @@ function poseFingers(rig, hs, ctx) {
     const wq = b3.getWorldQuaternion(new THREE.Quaternion()), pq = b3.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
     b3.quaternion.copy(pq.multiply(q.multiply(wq))); b3.updateMatrixWorld(true);
     const miss = Math.hypot(len[0] * Math.cos(t1) + len[1] * Math.cos(t2) + len[2] * Math.cos(t3) - dist, -(len[0] * Math.sin(t1) + len[1] * Math.sin(t2) + len[2] * Math.sin(t3)) - (tz - B.z));
+    const pad = b3.getWorldPosition(new THREE.Vector3()).addScaledVector(d3, len[2]);       // where the finger pad really is now (the keys' picture coordinates, z up from the keys)
+    fs.tip = { x: +pad.x.toFixed(1), y: +(S.H - pad.y).toFixed(1), z: +pad.z.toFixed(1) };
     fs.solved = { a: +sol.a.toFixed(2), p: +sol.p.toFixed(2), miss: +miss.toFixed(1), dist: +dist.toFixed(0), dz: +(tz - B.z).toFixed(0) };
   }
 }
@@ -367,6 +395,7 @@ function pass(side, hs, flip, states) {
   resetBones();
   for (const [sd, r] of Object.entries(S.rigs)) if (sd !== side) { r.wrist.position.y -= 1e4; r.wrist.updateMatrixWorld(true); }   // the other hand of a pair: out of the picture
   const rig = S.rigs[side], ctx = {};
+  spreadKnuckles(rig, hs.sp / S.kw);
   placeHand(rig, hs, ctx, 0);
   S.scene.updateMatrixWorld(true);
   for (let i = 0; i < 2; i++) {
@@ -382,6 +411,7 @@ function pass(side, hs, flip, states) {
     const c = S.camera;
     c.position.set(hs.cx + 2000, S.H * 0.45, 100); c.up.set(0, 0, 1); c.lookAt(hs.cx, S.H * 0.45, 100); c.updateMatrixWorld(true);
   }
+  if (S.skipDraw) return;                                                              // checking only: the poses are known, no picture needed
   const into = (cv, flipped) => {
     const g = cv.ctx;
     if (flipped) { g.save(); g.translate(S.W, 0); g.scale(-1, 1); g.drawImage(S.renderer.domElement, 0, 0); g.restore(); } else g.drawImage(S.renderer.domElement, 0, 0);
@@ -406,7 +436,7 @@ function render(states) {
     if (S.kind === "solo" && side === "L") {
       const m = mirrored(hs);
       pass("R", m, true, states);
-      for (const f in hs.fingers) hs.fingers[f].solved = m.fingers[f].solved;
+      for (const f in hs.fingers) { hs.fingers[f].solved = m.fingers[f].solved; const tp = m.fingers[f].tip; hs.fingers[f].tip = { x: +(S.W - tp.x).toFixed(1), y: tp.y, z: tp.z }; }
       hs.shift = m.shift;
     } else pass(side, hs, false, states);
   }

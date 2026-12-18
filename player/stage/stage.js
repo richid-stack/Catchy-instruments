@@ -43,63 +43,32 @@
   const ORDER_R = ["thumb", "index", "middle", "ring", "pinky"];      // slots -2 .. 2 for the right hand
   const ORDER_L = ["pinky", "ring", "middle", "index", "thumb"];      // slots -2 .. 2 for the left hand
 
+  // Fingering and hand movement come from fingering.js: which finger plays every note (n.slot, n.finger), and where the hand is over time (a glide that
+  // starts early and arrives before the notes). The hand is sampled every 1/120 s here.
   function buildHand(side) {
     const ns = P.notes.filter((n) => n.hand === side).sort((a, b) => a.t - b.t);
-    const dt = 1 / 120, steps = Math.ceil(P.duration / dt) + 1;
-    const at = (arr, t) => { const f = clamp(t / dt, 0, steps - 1), i = Math.floor(f); return lerp(arr[i], arr[Math.min(steps - 1, i + 1)], f - i); };
-    // Where the hand sits, followed by a spring (quick enough to follow an arpeggio). posOf(n, sp) is the place the hand should be in for note n to be
-    // played by its own finger: straight over it for the first pass, shifted by the finger's slot once the fingers are known, so that every finger
-    // comes down on its key instead of leaning across to it.
-    function simulate(posOf) {
-      const cx = new Float32Array(steps), span = new Float32Array(steps);
-      let x = ns.length ? posOf(ns[0], 1) : W / 2, v = 0, spread = 1;
-      for (let i = 0; i < steps; i++) {
-        const t = i * dt;
-        let lo = Infinity, hi = -Infinity, sum = 0, wsum = 0;
-        for (const n of ns) {
-          // a key that is down counts for much more than the ones still to come, so that the hand stays over it
-          const held = n.t <= t + 0.05 && n.t + n.dur > t, soon = n.t >= t - 0.10 && n.t <= t + 0.30;
-          if (!held && !soon) continue;
-          const px = xOf(n.key), w = held ? 4 : 1;
-          lo = Math.min(lo, px); hi = Math.max(hi, px); sum += posOf(n, spread) * w; wsum += w;
-        }
-        if (lo === Infinity) {                                      // nothing ahead: stay with the last note played, or the next one
-          let near = null;
-          for (const n of ns) { if (n.t <= t) near = n; else { if (!near) near = n; break; } }
-          const q = near ? posOf(near, spread) : x;
-          lo = hi = near ? xOf(near.key) : x; sum = q; wsum = 1;
-        }
-        const target = sum / wsum, spanKeys = (hi - lo) / kw;
-        const a = 170 * (target - x) - 26 * v;
-        v += a * dt; x += v * dt;
-        cx[i] = x;
-        spread += ((spanKeys > 4.2 ? clamp(spanKeys / 4.2, 1, 1.32) : 1) - spread) * 0.08;
-        span[i] = spread;
-      }
-      return { cx, span };
-    }
-    // pass 1: the hand over the middle of its notes, to see which finger is nearest to which note
-    let { cx, span } = simulate((n) => xOf(n.key));
-    // finger for every note: the slot nearest to where the note is, from the hand's position when the note starts; notes that start together get different slots
     const order = side === "R" ? ORDER_R : ORDER_L;
-    const assigned = [];
-    for (let i = 0; i < ns.length; i++) {
-      const n = ns[i];
-      const sp = at(span, n.t);
-      let slot = clamp(Math.round((xOf(n.key) - at(cx, n.t)) / (kw * sp)), -2, 2);
-      for (const m of assigned) if (Math.abs(m.t - n.t) < 0.05 && m.slot === slot) slot = clamp(slot + (xOf(n.key) >= xOf(m.key) ? 1 : -1), -2, 2);
-      assigned.push({ t: n.t, key: n.key, slot });
-      n.slot = slot; n.finger = order[slot + 2];
+    const plan = Fingering.plan(ns, { pos: (k) => xOf(k) / kw, side, order, isBlack });
+    const dt = 1 / 120, steps = Math.ceil(P.duration / dt) + 1;
+    const cx = new Float32Array(steps), span = new Float32Array(steps);
+    for (let i = 0; i < steps; i++) { const a = plan.at(i * dt); cx[i] = a.c * kw; span[i] = a.sp; }
+    const at = (arr, t) => { const f = clamp(t / dt, 0, steps - 1), i = Math.floor(f); return lerp(arr[i], arr[Math.min(steps - 1, i + 1)], f - i); };
+    // a finger lets go of a long note when the hand has moved on (the sound goes on with the pedal): n.relT = how long after its start it stays down
+    const off = Fingering.offOf(side);
+    for (const n of ns) {
+      n.relT = Infinity;
+      for (let u = 0.08; u < Math.min(n.dur, 4); u += 1 / 60) {
+        const a = plan.at(n.t + u);
+        if (Math.abs(xOf(n.key) / kw - (a.c + off(n.slot) * a.sp)) > 0.95) { n.relT = u; break; }
+      }
     }
-    // pass 2: with the fingers known, the hand sits where each finger that is about to play is over its own key
-    ({ cx, span } = simulate((n, sp) => xOf(n.key) - n.slot * kw * sp));
-    return { side, ns, cxAt: (t) => at(cx, t), spreadAt: (t) => at(span, t), order };
+    return { side, ns, cxAt: (t) => at(cx, t), spreadAt: (t) => at(span, t), order, plan, off };
   }
 
   // press: how far down a finger is at time t for one of its notes (0 up, 1 down), and lift: how far it is raised just before
   function pressOf(n, t) {
     const down = smooth((t - (n.t - 0.045)) / 0.05);
-    const hold = n.t + Math.min(n.dur, n.beatsDur || n.dur);
+    const hold = n.t + Math.min(n.dur, n.beatsDur || n.dur, n.relT === undefined ? Infinity : n.relT);
     const up = 1 - smooth((t - hold) / 0.13);
     return Math.min(down, up);
   }
@@ -219,7 +188,7 @@
   // Where one hand is and what each of its fingers is doing at time t. The flat hands are drawn from this, and so are the 3D ones (hands3d.js).
   // For every finger: its knuckle (kx, ky), where its tip is going (tx, ty, before the raising), and how far down (press), raised (lift) and stretched out to its key (reach) it is.
   function handPose(hand, t) {
-    const side = hand.side, cx = hand.cxAt(t), sp = hand.spreadAt(t) * kw, order = hand.order;
+    const side = hand.side, cx = hand.cxAt(t), sp = hand.spreadAt(t) * kw, order = hand.order, off = hand.off;
     const yKnuckle = yk + keyLen * 0.74, yRest = yk + keyLen * 0.34, yPress = yk + keyLen * 0.24;
     const out = side === "R" ? -1 : 1;                // the side the thumb is on
     // the note each finger has now (the latest one that has started, or the next one coming up)
@@ -233,16 +202,17 @@
       const slot = i - 2, f = FINGER[name];
       const thumb = name === "thumb";
       const kx = cx + slot * sp * (thumb ? 0.80 : 1), ky = yKnuckle + f.dy * kw;
-      let tx = kx + (thumb ? out * kw * 0.45 : slot * kw * 0.05), ty = yRest + (f.len < 2.5 ? kw * (thumb ? 1.0 : 0.55) : 0), press = 0, lift = 0, reachOut = 0;
+      const px = cx + off(slot) * sp;                   // where this finger's tip lies when the hand is placed for it
+      let tx = px + (thumb ? out * kw * 0.45 : slot * kw * 0.05), ty = yRest + (f.len < 2.5 ? kw * (thumb ? 1.0 : 0.55) : 0), press = 0, lift = 0, reachOut = 0;
       const n = cur[name];
       if (n) {
-        const nx = xOf(n.key), dist = Math.abs(nx - kx), limit = (thumb ? 1.7 : 2.2) * kw;
-        let reach = smooth((t - (n.t - 0.3)) / 0.22) * (1 - smooth((t - (n.t + n.dur - 0.01)) / 0.09));
+        const nx = xOf(n.key), dist = Math.abs(nx - px), limit = (thumb ? 1.7 : 2.2) * kw;
+        let reach = smooth((t - (n.t - 0.3)) / 0.22) * (1 - smooth((t - (n.t + Math.min(n.dur, n.relT) - 0.01)) / 0.09));
         if (dist > limit) reach *= Math.max(0, 1 - (dist - limit) / (1.2 * kw));           // a finger does not stretch across the keyboard: it lets go
         // a finger leans only a little (a real one comes straight down from its knuckle, the hand does the moving): at most 0.7 key sideways, the thumb 1.0
-        const lat = clamp(nx - kx, -(thumb ? 1.0 : 0.7) * kw, (thumb ? 1.0 : 0.7) * kw);
-        tx = lerp(tx, kx + lat, reach);
-        press = pressOf(n, t) * (reach > 0.5 ? 1 : reach * 2); lift = liftOf(n, t);
+        const lat = clamp(nx - px, -(thumb ? 1.0 : 0.7) * kw, (thumb ? 1.0 : 0.7) * kw);
+        tx = lerp(tx, px + lat, reach);
+        press = pressOf(n, t) * (reach > 0.5 ? 1 : reach * 2); lift = Math.min(1, liftOf(n, t) * (0.55 + 0.75 * (n.vel || 64) / 127));      // a loud note is struck from higher up
         ty = lerp(ty, yPress + (thumb ? kw * 0.65 : name === "pinky" ? kw * 0.3 : 0), Math.max(press, reach * 0.6));
         reachOut = reach;
       }
@@ -308,7 +278,7 @@
   function state3D(hand, t) {
     const p = handPose(hand, t), fingers = {};
     for (const f of p.fingers) fingers[f.name] = { tx: f.tx, ty: f.ty, press: f.press, lift: f.lift, reach: f.reach };
-    return { cx: p.cx, sp: p.sp, yKnuckle: p.yKnuckle, vx: (hand.cxAt(t + 0.02) - hand.cxAt(t - 0.02)) / 0.04, fingers };
+    return { t, cx: p.cx, sp: p.sp, yKnuckle: p.yKnuckle, vx: (hand.cxAt(t + 0.02) - hand.cxAt(t - 0.02)) / 0.04, fingers };
   }
 
   function drawHands3D(t) {
@@ -446,5 +416,14 @@
     setPlayer(k, t, down);
   }
 
-  window.Stage = { init, frame, _xOf: (k) => xOf(k), get ready() { return started; } };
+  // for checking the hands without drawing a frame: where each hand and finger is at time t (the fingertips as the 3D hands really pose them)
+  function pose(t) {
+    const st = {};
+    for (const h of hands) st[h.side] = state3D(h, t);
+    if (H3) H3.render(st);
+    return st;
+  }
+  const keyInfo = () => ({ yk, keyLen, kw, hard: hands.map((h) => h.plan.hard), notes: P.notes.map((n) => ({ t: n.t, dur: n.dur, key: n.key, hand: n.hand, finger: n.finger, slot: n.slot, x: xOf(n.key), black: isBlack(n.key) })) });
+
+  window.Stage = { init, frame, pose, keyInfo, _xOf: (k) => xOf(k), get ready() { return started; } };
 })();

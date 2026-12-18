@@ -35,6 +35,12 @@ class Hands3DStructureTests(unittest.TestCase):
         self.stage = (STAGE / "stage.js").read_text()
         self.capture = (STAGE / "capture.js").read_text()
 
+    def test_the_hand_spreads_and_reports_where_the_fingertips_are(self):
+        self.assertIn("function spreadKnuckles", self.hands)          # a stretched hand: knuckles apart, thumb base out, lower
+        self.assertIn("fs.tip = {", self.hands)                       # the real fingertip positions, for the per-note audit
+        self.assertIn("S.skipDraw", self.hands)                       # the audit poses the hands without drawing them
+        self.assertIn("azimuthThumb", self.hands)
+
     def test_the_module_offers_load_setup_and_render(self):
         self.assertIn("window.Hands3D = { load, setup, render", self.hands)
         self.assertIn("export { load, setup, render }", self.hands)

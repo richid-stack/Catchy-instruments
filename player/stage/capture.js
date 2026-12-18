@@ -65,6 +65,7 @@ function serve() {
   await page.evaluate(() => document.fonts.ready);
   // the picture is drawn by hand from here: stop the player's own animation loop so that it does not draw over it
   await page.evaluate(() => { window.requestAnimationFrame = () => 0; });
+  await page.addScriptTag({ path: path.join(__dirname, "fingering.js") });
   await page.addScriptTag({ path: path.join(__dirname, "stage.js") });
   if (handsPath) {
     await page.addScriptTag({ type: "importmap", content: JSON.stringify({ imports: { three: "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }) });
