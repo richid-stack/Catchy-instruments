@@ -36,11 +36,11 @@ ap.add_argument("--range", nargs=3, type=int, metavar=("FIRST", "END", "STEP"))
 ap.add_argument("--samples", type=int, default=64)
 ap.add_argument("--out", default="out")
 ap.add_argument("--bg-dir", default="")
-ap.add_argument("--tint", default="0.60,0.65,0.74", help="sRGB multiplier for the skin (the owner's skin tone)")
+ap.add_argument("--tint", default="0.72,0.68,0.68", help="sRGB multiplier for the skin (the owner's skin tone)")
 ap.add_argument("--sss", type=float, default=0.22, help="how much of the skin's light goes in under the surface")
 ap.add_argument("--inspect", action="store_true", help="print what the model contains")
 ap.add_argument("--top", type=int, default=560, help="first picture row (of the stage's 1184) that is rendered")
-ap.add_argument("--sleeve", default="0.018,0.018,0.022")
+ap.add_argument("--sleeve", default="0.13,0.13,0.15", help="sRGB colour of the sleeve")
 ap.add_argument("--res", type=float, default=1.0, help="render size factor (0.5 for quick looks)")
 args = ap.parse_args()
 os.makedirs(args.out, exist_ok=True)
@@ -252,9 +252,9 @@ def make_sleeve(tag, mirror):
     nt = mat.node_tree
     bsdf = nt.nodes["Principled BSDF"]
     col = [lin(float(v)) for v in args.sleeve.split(",")]
-    bsdf.inputs["Base Color"].default_value = (col[0] * 3, col[1] * 3, col[2] * 3, 1)   # dark charcoal
+    bsdf.inputs["Base Color"].default_value = (col[0], col[1], col[2], 1)
     bsdf.inputs["Roughness"].default_value = 0.85
-    for name, v in (("Sheen Weight", 0.25), ("Sheen Roughness", 0.6)):
+    for name, v in (("Sheen Weight", 0.06), ("Sheen Roughness", 0.6)):
         if name in bsdf.inputs:
             bsdf.inputs[name].default_value = v
     tex = nt.nodes.new("ShaderNodeTexBrick")
