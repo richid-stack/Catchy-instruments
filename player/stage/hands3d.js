@@ -391,30 +391,64 @@ function mirrored(hs) {
   return Object.assign({}, hs, { cx: S.W - hs.cx, vx: -hs.vx, fingers });
 }
 
-// ---- for the Blender renders: where every bone is (x y z, quaternion x y z w, in the model's own space, the numbers a rig in another program needs).
-// S.dump = true makes every pass keep the bones in S.dumpFrame.R / .L; the left hand is the mirrored right hand. dumpInfo() lists three candidates for the
-// rest pose (the model's bind pose, the pose stored in the file, the first frame of its animation): Blender picks the one that its own armature has.
-const pq = (M) => { const p = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3(); M.decompose(p, q, sc); return [p.x, p.y, p.z, q.x, q.y, q.z, q.w]; };
+// ---- for the Blender renders.  Blender's importer misplaces some bones of this model, so the hand is skinned over there with the stage's own numbers:
+// dumpInfo() gives the mesh once (bind-pose positions in the model's frame, uv, faces, which joints pull each vertex and how much), and with S.dump = true every pass keeps,
+// in S.dumpFrame.R / .L, the matrix of every joint (the 3x4 that takes a bind-pose point to where the bone has put it, in the model's frame, row by row).  A skinned point is
+// the sum over its four joints of weight * K * P.  The left hand is the right-hand model posed at the mirrored x.
+const skinnedMeshes = () => { const out = []; S.scene.traverse((o) => { if (o.isSkinnedMesh) out.push(o); }); return out; };
 function dumpBones(key) {
-  const Ainv = S.scene.matrixWorld.clone().invert(), M = new THREE.Matrix4();
-  const arr = new Float32Array(S.bones.length * 7);
-  S.bones.forEach((b, i) => { M.copy(Ainv).multiply(b.matrixWorld); arr.set(pq(M), i * 7); });
+  const sk = skinnedMeshes()[0].skeleton, Ainv = S.scene.matrixWorld.clone().invert(), M = new THREE.Matrix4();
+  const arr = new Float32Array(sk.bones.length * 12);
+  sk.bones.forEach((b, j) => {
+    M.copy(Ainv).multiply(b.matrixWorld).multiply(sk.boneInverses[j]);
+    const e = M.elements;
+    arr.set([e[0], e[4], e[8], e[12], e[1], e[5], e[9], e[13], e[2], e[6], e[10], e[14]], j * 12);
+  });
   (S.dumpFrame = S.dumpFrame || {})[key] = arr;
 }
+const b64 = (ta) => { const u8 = new Uint8Array(ta.buffer, ta.byteOffset, ta.byteLength); let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
 function dumpInfo() {
   S.scene.updateWorldMatrix(true, true);
-  const Ainv = S.scene.matrixWorld.clone().invert(), out = {};
-  const grab = () => { S.scene.updateMatrixWorld(true); return S.bones.map((b) => pq(Ainv.clone().multiply(b.matrixWorld))); };
-  resetBones(); out.anim = grab();
-  for (const b of S.bones) { const f = b.userData.file; b.position.copy(f.p); b.quaternion.copy(f.q); b.scale.copy(f.s); }
-  out.file = grab();
-  resetBones(); S.scene.updateMatrixWorld(true);
-  let skin = null; S.scene.traverse((o) => { if (o.isSkinnedMesh && !skin) skin = o; });
-  if (skin) {
-    const sk = skin.skeleton;
-    out.bind = S.bones.map((b, i) => { const j = sk.bones.indexOf(b); return j < 0 ? out.anim[i] : pq(sk.boneInverses[j].clone().invert()); });      // the bone's world matrix at the bind is the inverse of its inverse-bind matrix
+  const ms = skinnedMeshes(), sk = ms[0].skeleton, v = new THREE.Vector3();
+  const meshes = ms.map((m) => {
+    if (m.skeleton !== sk) throw new Error("the hand's meshes do not share one skeleton");
+    const g = m.geometry, pos = g.attributes.position, n = pos.count;
+    const P = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(m.bindMatrix); P.set([v.x, v.y, v.z], i * 3); }
+    const uv = g.attributes.uv ? Float32Array.from(g.attributes.uv.array) : new Float32Array(n * 2);
+    const idx = g.index ? Uint32Array.from(g.index.array) : Uint32Array.from({ length: n }, (_, i) => i);
+    return {
+      name: m.name, n, nf: idx.length / 3, P: b64(P), uv: b64(uv), index: b64(idx),
+      skinIndex: b64(Uint32Array.from(g.attributes.skinIndex.array)), skinWeight: b64(Float32Array.from(g.attributes.skinWeight.array)),
+      material: m.material && m.material.name,
+    };
+  });
+  const names = sk.bones.map((b) => b.name);
+  return { bones: names, nj: names.length, wrist: names.findIndex((n) => /pulse/i.test(n)), format: "K12", meshes, scale: S.scale, W: S.W, H: S.H, sceneWorld: S.scene.matrixWorld.toArray(), shear: CFG.shear };
+}
+// checking: the matrices above, applied the way the file says, against where three.js puts the vertices (largest difference in pixels)
+function dumpCheck() {
+  S.dump = true; S.skipDraw = true;
+  const hs = S.last && S.last.R;
+  if (!hs) return null;
+  const m = skinnedMeshes()[0], sk = m.skeleton, K = S.dumpFrame.R, P = new THREE.Vector3(), out = new THREE.Vector3();
+  S.scene.updateMatrixWorld(true); sk.update();
+  const g = m.geometry, pos = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
+  let worst = 0; const A = S.scene.matrixWorld;
+  for (let i = 0; i < pos.count; i += 37) {
+    P.fromBufferAttribute(pos, i).applyMatrix4(m.bindMatrix);
+    const acc = new THREE.Vector3();
+    for (let c = 0; c < 4; c++) {
+      const w = sw.getComponent(i, c); if (!w) continue; const j = si.getComponent(i, c), k = j * 12;
+      acc.x += w * (K[k] * P.x + K[k + 1] * P.y + K[k + 2] * P.z + K[k + 3]);
+      acc.y += w * (K[k + 4] * P.x + K[k + 5] * P.y + K[k + 6] * P.z + K[k + 7]);
+      acc.z += w * (K[k + 8] * P.x + K[k + 9] * P.y + K[k + 10] * P.z + K[k + 11]);
+    }
+    acc.applyMatrix4(A);
+    m.getVertexPosition(i, out).applyMatrix4(m.matrixWorld);
+    worst = Math.max(worst, acc.distanceTo(out));
   }
-  return { bones: S.bones.map((b) => b.name), rests: out, scale: S.scale, W: S.W, H: S.H, sceneWorld: S.scene.matrixWorld.toArray(), shear: CFG.shear };
+  return worst;
 }
 
 // pose one hand (rig side `side`), draw it and its shadow on the keys into the two layers
@@ -472,5 +506,5 @@ function render(states) {
   return S.out;
 }
 
-window.Hands3D = { load, setup, render, dumpInfo, config: CFG, get ready() { return S.ready; }, get shadow() { return S.shadow; }, _S: S };
+window.Hands3D = { load, setup, render, dumpInfo, dumpCheck, config: CFG, get ready() { return S.ready; }, get shadow() { return S.shadow; }, _S: S };
 export { load, setup, render };

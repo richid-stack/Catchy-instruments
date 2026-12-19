@@ -85,16 +85,16 @@ function serve() {
     if (!handsPath) { console.error("--export-poses needs --hands"); process.exit(2); }
     const info = await page.evaluate(() => window.Hands3D.dumpInfo());
     info.fps = perf.fps; info.frames = total; info.duration = perf.duration;
-    const nb = info.bones.length, out = fs.openSync(expPrefix + ".f32", "w");
+    const nb = info.nj * 12, out = fs.openSync(expPrefix + ".f32", "w");
     await page.evaluate(() => { Hands3D._S.skipDraw = true; Hands3D._S.dump = true; });
     const t0 = Date.now(), step = 50;
     for (let k = 0; k < total; k += step) {
       const b64 = await page.evaluate(([a, b, nb]) => {
-        const buf = new Float32Array((b - a) * 2 * nb * 7);
+        const buf = new Float32Array((b - a) * 2 * nb);
         for (let k = a; k < b; k++) {
           Stage.pose(k / Stage.fps);
           const f = Hands3D._S.dumpFrame;
-          buf.set(f.L, (k - a) * 2 * nb * 7); buf.set(f.R, (k - a) * 2 * nb * 7 + nb * 7);
+          buf.set(f.L, (k - a) * 2 * nb); buf.set(f.R, (k - a) * 2 * nb + nb);
         }
         let s = ""; const u8 = new Uint8Array(buf.buffer);
         for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
@@ -104,6 +104,10 @@ function serve() {
       if (k % 200 === 0) console.log(`poses ${k} of ${total}  ${((Date.now() - t0) / 1000).toFixed(0)} s`);
     }
     fs.closeSync(out);
+    const worst = await page.evaluate(() => window.Hands3D.dumpCheck());
+    console.log("the joint matrices against three.js, worst vertex off by", worst, "px");
+    const meshes = info.meshes; delete info.meshes;
+    fs.writeFileSync(expPrefix + ".mesh.json", JSON.stringify({ meshes }));
     fs.writeFileSync(expPrefix + ".json", JSON.stringify(info));
     console.log("wrote", expPrefix + ".f32 and .json");
     await browser.close(); server.close();
