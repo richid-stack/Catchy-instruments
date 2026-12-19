@@ -25,7 +25,7 @@ const first = +arg("first", 0), limit = +arg("frames", 0), pngOut = arg("png", "
 const handsTint = arg("tint", ""), handsCfg = arg("config", ""), handsPath = arg("hands", ""), viewOpt = arg("view", ""), onlyOpt = arg("only", ""), shots = arg("shots", "");
 let threeDir = arg("three", "");
 if (handsPath && !threeDir) { try { threeDir = path.dirname(require.resolve("three/package.json")); } catch (e) { console.error("three.js not found: npm i three, or pass --three <folder>"); process.exit(2); } }
-if (!perfPath || !packDir || (!outPath && !pngOut && !shots) || (outPath && !audioPath)) { console.error("usage: see the top of this file"); process.exit(2); }
+if (!perfPath || !packDir || (!outPath && !pngOut && !shots && !arg("export-poses", "")) || (outPath && !audioPath)) { console.error("usage: see the top of this file"); process.exit(2); }
 
 const PLAYER = path.resolve(__dirname, "..");
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".woff2": "font/woff2", ".ogg": "audio/ogg", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".webp": "image/webp" };
@@ -74,10 +74,41 @@ function serve() {
     console.log("model:", JSON.stringify(info));
     console.log("3D hands loaded");
   }
-  const geo = await page.evaluate(([p, o]) => window.Stage.init(p, o), [perf, { view: viewOpt || undefined, only: onlyOpt || undefined }]);
+  const geo = await page.evaluate(([p, o]) => window.Stage.init(p, o), [perf, { view: viewOpt || undefined, only: onlyOpt || undefined, nohands: process.argv.includes("--nohands") }]);
   console.log("stage:", JSON.stringify(geo));
 
   const total = Math.ceil(perf.duration * perf.fps);
+  // --export-poses <prefix>: write <prefix>.json (bone names, scale, scene matrix...) and <prefix>.f32 (for every frame, the left then the right hand: every bone's movement
+  // from its rest place, 7 floats) for the Blender renders, without drawing anything
+  const expPrefix = arg("export-poses", "");
+  if (expPrefix) {
+    if (!handsPath) { console.error("--export-poses needs --hands"); process.exit(2); }
+    const info = await page.evaluate(() => window.Hands3D.dumpInfo());
+    info.fps = perf.fps; info.frames = total; info.duration = perf.duration;
+    const nb = info.bones.length, out = fs.openSync(expPrefix + ".f32", "w");
+    await page.evaluate(() => { Hands3D._S.skipDraw = true; Hands3D._S.dump = true; });
+    const t0 = Date.now(), step = 50;
+    for (let k = 0; k < total; k += step) {
+      const b64 = await page.evaluate(([a, b, nb]) => {
+        const buf = new Float32Array((b - a) * 2 * nb * 7);
+        for (let k = a; k < b; k++) {
+          Stage.pose(k / Stage.fps);
+          const f = Hands3D._S.dumpFrame;
+          buf.set(f.L, (k - a) * 2 * nb * 7); buf.set(f.R, (k - a) * 2 * nb * 7 + nb * 7);
+        }
+        let s = ""; const u8 = new Uint8Array(buf.buffer);
+        for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+        return btoa(s);
+      }, [k, Math.min(total, k + step), nb]);
+      fs.writeSync(out, Buffer.from(b64, "base64"));
+      if (k % 200 === 0) console.log(`poses ${k} of ${total}  ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+    }
+    fs.closeSync(out);
+    fs.writeFileSync(expPrefix + ".json", JSON.stringify(info));
+    console.log("wrote", expPrefix + ".f32 and .json");
+    await browser.close(); server.close();
+    return;
+  }
   const from = first, to = limit ? Math.min(total, from + limit) : total;
   const evalJs = arg("js", "");   // for debugging: run this expression in the page after the stage is set up and print its result
   if (evalJs) console.log("js:", JSON.stringify(await page.evaluate(evalJs), null, 1));
@@ -112,7 +143,7 @@ function serve() {
   const args = ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(perf.fps), "-c:v", "mjpeg", "-i", "-"];
   if (from > 0) args.push("-ss", String(from / perf.fps));
   args.push("-i", audioPath, "-map", "0:v", "-map", "1:a");
-  args.push("-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-t", String((to - from) / perf.fps), "-movflags", "+faststart", outPath);
+  args.push("-c:v", "libx264", "-preset", "veryfast", "-crf", arg("crf", "18"), "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-t", String((to - from) / perf.fps), "-movflags", "+faststart", outPath);
   const ff = spawn("ffmpeg", args, { stdio: ["pipe", "inherit", "inherit"] });
   const done = new Promise((ok) => ff.on("close", ok));
   const t0 = Date.now();

@@ -390,9 +390,33 @@ function mirrored(hs) {
   return Object.assign({}, hs, { cx: S.W - hs.cx, vx: -hs.vx, fingers });
 }
 
+// ---- for the Blender renders: where every bone is, as a movement from its rest place, in the model's own space (what a rig in another program needs)
+// S.dump = true makes every pass keep the bones in S.dumpFrame.R / .L (7 numbers per bone: x y z, quaternion x y z w); the left hand is the mirrored right hand.
+function captureRest() {
+  const Ainv = S.scene.matrixWorld.clone().invert();
+  S.scene.updateMatrixWorld(true);
+  S.restInv = new Map();
+  for (const b of S.bones) S.restInv.set(b, Ainv.clone().multiply(b.matrixWorld).invert());
+}
+function dumpBones(key) {
+  const Ainv = S.scene.matrixWorld.clone().invert(), M = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
+  const arr = new Float32Array(S.bones.length * 7);
+  S.bones.forEach((b, i) => {
+    M.copy(Ainv).multiply(b.matrixWorld).multiply(S.restInv.get(b));
+    M.decompose(p, q, sc);
+    arr.set([p.x, p.y, p.z, q.x, q.y, q.z, q.w], i * 7);
+  });
+  (S.dumpFrame = S.dumpFrame || {})[key] = arr;
+}
+function dumpInfo() {
+  S.scene.updateMatrixWorld(true);
+  return { bones: S.bones.map((b) => b.name), scale: S.scale, W: S.W, H: S.H, sceneWorld: S.scene.matrixWorld.toArray(), shear: CFG.shear };
+}
+
 // pose one hand (rig side `side`), draw it and its shadow on the keys into the two layers
 function pass(side, hs, flip, states) {
   resetBones();
+  if (S.dump && !S.restInv) captureRest();
   for (const [sd, r] of Object.entries(S.rigs)) if (sd !== side) { r.wrist.position.y -= 1e4; r.wrist.updateMatrixWorld(true); }   // the other hand of a pair: out of the picture
   const rig = S.rigs[side], ctx = {};
   spreadKnuckles(rig, hs.sp / S.kw);
@@ -407,6 +431,7 @@ function pass(side, hs, flip, states) {
   poseFingers(rig, hs, ctx);
   hs.shift = ctx.shift;
   S.scene.updateMatrixWorld(true);
+  if (S.dump) dumpBones(flip ? "L" : side);
   if (S.view === "side") {
     const c = S.camera;
     c.position.set(hs.cx + 2000, S.H * 0.45, 100); c.up.set(0, 0, 1); c.lookAt(hs.cx, S.H * 0.45, 100); c.updateMatrixWorld(true);
@@ -444,5 +469,5 @@ function render(states) {
   return S.out;
 }
 
-window.Hands3D = { load, setup, render, config: CFG, get ready() { return S.ready; }, get shadow() { return S.shadow; }, _S: S };
+window.Hands3D = { load, setup, render, dumpInfo, config: CFG, get ready() { return S.ready; }, get shadow() { return S.shadow; }, _S: S };
 export { load, setup, render };

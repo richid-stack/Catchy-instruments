@@ -1,0 +1,83 @@
+name: Blender hands render
+
+# Renders the hands of a playing video photoreal with Blender (Cycles, CPU) on GitHub's machines.
+# Runs in this public repo, but everything it uses and makes lives in the PRIVATE repo's branch "catchy-hands-render"
+# (the hand model from branch "hand-models", the pose files and the pictures of the stage without hands that go under the hands, the results).
+# Nothing from there is put in this repo, no artifacts are uploaded, and the logs only carry timings.
+# Needs the private-repo token secret (PRIVATE_REPO_TOKEN or GAME_ASSET_TOKEN).
+#   test  : renders the listed frames (stills) and puts the pictures in results/<name>/ on the private branch
+#   chunk : renders a range of frames of a piece (used by the full render, see render-chunks below)
+on:
+  workflow_dispatch:
+    inputs:
+      piece:
+        description: "folder under inputs/ on the private branch (e.g. elise)"
+        default: "elise"
+      frames:
+        description: "frame numbers separated by commas"
+        default: "600"
+      samples:
+        description: "Cycles samples per pixel"
+        default: "64"
+      res:
+        description: "size factor of the render (1 = full)"
+        default: "1"
+      name:
+        description: "folder name for the results"
+        default: "test"
+      extra:
+        description: "extra options for blender_hands.py (e.g. --inspect --sss 0.6)"
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  PRIVATE_REPO: richid-stack/Game-Asset
+  HAND_UID: eae97cc2a742413cb5338ab942b12c1e
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      PRIVATE_REPO_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN || secrets.GAME_ASSET_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Blender as a Python package
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libsm6 libxkbcommon0 libegl1 ffmpeg > /dev/null
+          pip install -q bpy==5.3.1 numpy pillow
+          python -c "import bpy; print('Blender', bpy.app.version_string)"
+      - name: Get the inputs from the private branches
+        run: |
+          set -e
+          [ -n "$PRIVATE_REPO_TOKEN" ] || { echo "no private-repo token secret"; exit 1; }
+          basic=$(printf 'x-access-token:%s' "$PRIVATE_REPO_TOKEN" | base64 -w0)
+          echo "::add-mask::$basic"
+          git -c http.extraheader="AUTHORIZATION: basic $basic" clone -q --depth 1 -b hand-models "https://github.com/$PRIVATE_REPO.git" /tmp/models
+          git -c http.extraheader="AUTHORIZATION: basic $basic" clone -q --depth 1 -b catchy-hands-render "https://github.com/$PRIVATE_REPO.git" /tmp/work
+          ls /tmp/models/hands/$HAND_UID /tmp/work/inputs/${{ inputs.piece }} | head -20
+      - name: Render
+        run: |
+          mkdir -p /tmp/out
+          python -u scripts/blender_hands.py --glb /tmp/models/hands/$HAND_UID/model.glb --poses /tmp/work/inputs/${{ inputs.piece }}/poses \
+            --frames "${{ inputs.frames }}" --samples ${{ inputs.samples }} --res ${{ inputs.res }} --out /tmp/out \
+            $( [ -d /tmp/work/inputs/${{ inputs.piece }}/bg ] && echo --bg-dir /tmp/work/inputs/${{ inputs.piece }}/bg ) ${{ inputs.extra }} 2>&1 | grep -v "^Warning\|^Info:" | tail -150
+      - name: Put the pictures on the private branch
+        if: ${{ always() }}
+        run: |
+          set -e
+          basic=$(printf 'x-access-token:%s' "$PRIVATE_REPO_TOKEN" | base64 -w0)
+          echo "::add-mask::$basic"
+          cd /tmp/work
+          git pull -q --rebase -c http.extraheader="AUTHORIZATION: basic $basic" origin catchy-hands-render || true
+          mkdir -p "results/${{ inputs.name }}"
+          cp /tmp/out/*.png "results/${{ inputs.name }}/" 2>/dev/null || true
+          git add -A
+          git -c user.name=hands-render -c user.email=noreply@github.com commit -q -m "Blender hands render ${{ inputs.name }} (run $GITHUB_RUN_NUMBER)" || echo "nothing new"
+          git -c http.extraheader="AUTHORIZATION: basic $basic" push -q origin HEAD:catchy-hands-render

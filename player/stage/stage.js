@@ -21,7 +21,7 @@
   const smooth = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
   const lerp = (a, b, t) => a + (b - a) * t;
 
-  let P, cv, g, W, H, kw, yk, keyLen, whites, wIndex, speed, hands, notesByHand, started = false, H3 = null, layer = null, only3D = null;
+  let P, cv, g, W, H, kw, yk, keyLen, whites, wIndex, speed, hands, notesByHand, started = false, H3 = null, layer = null, only3D = null, noHands = false;
   const SPEED = 300;                                  // px per second the bars fall
   const HAND_COLORS = { R: [C.pink2, C.pink], L: ["#F4C46B", C.amber] };
 
@@ -394,6 +394,7 @@
     kw = W / whites.length;
     keyLen = 300; yk = H - keyLen - 14;
     hands = [buildHand("L"), buildHand("R")];
+    noHands = !!opts.nohands;                                       // the picture without hands: the hands are drawn by something else (Blender), on top
     if (window.Hands3D && window.Hands3D.ready && opts.hands3d !== false) { H3 = window.Hands3D; H3.setup({ W, H, kw, view: opts.view }); only3D = opts.only || null; }
     started = true;
     return { top, H, W, kw, yk };
@@ -411,7 +412,7 @@
     drawBars(t);
     drawKeyboard(t, down);
     drawSparks(t);
-    if (H3) drawHands3D(t); else for (const h of hands) drawHand(h, t);
+    if (noHands) { /* no hands in this picture */ } else if (H3) drawHands3D(t); else for (const h of hands) drawHand(h, t);
     drawWords(t);
     setPlayer(k, t, down);
   }
@@ -425,5 +426,5 @@
   }
   const keyInfo = () => ({ yk, keyLen, kw, hard: hands.map((h) => h.plan.hard), notes: P.notes.map((n) => ({ t: n.t, dur: n.dur, key: n.key, hand: n.hand, finger: n.finger, slot: n.slot, x: xOf(n.key), black: isBlack(n.key) })) });
 
-  window.Stage = { init, frame, pose, keyInfo, _xOf: (k) => xOf(k), get ready() { return started; } };
+  window.Stage = { init, frame, pose, keyInfo, get fps() { return P.fps; }, _xOf: (k) => xOf(k), get ready() { return started; } };
 })();
