@@ -46,7 +46,7 @@ os.makedirs(args.out, exist_ok=True)
 meta = json.load(open(args.poses + ".json"))
 NB, FRAMES, SCALE, W, H, SHEAR = len(meta["bones"]), meta["frames"], meta["scale"], meta["W"], meta["H"], meta["shear"]
 poses = np.fromfile(args.poses + ".f32", dtype="<f4").reshape(FRAMES, 2, NB, 7)         # [frame][0 = left, 1 = right][bone][x y z qx qy qz qw]
-norm = lambda n: re.sub(r"[^0-9A-Za-z]+", "_", n).strip("_").lower()
+norm = lambda n: re.sub(r"[^0-9A-Za-z]+", "", n).lower()                       # the stage drops the dots of Blender's bone names
 want = {norm(n): i for i, n in enumerate(meta["bones"])}
 
 # ------------------------------------------------------------------------------------------------ the scene
@@ -64,6 +64,9 @@ def import_hand(tag, mirror):
     bpy.ops.import_scene.gltf(filepath=args.glb)
     new = [o for o in bpy.data.objects if o not in before]
     for o in [o for o in new if o.type in ("LIGHT", "CAMERA")]:
+        bpy.data.objects.remove(o, do_unlink=True)
+    new = [o for o in new if o.name in bpy.data.objects]
+    for o in [o for o in new if o.type == "MESH" and "icosphere" in o.name.lower()]:     # a small helper ball that comes with the model
         bpy.data.objects.remove(o, do_unlink=True)
     new = [o for o in new if o.name in bpy.data.objects]
     root = bpy.data.objects.new("hand_" + tag, None)
@@ -149,17 +152,18 @@ def pose_arm(arm, ordered, mp, data):
 tint = [float(v) for v in args.tint.split(",")]
 lin = lambda c: ((c + 0.055) / 1.055) ** 2.4 if c > 0.04045 else c / 12.92
 # the length of the hand (wrist to the tip of the middle finger), to know how big a centimetre is in the model's units
-hand_len = 1.0
+hand_len = hand_len_local = 1.0
 try:
     h = armR.data.bones
     tip = [b for b in h if "middle" in b.name.lower() and "tip" in b.name.lower() and "end" not in b.name.lower()]
     wr = [b for b in h if "pulse" in b.name.lower()]
     if tip and wr:
-        hand_len = (tip[0].head_local - wr[0].head_local).length
+        hand_len_local = (tip[0].head_local - wr[0].head_local).length
+        hand_len = ((armR.matrix_world @ tip[0].head_local) - (armR.matrix_world @ wr[0].head_local)).length
 except Exception as e:
     print("hand length:", e)
 cm = hand_len / 19.0                                                                    # an adult hand is about 19 cm from the wrist to the tip of the middle finger
-print(f"hand length {hand_len:.3f} units, 1 cm = {cm:.4f} units")
+print(f"hand length {hand_len:.3f} units (armature space {hand_len_local:.3f}, object scale {armR.matrix_world.to_scale()[:]}), 1 cm = {cm:.4f} units")
 
 
 def skin_material(mat):
@@ -217,7 +221,8 @@ def build_sleeve(arm, ordered, tag):
     up = arm.matrix_world.inverted().to_3x3() @ Vector((0, 0, 1))                       # the way up from the keys
     side = f.cross(up).normalized()
     up2 = side.cross(f).normalized()
-    r0, length = 0.34 * hand_len, 1.9 * hand_len
+    hl = hand_len_local
+    r0, length = 0.34 * hl, 1.9 * hl
     me = bpy.data.meshes.new("sleeve_" + tag)
     bm = bmesh.new()
     rings, seg = 28, 64
@@ -225,7 +230,7 @@ def build_sleeve(arm, ordered, tag):
     for i in range(rings + 1):
         u = i / rings
         # starts a little up the wrist from its cut, then flares out loosely
-        centre = c - f * (0.12 * hand_len + u * length)
+        centre = c - f * (0.12 * hl + u * length)
         rad = r0 * (1.12 + 0.55 * u * u + 0.10 * math.sin(u * 9.0))
         ring = []
         for j in range(seg):
