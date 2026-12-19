@@ -67,7 +67,7 @@ jobs:
           mkdir -p /tmp/out
           python -u scripts/blender_hands.py --glb /tmp/models/hands/$HAND_UID/model.glb --poses /tmp/work/inputs/${{ inputs.piece }}/poses \
             --frames "${{ inputs.frames }}" --samples ${{ inputs.samples }} --res ${{ inputs.res }} --out /tmp/out \
-            $( [ -d /tmp/work/inputs/${{ inputs.piece }}/bg ] && echo --bg-dir /tmp/work/inputs/${{ inputs.piece }}/bg ) $( [ -d /tmp/work/inputs/skin ] && echo --skin-dir /tmp/work/inputs/skin ) ${{ inputs.extra }} 2>&1 | grep -v "^Warning\|^Info:" | tail -150
+            $( [ -d /tmp/work/inputs/${{ inputs.piece }}/bg ] && echo --bg-dir /tmp/work/inputs/${{ inputs.piece }}/bg ) ${{ inputs.extra }} 2>&1 | grep -v "^Warning\|^Info:" | tail -150
       - name: Put the pictures on the private branch
         if: ${{ always() }}
         run: |

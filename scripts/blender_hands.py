@@ -37,11 +37,11 @@ ap.add_argument("--samples", type=int, default=64)
 ap.add_argument("--out", default="out")
 ap.add_argument("--bg-dir", default="")
 ap.add_argument("--skin-dir", default="", help="folder with albedo.png, rough.png, detail.png made by scripts/skin_from_photos.py from the owner's photos")
-ap.add_argument("--tint", default="1,1,1", help="sRGB multiplier for the skin (the owner's skin tone)")
-ap.add_argument("--sss", type=float, default=0.15, help="how much of the skin's light goes in under the surface")
+ap.add_argument("--tint", default="0.60,0.65,0.74", help="sRGB multiplier for the skin (the owner's skin tone)")
+ap.add_argument("--sss", type=float, default=0.12, help="how much of the skin's light goes in under the surface")
 ap.add_argument("--inspect", action="store_true", help="print what the model contains")
 ap.add_argument("--top", type=int, default=560, help="first picture row (of the stage's 1184) that is rendered")
-ap.add_argument("--sleeve", default="0.05,0.05,0.06", help="sRGB colour of the sleeve")
+ap.add_argument("--sleeve", default="0.03,0.03,0.04", help="sRGB colour of the sleeve")
 ap.add_argument("--res", type=float, default=1.0, help="render size factor (0.5 for quick looks)")
 args = ap.parse_args()
 os.makedirs(args.out, exist_ok=True)
@@ -127,7 +127,7 @@ def skin_material():
     put("Subsurface Radius", (1.0, 0.35, 0.22))
     put("Subsurface Scale", 0.25 * cm)                                                  # a couple of millimetres of light spread under the skin
     put("Metallic", 0.0)
-    put("Specular IOR Level", 0.25)
+    put("Specular IOR Level", 0.3)
     put("Coat Weight", 0.0)                                                            # the thin oily layer: a soft glint on the knuckles
     put("Coat Roughness", 0.32)
     if have:
@@ -141,7 +141,7 @@ def skin_material():
         nt.links.new(tex.outputs["Color"], bw.inputs[0])
         src_h = bw.outputs[0]
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.5
+    bump.inputs["Strength"].default_value = 0.35
     bump.inputs["Distance"].default_value = 0.004                                      # about half a millimetre from the bottom of a crease to the top
     nt.links.new(src_h, bump.inputs["Height"])
     nt.links.new(bump.outputs[0], bsdf.inputs["Normal"])
@@ -269,7 +269,7 @@ def make_sleeve(tag, mirror):
     bsdf.inputs["Roughness"].default_value = 0.9
     if "Specular IOR Level" in bsdf.inputs:
         bsdf.inputs["Specular IOR Level"].default_value = 0.12
-    for name, v in (("Sheen Weight", 0.15), ("Sheen Roughness", 0.5)):
+    for name, v in (("Sheen Weight", 0.04), ("Sheen Roughness", 0.5)):
         if name in bsdf.inputs:
             bsdf.inputs[name].default_value = v
     tex = nt.nodes.new("ShaderNodeTexBrick")

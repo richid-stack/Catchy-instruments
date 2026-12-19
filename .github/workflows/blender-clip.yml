@@ -90,7 +90,7 @@ jobs:
           mkdir -p /tmp/out
           python -u scripts/blender_hands.py --glb /tmp/models/hands/$HAND_UID/model.glb --poses /tmp/work/inputs/${{ inputs.piece }}/poses \
             --range ${{ matrix.a }} ${{ matrix.b }} 1 --samples ${{ inputs.samples }} --res ${{ inputs.res }} --out /tmp/out \
-            $( [ -d /tmp/work/inputs/skin ] && echo --skin-dir /tmp/work/inputs/skin ) ${{ inputs.extra }} 2>&1 | grep "^frame \|^done\|Traceback\|Error" | tail -40
+            ${{ inputs.extra }} 2>&1 | grep "^frame \|^done\|Traceback\|Error" | tail -40
           ls /tmp/out | head -3
       - name: Make a transparent video of the chunk
         run: |
