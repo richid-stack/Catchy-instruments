@@ -66,6 +66,7 @@ async function load(opts) {
   const scene = gltf.scene;
   const junk = []; scene.traverse((o) => { if (o.isLight || o.isCamera) junk.push(o); });   // some downloads carry their own lights and camera
   for (const o of junk) o.parent.remove(o);
+  scene.traverse((o) => { if (o.isBone) o.userData.file = { p: o.position.clone(), q: o.quaternion.clone(), s: o.scale.clone() }; });   // the pose the file itself holds (for Blender)
   if (gltf.animations.length) {                       // a model that comes in a fist may carry an "open / close" animation: its first frame is the open hand
     const mixer = new THREE.AnimationMixer(scene);
     mixer.clipAction(gltf.animations[0]).play(); mixer.setTime(0);
@@ -390,33 +391,35 @@ function mirrored(hs) {
   return Object.assign({}, hs, { cx: S.W - hs.cx, vx: -hs.vx, fingers });
 }
 
-// ---- for the Blender renders: where every bone is, as a movement from its rest place, in the model's own space (what a rig in another program needs)
-// S.dump = true makes every pass keep the bones in S.dumpFrame.R / .L (7 numbers per bone: x y z, quaternion x y z w); the left hand is the mirrored right hand.
-function captureRest() {
-  const Ainv = S.scene.matrixWorld.clone().invert();
-  S.scene.updateMatrixWorld(true);
-  S.restInv = new Map();
-  for (const b of S.bones) S.restInv.set(b, Ainv.clone().multiply(b.matrixWorld).invert());
-}
+// ---- for the Blender renders: where every bone is (x y z, quaternion x y z w, in the model's own space, the numbers a rig in another program needs).
+// S.dump = true makes every pass keep the bones in S.dumpFrame.R / .L; the left hand is the mirrored right hand. dumpInfo() lists three candidates for the
+// rest pose (the model's bind pose, the pose stored in the file, the first frame of its animation): Blender picks the one that its own armature has.
+const pq = (M) => { const p = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3(); M.decompose(p, q, sc); return [p.x, p.y, p.z, q.x, q.y, q.z, q.w]; };
 function dumpBones(key) {
-  const Ainv = S.scene.matrixWorld.clone().invert(), M = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
+  const Ainv = S.scene.matrixWorld.clone().invert(), M = new THREE.Matrix4();
   const arr = new Float32Array(S.bones.length * 7);
-  S.bones.forEach((b, i) => {
-    M.copy(Ainv).multiply(b.matrixWorld).multiply(S.restInv.get(b));
-    M.decompose(p, q, sc);
-    arr.set([p.x, p.y, p.z, q.x, q.y, q.z, q.w], i * 7);
-  });
+  S.bones.forEach((b, i) => { M.copy(Ainv).multiply(b.matrixWorld); arr.set(pq(M), i * 7); });
   (S.dumpFrame = S.dumpFrame || {})[key] = arr;
 }
 function dumpInfo() {
-  S.scene.updateMatrixWorld(true);
-  return { bones: S.bones.map((b) => b.name), scale: S.scale, W: S.W, H: S.H, sceneWorld: S.scene.matrixWorld.toArray(), shear: CFG.shear };
+  S.scene.updateWorldMatrix(true, true);
+  const Ainv = S.scene.matrixWorld.clone().invert(), out = {};
+  const grab = () => { S.scene.updateMatrixWorld(true); return S.bones.map((b) => pq(Ainv.clone().multiply(b.matrixWorld))); };
+  resetBones(); out.anim = grab();
+  for (const b of S.bones) { const f = b.userData.file; b.position.copy(f.p); b.quaternion.copy(f.q); b.scale.copy(f.s); }
+  out.file = grab();
+  resetBones(); S.scene.updateMatrixWorld(true);
+  let skin = null; S.scene.traverse((o) => { if (o.isSkinnedMesh && !skin) skin = o; });
+  if (skin) {
+    const sk = skin.skeleton;
+    out.bind = S.bones.map((b, i) => { const j = sk.bones.indexOf(b); return j < 0 ? out.anim[i] : pq(sk.boneInverses[j].clone().invert()); });      // the bone's world matrix at the bind is the inverse of its inverse-bind matrix
+  }
+  return { bones: S.bones.map((b) => b.name), rests: out, scale: S.scale, W: S.W, H: S.H, sceneWorld: S.scene.matrixWorld.toArray(), shear: CFG.shear };
 }
 
 // pose one hand (rig side `side`), draw it and its shadow on the keys into the two layers
 function pass(side, hs, flip, states) {
   resetBones();
-  if (S.dump && !S.restInv) captureRest();
   for (const [sd, r] of Object.entries(S.rigs)) if (sd !== side) { r.wrist.position.y -= 1e4; r.wrist.updateMatrixWorld(true); }   // the other hand of a pair: out of the picture
   const rig = S.rigs[side], ctx = {};
   spreadKnuckles(rig, hs.sp / S.kw);

@@ -39,13 +39,14 @@ ap.add_argument("--sss", type=float, default=0.45, help="how much of the skin's 
 ap.add_argument("--inspect", action="store_true", help="print what the model contains")
 ap.add_argument("--top", type=int, default=560, help="first picture row (of the stage's 1184) that is rendered")
 ap.add_argument("--sleeve", default="0.018,0.018,0.022")
+ap.add_argument("--rest", default="auto", help="which pose of the stage's model is the armature's rest: anim, file, bind or auto")
 ap.add_argument("--res", type=float, default=1.0, help="render size factor (0.5 for quick looks)")
 args = ap.parse_args()
 os.makedirs(args.out, exist_ok=True)
 
 meta = json.load(open(args.poses + ".json"))
 NB, FRAMES, SCALE, W, H, SHEAR = len(meta["bones"]), meta["frames"], meta["scale"], meta["W"], meta["H"], meta["shear"]
-poses = np.fromfile(args.poses + ".f32", dtype="<f4").reshape(FRAMES, 2, NB, 7)         # [frame][0 = left, 1 = right][bone][x y z qx qy qz qw]
+poses = np.fromfile(args.poses + ".f32", dtype="<f4").reshape(FRAMES, 2, NB, 7)         # [frame][0 = left, 1 = right][bone][x y z qx qy qz qw]: where every bone is, in the model's own space
 norm = lambda n: re.sub(r"[^0-9A-Za-z]+", "", n).lower()                       # the stage drops the dots of Blender's bone names
 want = {norm(n): i for i, n in enumerate(meta["bones"])}
 
@@ -136,11 +137,37 @@ for a in (armL, armR):
     keep_rest(a)
 
 
-def pose_arm(arm, ordered, mp, data):
+def trs(v):
+    x, y, z, qx, qy, qz, qw = [float(t) for t in v]
+    return Matrix.Translation((x, y, z)) @ Quaternion((qw, qx, qy, qz)).to_matrix().to_4x4()
+
+
+# Which pose of the stage's model is the rest pose of the imported armature?  The three candidates (the animation's first frame, the pose stored in the file,
+# the bind pose) are compared with where Blender put the heads of its rest bones (the right hand sits in the model's own space).
+cand = {k: [trs(v) for v in meta["rests"][k]] for k in meta["rests"]}
+best, best_err = None, 1e9
+for k, mats in cand.items():
+    errs = []
+    for b in armR.data.bones:
+        i = want.get(norm(b.name))
+        if i is not None:
+            errs.append((rest[(armR.name, b.name)].translation - mats[i].translation).length)
+    errs.sort()
+    e = sum(errs) / max(1, len(errs))
+    print(f"rest candidate {k}: bone heads off by {e:.4f} on average (median {errs[len(errs) // 2]:.4f}, worst {errs[-1]:.4f}) of {len(errs)} bones")
+    if e < best_err:
+        best, best_err = k, e
+print("rest pose taken from:", best)
+REST = cand[args.rest if args.rest != "auto" else best]
+Fm = Matrix.Translation((W / SCALE, 0, 0)) @ Matrix.Scale(-1, 4, (1, 0, 0))
+
+
+def pose_arm(arm, ordered, mp, data, mirror):
     inv = arm.matrix_world.inverted()
+    F = Fm if mirror else Matrix.Identity(4)
     for b in ordered:
-        x, y, z, qx, qy, qz, qw = data[mp[b.name]]
-        D = Matrix.Translation((x, y, z)) @ Quaternion((qw, qx, qy, qz)).to_matrix().to_4x4()
+        i = mp[b.name]
+        D = F @ (trs(data[i]) @ REST[i].inverted()) @ F.inverted()                      # how far the bone moved from its rest, in the world, mirrored for the left hand
         pb = arm.pose.bones[b.name]
         pb.matrix = inv @ (D @ rest[(arm.name, b.name)])
 
@@ -159,7 +186,7 @@ try:
         hand_len = ((armR.matrix_world @ tip[0].head_local) - (armR.matrix_world @ wr[0].head_local)).length
 except Exception as e:
     print("hand length:", e)
-cm = hand_len / 19.0                                                                    # an adult hand is about 19 cm from the wrist to the tip of the middle finger
+cm = (3.05 * W / 31 / SCALE) / 7.5                                                      # the model hand spans 3.05 white keys across the knuckles: an adult hand is about 7.5 cm there
 print(f"hand length {hand_len:.3f} units (armature space {hand_len_local:.3f}, object scale {armR.matrix_world.to_scale()[:]}), 1 cm = {cm:.4f} units")
 
 
@@ -367,8 +394,8 @@ except ImportError:
 t_all = time.time()
 for n, k in enumerate(todo):
     t0 = time.time()
-    pose_arm(armL, ordL, mapL, poses[k, 0])
-    pose_arm(armR, ordR, mapR, poses[k, 1])
+    pose_arm(armL, ordL, mapL, poses[k, 0], True)
+    pose_arm(armR, ordR, mapR, poses[k, 1], False)
     bpy.context.view_layer.update()
     raw = os.path.join(args.out, f"raw-{k:05d}.png")
     scn.render.filepath = raw
