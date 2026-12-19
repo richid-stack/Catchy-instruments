@@ -36,7 +36,8 @@ ap.add_argument("--range", nargs=3, type=int, metavar=("FIRST", "END", "STEP"))
 ap.add_argument("--samples", type=int, default=64)
 ap.add_argument("--out", default="out")
 ap.add_argument("--bg-dir", default="")
-ap.add_argument("--tint", default="0.72,0.68,0.68", help="sRGB multiplier for the skin (the owner's skin tone)")
+ap.add_argument("--skin-dir", default="", help="folder with albedo.png, rough.png, detail.png made by scripts/skin_from_photos.py from the owner's photos")
+ap.add_argument("--tint", default="1,1,1", help="sRGB multiplier for the skin (the owner's skin tone)")
 ap.add_argument("--sss", type=float, default=0.22, help="how much of the skin's light goes in under the surface")
 ap.add_argument("--inspect", action="store_true", help="print what the model contains")
 ap.add_argument("--top", type=int, default=560, help="first picture row (of the stage's 1184) that is rendered")
@@ -100,9 +101,17 @@ def skin_material():
     mat.use_nodes = True
     nt = mat.node_tree
     bsdf = nt.nodes["Principled BSDF"]
-    tex = nt.nodes.new("ShaderNodeTexImage")
-    tex.image = bpy.data.images.load(SKIN_PICTURE)
-    tex.image.colorspace_settings.name = "sRGB"
+
+    def image(path, colour):
+        n = nt.nodes.new("ShaderNodeTexImage")
+        n.image = bpy.data.images.load(path)
+        n.image.colorspace_settings.name = "sRGB" if colour else "Non-Color"
+        n.interpolation = "Cubic"
+        return n
+
+    skin_dir = args.skin_dir
+    have = skin_dir and all(os.path.exists(os.path.join(skin_dir, f)) for f in ("albedo.png", "rough.png", "detail.png"))
+    tex = image(os.path.join(skin_dir, "albedo.png") if have else SKIN_PICTURE, True)
     mul = nt.nodes.new("ShaderNodeMix")
     mul.data_type = "RGBA"
     mul.blend_type = "MULTIPLY"
@@ -115,18 +124,26 @@ def skin_material():
         if name in bsdf.inputs:
             bsdf.inputs[name].default_value = v
     put("Subsurface Weight", args.sss)
-    put("Subsurface Radius", (1.0, 0.28, 0.14))
-    put("Subsurface Scale", 0.35 * cm)                                                  # a few millimetres of light spread under the skin
-    put("Roughness", 0.5)
+    put("Subsurface Radius", (1.0, 0.35, 0.22))
+    put("Subsurface Scale", 0.25 * cm)                                                  # a couple of millimetres of light spread under the skin
     put("Metallic", 0.0)
-    put("Specular IOR Level", 0.45)
-    # the creases and veins are darker in the picture of the skin: let them dip a little
-    bw = nt.nodes.new("ShaderNodeRGBToBW")
-    nt.links.new(tex.outputs["Color"], bw.inputs[0])
+    put("Specular IOR Level", 0.5)
+    put("Coat Weight", 0.07)                                                            # the thin oily layer: a soft glint on the knuckles
+    put("Coat Roughness", 0.32)
+    if have:
+        rough = image(os.path.join(skin_dir, "rough.png"), False)
+        nt.links.new(rough.outputs["Color"], bsdf.inputs["Roughness"])
+        height = image(os.path.join(skin_dir, "detail.png"), False)
+        src_h = height.outputs["Color"]
+    else:
+        put("Roughness", 0.5)
+        bw = nt.nodes.new("ShaderNodeRGBToBW")
+        nt.links.new(tex.outputs["Color"], bw.inputs[0])
+        src_h = bw.outputs[0]
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.35
-    bump.inputs["Distance"].default_value = 0.15 * cm
-    nt.links.new(bw.outputs[0], bump.inputs["Height"])
+    bump.inputs["Strength"].default_value = 0.8
+    bump.inputs["Distance"].default_value = 0.0045                                      # about half a millimetre from the bottom of a crease to the top
+    nt.links.new(src_h, bump.inputs["Height"])
     nt.links.new(bump.outputs[0], bsdf.inputs["Normal"])
     return mat
 
@@ -138,27 +155,25 @@ WELD = WELD.reshape(-1)
 NWELD = WELD.max() + 1
 
 
+REP = np.zeros(NWELD, dtype=np.int64)
+REP[WELD[::-1]] = np.arange(NV)[::-1]                                                   # one vertex of each group of vertices that sit at the same place
+WFACES = WELD[FACES]
+
+
 def make_hand(tag, mirror):
     me = bpy.data.meshes.new("hand_" + tag)
-    me.from_pydata(P0.tolist(), [], FACES.tolist())
+    me.from_pydata(P0[REP].tolist(), [], WFACES.tolist())                               # welded: the seams of the skin picture are not seams of the surface (the picture keeps its own uv per corner)
     uv = me.uv_layers.new(name="UVMap")
     uv.data.foreach_set("uv", np.stack([UV[:, 0], 1.0 - UV[:, 1]], 1)[FACES.reshape(-1)].astype(np.float32).reshape(-1))   # glTF's v runs downwards
-    me.polygons.foreach_set("use_smooth", np.ones(NF, dtype=bool))
+    me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), dtype=bool))
     me.materials.append(SKIN)
     ob = bpy.data.objects.new("hand_" + tag, me)
     scn.collection.objects.link(ob)
     ob.matrix_world = Fm if mirror else Matrix.Identity(4)
+    sub = ob.modifiers.new("subsurf", "SUBSURF")
+    sub.levels = sub.render_levels = 1
+    sub.boundary_smooth = "PRESERVE_CORNERS"
     return ob
-
-
-def smooth_normals(pos):
-    a, b, c = pos[FACES[:, 0]], pos[FACES[:, 1]], pos[FACES[:, 2]]
-    fn = np.cross(b - a, c - a)                                                         # as long as the face is big: a weighted average
-    acc = np.zeros((NWELD, 3))
-    for j in range(3):
-        np.add.at(acc, WELD[FACES[:, j]], fn)
-    acc /= np.maximum(np.linalg.norm(acc, axis=1, keepdims=True), 1e-12)
-    return acc[WELD]
 
 
 def skin_positions(Kf):
@@ -171,11 +186,9 @@ handL, handR = make_hand("L", True), make_hand("R", False)
 
 
 def put_hand(ob, Kf):
-    pos = skin_positions(Kf)
-    me = ob.data
-    me.vertices.foreach_set("co", pos.astype(np.float32).reshape(-1))
-    me.update()
-    me.normals_split_custom_set_from_vertices(smooth_normals(pos).tolist())
+    pos = skin_positions(Kf)[REP]
+    ob.data.vertices.foreach_set("co", pos.astype(np.float32).reshape(-1))
+    ob.data.update()
 
 
 # ---- the sleeve: a loose tube round the wrist, built in the mesh's own (bind-pose) space and carried by the wrist joint's matrix
@@ -289,12 +302,17 @@ bpy.ops.mesh.primitive_plane_add(size=60, location=(W / SCALE / 2, H / SCALE / 2
 plane = bpy.context.active_object
 plane.name = "keys"
 plane.is_shadow_catcher = True
+pm = bpy.data.materials.new("ivory")                                                    # the keys: a pale warm surface the hands pick up light from
+pm.use_nodes = True
+pm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.80, 0.77, 0.70, 1)
+pm.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.5
+plane.data.materials.append(pm)
 
 world = bpy.data.worlds.new("room")
 world.use_nodes = True
 bg = world.node_tree.nodes["Background"]
-bg.inputs["Color"].default_value = (0.42, 0.43, 0.47, 1)
-bg.inputs["Strength"].default_value = 0.85
+bg.inputs["Color"].default_value = (0.40, 0.42, 0.48, 1)
+bg.inputs["Strength"].default_value = 0.45
 scn.world = world
 
 
@@ -308,8 +326,8 @@ def sun(name, direction, energy, colour, angle):
     return ob
 
 
-sun("key", (0.30, 0.40, -0.87), 3.4, (1.0, 0.96, 0.9), 9)                               # the stage's key light: from the left, near the player, high
-sun("rim", (-0.7, -0.7, -0.4), 1.2, (0.85, 0.9, 1.0), 14)
+sun("key", (0.30, 0.40, -0.87), 3.6, (1.0, 0.95, 0.88), 20)                               # the stage's key light: from the left, near the player, high
+sun("rim", (-0.7, -0.7, -0.4), 1.6, (0.85, 0.9, 1.0), 10)
 
 th = math.atan(SHEAR)
 cam_d = bpy.data.cameras.new("cam")
