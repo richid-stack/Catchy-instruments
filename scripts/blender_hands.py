@@ -158,6 +158,15 @@ for k, mats in cand.items():
     if e < best_err:
         best, best_err = k, e
 print("rest pose taken from:", best)
+w = armR.matrix_world
+print("right armature world: location", tuple(round(v, 4) for v in w.to_translation()), "scale", tuple(round(v, 4) for v in w.to_scale()))
+o = armR
+while o is not None:
+    print("  chain:", o.name, o.type, "scale", tuple(round(v, 4) for v in o.matrix_basis.to_scale()), "loc", tuple(round(v, 4) for v in o.matrix_basis.to_translation()))
+    o = o.parent
+for b in [b for b in armR.data.bones if want.get(norm(b.name)) is not None][:8]:
+    i = want[norm(b.name)]
+    print(f"  {b.name}: blender head {tuple(round(v, 3) for v in rest[(armR.name, b.name)].translation)}  " + "  ".join(f"{k} {tuple(round(v, 3) for v in cand[k][i].translation)}" for k in cand))
 REST = cand[args.rest if args.rest != "auto" else best]
 Fm = Matrix.Translation((W / SCALE, 0, 0)) @ Matrix.Scale(-1, 4, (1, 0, 0))
 
