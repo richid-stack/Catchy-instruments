@@ -102,6 +102,8 @@ jobs:
           basic=$(printf 'x-access-token:%s' "$PRIVATE_REPO_TOKEN" | base64 -w0)
           echo "::add-mask::$basic"
           cd /tmp/work
+          git config user.name hands-render
+          git config user.email noreply@github.com
           mkdir -p "results/${{ inputs.name }}/parts"
           cp /tmp/out/*.webm "results/${{ inputs.name }}/parts/"
           git add -A
@@ -129,9 +131,13 @@ jobs:
           echo "::add-mask::$basic"
           git -c http.extraheader="AUTHORIZATION: basic $basic" clone -q --depth 1 -b catchy-hands-render "https://github.com/$PRIVATE_REPO.git" /tmp/work
           cd /tmp/work
+          git config user.name hands-render
+          git config user.email noreply@github.com
           ls results/${{ inputs.name }}/parts
           for f in $(ls results/${{ inputs.name }}/parts/hands_*.webm | sort -t_ -k2 -n); do echo "file '$PWD/$f'"; done > /tmp/list.txt
           cat /tmp/list.txt
+          n=$(wc -l < /tmp/list.txt); want=$(python3 -c "import math; print(math.ceil(${{ inputs.count }} / ${{ inputs.chunk }}))")
+          [ "$n" -eq "$want" ] || { echo "only $n of $want parts are there"; exit 1; }
           ffmpeg -v error -f concat -safe 0 -i /tmp/list.txt -c copy /tmp/hands.webm
           ffmpeg -v error -i inputs/${{ inputs.piece }}/${{ inputs.bg }} -c:v libvpx-vp9 -i /tmp/hands.webm \
             -filter_complex "[0:v][1:v]overlay=0:1175:format=auto[v]" -map "[v]" -map 0:a -c:v libx264 -crf 14 -preset medium -pix_fmt yuv420p -c:a copy -movflags +faststart /tmp/final.mp4

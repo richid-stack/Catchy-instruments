@@ -41,7 +41,7 @@ ap.add_argument("--tint", default="1,1,1", help="sRGB multiplier for the skin (t
 ap.add_argument("--sss", type=float, default=0.15, help="how much of the skin's light goes in under the surface")
 ap.add_argument("--inspect", action="store_true", help="print what the model contains")
 ap.add_argument("--top", type=int, default=560, help="first picture row (of the stage's 1184) that is rendered")
-ap.add_argument("--sleeve", default="0.07,0.07,0.08", help="sRGB colour of the sleeve")
+ap.add_argument("--sleeve", default="0.05,0.05,0.06", help="sRGB colour of the sleeve")
 ap.add_argument("--res", type=float, default=1.0, help="render size factor (0.5 for quick looks)")
 args = ap.parse_args()
 os.makedirs(args.out, exist_ok=True)
@@ -227,7 +227,7 @@ def sleeve_geometry():
         grow = 1.0 + 0.62 * (u ** 1.6)
         for j in range(seg):
             a = 2 * math.pi * j / seg
-            fold = 1.0 + 0.05 * u * math.sin(7.0 * u + 3.0 * a) + 0.035 * u * math.sin(2.0 * a + 11.0 * u)
+            fold = 1.0 + 0.10 * u * math.sin(9.0 * u + 3.0 * a) + 0.06 * u * math.sin(2.0 * a + 13.0 * u) + 0.03 * math.sin(5.0 * a + 4.0 * u)
             verts.append(centre + SS * math.cos(a) * RA * 1.16 * grow * fold + SU * math.sin(a) * RB * 1.45 * grow * fold)
     faces = []
     for i in range(rings):
@@ -269,7 +269,7 @@ def make_sleeve(tag, mirror):
     bsdf.inputs["Roughness"].default_value = 0.9
     if "Specular IOR Level" in bsdf.inputs:
         bsdf.inputs["Specular IOR Level"].default_value = 0.12
-    for name, v in (("Sheen Weight", 0.06), ("Sheen Roughness", 0.6)):
+    for name, v in (("Sheen Weight", 0.15), ("Sheen Roughness", 0.5)):
         if name in bsdf.inputs:
             bsdf.inputs[name].default_value = v
     tex = nt.nodes.new("ShaderNodeTexBrick")
@@ -314,7 +314,7 @@ world = bpy.data.worlds.new("room")
 world.use_nodes = True
 bg = world.node_tree.nodes["Background"]
 bg.inputs["Color"].default_value = (0.40, 0.42, 0.48, 1)
-bg.inputs["Strength"].default_value = 0.22
+bg.inputs["Strength"].default_value = 0.40
 scn.world = world
 
 
@@ -328,7 +328,7 @@ def sun(name, direction, energy, colour, angle):
     return ob
 
 
-sun("key", (0.30, 0.40, -0.87), 3.6, (1.0, 0.95, 0.88), 20)                               # the stage's key light: from the left, near the player, high
+sun("key", (0.30, 0.40, -0.87), 3.0, (1.0, 0.98, 0.95), 32)                               # the stage's key light: from the left, near the player, high
 sun("rim", (-0.7, -0.7, -0.4), 1.6, (0.85, 0.9, 1.0), 10)
 
 th = math.atan(SHEAR)
