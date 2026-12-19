@@ -325,11 +325,13 @@ const PRIOR = {                                       // how each finger likes t
   thumb: { a: 0.7, p: 0.4, w: 400, amin: -0.1, amax: 1.35, pmax: 1.2 },
 };
 
+const IDLE_Z = { thumb: 3, index: 4, middle: 3.5, ring: 4.5, pinky: 5 };
 // where fingertip f has to be: its key's x, the y of its key (the thumb plays beside the knuckle line) and its height over the keys
 function fingerTarget(f, fs, hs, shift) {
   const thumb = f === "thumb";
   const press = clamp(fs.press, 0, 1), reach = clamp(fs.reach, 0, 1), lift = clamp(fs.lift, 0, 1);
-  const tz = lerp(lerp(CFG.hover + (CFG.idleZ[f] || 0) * (1 - reach), CFG.hoverReach, reach) + CFG.liftZ * lift, CFG.contactZ, press);
+  const drift = (1 - Math.max(reach, press)) * (IDLE_Z[f] || 0) * Math.sin((hs.t || 0) * (0.9 + 0.35 * FINGERS.indexOf(f)) + FINGERS.indexOf(f) * 2.1 + (hs.cx > 540 ? 0.8 : 2.4));   // a resting finger floats up and down a little
+  const tz = lerp(lerp(CFG.hover + (CFG.idleZ[f] || 0) * (1 - reach) + drift, CFG.hoverReach, reach) + CFG.liftZ * lift, CFG.contactZ, press);
   const wide = clamp((hs.sp / S.kw - 1) / 0.75, 0, 1);
   const ty = thumb ? hs.yKnuckle - (shift || 0) - CFG.thumbAhead * (1 - CFG.thumbWide * wide) + 12 * lift : fs.ty + CFG.playBias;   // a thumb stretched far out plays nearer the hand   // the thumb goes with the hand when the arm moves forward
   return { tx: fs.tx, tY: S.H - ty, tz, press, reach, lift };

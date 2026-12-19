@@ -1,0 +1,147 @@
+name: Blender hands clip
+
+# Renders a stretch of a playing video with the hands made by Blender (see blender-hands.yml and scripts/blender_hands.py): the frames are split into chunks that
+# render in parallel, each chunk becomes a small transparent video, and the last job lays them over the stage picture without hands (with the sound) and writes the clip.
+# Everything it reads and writes lives in the PRIVATE repo's branch "catchy-hands-render" (inputs/<piece>/..., results/<name>/final.mp4).  No artifacts are uploaded.
+# Needs the private-repo token secret (PRIVATE_REPO_TOKEN or GAME_ASSET_TOKEN).  Only run it when the owner asks for a clip.
+on:
+  workflow_dispatch:
+    inputs:
+      piece:
+        description: "folder under inputs/ on the private branch"
+        default: "elise"
+      first:
+        description: "first frame"
+        default: "600"
+      count:
+        description: "number of frames"
+        default: "180"
+      chunk:
+        description: "frames per parallel job"
+        default: "30"
+      samples:
+        description: "Cycles samples per pixel"
+        default: "32"
+      res:
+        description: "size factor of the render (1 = 1080 wide, 1.5 is supersampled)"
+        default: "1.2"
+      bg:
+        description: "the stage picture without hands (mp4 with the sound) under inputs/<piece>/, for these frames"
+        default: "bg_600_780.mp4"
+      name:
+        description: "folder name for the result"
+        default: "clip"
+      extra:
+        description: "extra options for blender_hands.py"
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  PRIVATE_REPO: richid-stack/Game-Asset
+  HAND_UID: eae97cc2a742413cb5338ab942b12c1e
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          first, count, chunk = int("${{ inputs.first }}"), int("${{ inputs.count }}"), int("${{ inputs.chunk }}")
+          parts = [{"a": a, "b": min(a + chunk, first + count)} for a in range(first, first + count, chunk)]
+          print("matrix=" + json.dumps({"include": parts}))
+          PY
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    env:
+      PRIVATE_REPO_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN || secrets.GAME_ASSET_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Blender as a Python package
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libsm6 libxkbcommon0 libegl1 ffmpeg > /dev/null
+          pip install -q bpy==5.3.1 numpy pillow
+      - name: Get the inputs from the private branches
+        run: |
+          set -e
+          [ -n "$PRIVATE_REPO_TOKEN" ] || { echo "no private-repo token secret"; exit 1; }
+          basic=$(printf 'x-access-token:%s' "$PRIVATE_REPO_TOKEN" | base64 -w0)
+          echo "::add-mask::$basic"
+          git -c http.extraheader="AUTHORIZATION: basic $basic" clone -q --depth 1 -b hand-models "https://github.com/$PRIVATE_REPO.git" /tmp/models
+          git -c http.extraheader="AUTHORIZATION: basic $basic" clone -q --depth 1 -b catchy-hands-render "https://github.com/$PRIVATE_REPO.git" /tmp/work
+      - name: Render the frames
+        run: |
+          mkdir -p /tmp/out
+          python -u scripts/blender_hands.py --glb /tmp/models/hands/$HAND_UID/model.glb --poses /tmp/work/inputs/${{ inputs.piece }}/poses \
+            --range ${{ matrix.a }} ${{ matrix.b }} 1 --samples ${{ inputs.samples }} --res ${{ inputs.res }} --out /tmp/out \
+            $( [ -d /tmp/work/inputs/skin ] && echo --skin-dir /tmp/work/inputs/skin ) ${{ inputs.extra }} 2>&1 | grep "^frame \|^done\|Traceback\|Error" | tail -40
+          ls /tmp/out | head -3
+      - name: Make a transparent video of the chunk
+        run: |
+          ffmpeg -v error -framerate 30 -start_number ${{ matrix.a }} -i /tmp/out/hands-%05d.png -c:v libvpx-vp9 -pix_fmt yuva420p -crf 8 -b:v 0 -auto-alt-ref 0 /tmp/out/hands_${{ matrix.a }}_${{ matrix.b }}.webm
+          ls -la /tmp/out/*.webm
+      - name: Put the chunk on the private branch
+        run: |
+          set -e
+          basic=$(printf 'x-access-token:%s' "$PRIVATE_REPO_TOKEN" | base64 -w0)
+          echo "::add-mask::$basic"
+          cd /tmp/work
+          mkdir -p "results/${{ inputs.name }}/parts"
+          cp /tmp/out/*.webm "results/${{ inputs.name }}/parts/"
+          git add -A
+          git -c user.name=hands-render -c user.email=noreply@github.com commit -q -m "chunk ${{ matrix.a }}-${{ matrix.b }} of ${{ inputs.name }}"
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            git -c http.extraheader="AUTHORIZATION: basic $basic" pull -q --rebase origin catchy-hands-render || true
+            if git -c http.extraheader="AUTHORIZATION: basic $basic" push -q origin HEAD:catchy-hands-render; then exit 0; fi
+            sleep $((RANDOM % 15 + 3))
+          done
+          exit 1
+
+  assemble:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      PRIVATE_REPO_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN || secrets.GAME_ASSET_TOKEN }}
+    steps:
+      - name: Tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - name: Lay the hands over the stage and write the clip
+        run: |
+          set -e
+          basic=$(printf 'x-access-token:%s' "$PRIVATE_REPO_TOKEN" | base64 -w0)
+          echo "::add-mask::$basic"
+          git -c http.extraheader="AUTHORIZATION: basic $basic" clone -q --depth 1 -b catchy-hands-render "https://github.com/$PRIVATE_REPO.git" /tmp/work
+          cd /tmp/work
+          ls results/${{ inputs.name }}/parts
+          for f in $(ls results/${{ inputs.name }}/parts/hands_*.webm | sort -t_ -k2 -n); do echo "file '$PWD/$f'"; done > /tmp/list.txt
+          cat /tmp/list.txt
+          ffmpeg -v error -f concat -safe 0 -i /tmp/list.txt -c copy /tmp/hands.webm
+          ffmpeg -v error -i inputs/${{ inputs.piece }}/${{ inputs.bg }} -c:v libvpx-vp9 -i /tmp/hands.webm \
+            -filter_complex "[0:v][1:v]overlay=0:1175:format=auto[v]" -map "[v]" -map 0:a -c:v libx264 -crf 14 -preset medium -pix_fmt yuv420p -c:a copy -movflags +faststart /tmp/final.mp4
+          ls -la /tmp/final.mp4
+          cp /tmp/final.mp4 results/${{ inputs.name }}/final.mp4
+          git add results/${{ inputs.name }}/final.mp4
+          git -c user.name=hands-render -c user.email=noreply@github.com commit -q -m "clip ${{ inputs.name }}"
+          for i in 1 2 3 4 5; do
+            git -c http.extraheader="AUTHORIZATION: basic $basic" pull -q --rebase origin catchy-hands-render || true
+            if git -c http.extraheader="AUTHORIZATION: basic $basic" push -q origin HEAD:catchy-hands-render; then exit 0; fi
+            sleep 5
+          done
+          exit 1

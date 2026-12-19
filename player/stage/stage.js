@@ -187,8 +187,13 @@
 
   // Where one hand is and what each of its fingers is doing at time t. The flat hands are drawn from this, and so are the 3D ones (hands3d.js).
   // For every finger: its knuckle (kx, ky), where its tip is going (tx, ty, before the raising), and how far down (press), raised (lift) and stretched out to its key (reach) it is.
+  const IDLE = {                                   // how a finger rests: its curl (key widths toward the palm), and the size and speed of its slow drift
+    thumb: { curl: 0.10, dx: 0.06, dy: 0.05, w: 0.9 }, index: { curl: 0.16, dx: 0.04, dy: 0.06, w: 1.3 }, middle: { curl: 0.12, dx: 0.04, dy: 0.07, w: 1.1 },
+    ring: { curl: 0.28, dx: 0.05, dy: 0.08, w: 1.6 }, pinky: { curl: 0.42, dx: 0.07, dy: 0.09, w: 1.9 },
+  };
   function handPose(hand, t) {
-    const side = hand.side, cx = hand.cxAt(t), sp = hand.spreadAt(t) * kw, order = hand.order, off = hand.off;
+    const side = hand.side, cx = hand.cxAt(t), order = hand.order, off = hand.off;
+    let sp = hand.spreadAt(t) * kw;
     const yKnuckle = yk + keyLen * 0.74, yRest = yk + keyLen * 0.34, yPress = yk + keyLen * 0.24;
     const out = side === "R" ? -1 : 1;                // the side the thumb is on
     // the note each finger has now (the latest one that has started, or the next one coming up)
@@ -198,12 +203,21 @@
       const prev = cur[n.finger];
       if (!prev || (n.t <= t && n.t > prev.t) || (prev.t > t && n.t < prev.t)) cur[n.finger] = n;
     }
+    // how busy the hand is: 1 while a note is about to be played, held or just released, 0 in a pause.  A hand that has nothing to do lets its fingers fall together and curl.
+    let act = 0;
+    for (const nm in cur) { const n = cur[nm]; act = Math.max(act, smooth((t - (n.t - 0.34)) / 0.2) * (1 - smooth((t - (n.t + Math.min(n.dur, n.relT) + 0.05)) / 0.35))); }
+    const calm = 1 - act;
+    sp = lerp(sp, Math.min(sp, 1.12 * kw), calm);
     const fingers = order.map((name, i) => {
       const slot = i - 2, f = FINGER[name];
       const thumb = name === "thumb";
       const kx = cx + slot * sp * (thumb ? 0.80 : 1), ky = yKnuckle + f.dy * kw;
       const px = cx + off(slot) * sp;                   // where this finger's tip lies when the hand is placed for it
       let tx = px + (thumb ? out * kw * 0.45 : slot * kw * 0.05), ty = yRest + (f.len < 2.5 ? kw * (thumb ? 1.0 : 0.55) : 0), press = 0, lift = 0, reachOut = 0;
+      // a resting finger is never still and never straight: it curls a little (the little finger most) and drifts on its own slow rhythm
+      const idl = IDLE[name], ph = (side === "R" ? 0.7 : 2.9) + i * 1.9;
+      tx += calm * kw * idl.dx * Math.sin(t * idl.w + ph);
+      ty += kw * (calm * idl.curl + (0.35 + 0.65 * calm) * idl.dy * Math.sin(t * idl.w * 0.8 + ph * 1.7));
       const n = cur[name];
       if (n) {
         const nx = xOf(n.key), dist = Math.abs(nx - px), limit = (thumb ? 1.7 : 2.2) * kw;

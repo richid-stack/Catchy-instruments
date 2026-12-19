@@ -41,7 +41,7 @@ ap.add_argument("--tint", default="1,1,1", help="sRGB multiplier for the skin (t
 ap.add_argument("--sss", type=float, default=0.15, help="how much of the skin's light goes in under the surface")
 ap.add_argument("--inspect", action="store_true", help="print what the model contains")
 ap.add_argument("--top", type=int, default=560, help="first picture row (of the stage's 1184) that is rendered")
-ap.add_argument("--sleeve", default="0.17,0.17,0.19", help="sRGB colour of the sleeve")
+ap.add_argument("--sleeve", default="0.07,0.07,0.08", help="sRGB colour of the sleeve")
 ap.add_argument("--res", type=float, default=1.0, help="render size factor (0.5 for quick looks)")
 args = ap.parse_args()
 os.makedirs(args.out, exist_ok=True)
@@ -393,7 +393,7 @@ for n, k in enumerate(todo):
     bpy.ops.render.render(write_still=True)
     if Image:
         im = Image.open(raw).convert("RGBA")
-        im = im.resize((W, round(H - args.top)), Image.LANCZOS)                         # the squeeze back from the wider render
+        im = im.convert("RGBa").resize((W, round(H - args.top)), Image.LANCZOS).convert("RGBA")   # resized with the colour premultiplied, so that the edges get no halo                         # the squeeze back from the wider render
         hands = os.path.join(args.out, f"hands-{k:05d}.png")
         im.save(hands)
         os.remove(raw)
