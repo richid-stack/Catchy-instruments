@@ -37,7 +37,7 @@ ap.add_argument("--samples", type=int, default=64)
 ap.add_argument("--out", default="out")
 ap.add_argument("--bg-dir", default="")
 ap.add_argument("--tint", default="0.60,0.65,0.74", help="sRGB multiplier for the skin (the owner's skin tone)")
-ap.add_argument("--sss", type=float, default=0.45, help="how much of the skin's light goes in under the surface")
+ap.add_argument("--sss", type=float, default=0.22, help="how much of the skin's light goes in under the surface")
 ap.add_argument("--inspect", action="store_true", help="print what the model contains")
 ap.add_argument("--top", type=int, default=560, help="first picture row (of the stage's 1184) that is rendered")
 ap.add_argument("--sleeve", default="0.018,0.018,0.022")
@@ -116,8 +116,8 @@ def skin_material():
             bsdf.inputs[name].default_value = v
     put("Subsurface Weight", args.sss)
     put("Subsurface Radius", (1.0, 0.28, 0.14))
-    put("Subsurface Scale", 1.2 * cm)                                                   # about a centimetre of light spreads under the skin
-    put("Roughness", 0.42)
+    put("Subsurface Scale", 0.35 * cm)                                                  # a few millimetres of light spread under the skin
+    put("Roughness", 0.5)
     put("Metallic", 0.0)
     put("Specular IOR Level", 0.45)
     # the creases and veins are darker in the picture of the skin: let them dip a little
@@ -204,16 +204,18 @@ print(f"wrist: centre {SC.round(3)}, along the arm {SF.round(3)}, half width {RA
 
 
 def sleeve_geometry():
-    rings, seg = 28, 64
-    length = 5.5 * RA * 2.0                                                             # the sleeve reaches back along the forearm
+    rings, seg = 40, 64
+    length = 4.2 * RA * 2.0                                                             # the sleeve reaches back along the forearm
     verts = []
     for i in range(rings + 1):
         u = i / rings
-        centre = SC - SF * (0.10 * RA + u * length)
-        flare = 1.0 + 0.55 * u * u + 0.07 * math.sin(u * 9.0)
+        centre = SC - SF * (0.06 * RA + u * length)
+        # a snug cuff at the wrist that opens up the arm, with a few soft folds
+        grow = 1.0 + 0.62 * (u ** 1.6)
         for j in range(seg):
             a = 2 * math.pi * j / seg
-            verts.append(centre + SS * math.cos(a) * RA * 1.45 * flare + SU * math.sin(a) * RB * 1.7 * flare)
+            fold = 1.0 + 0.05 * u * math.sin(7.0 * u + 3.0 * a) + 0.035 * u * math.sin(2.0 * a + 11.0 * u)
+            verts.append(centre + SS * math.cos(a) * RA * 1.16 * grow * fold + SU * math.sin(a) * RB * 1.45 * grow * fold)
     faces = []
     for i in range(rings):
         for j in range(seg):
@@ -239,6 +241,9 @@ def make_sleeve(tag, mirror):
     ob = bpy.data.objects.new("sleeve_" + tag, me)
     scn.collection.objects.link(ob)
     ob.matrix_world = Fm if mirror else Matrix.Identity(4)
+    sol = ob.modifiers.new("thickness", "SOLIDIFY")
+    sol.thickness = 0.02
+    sol.offset = -1.0
     sub = ob.modifiers.new("subsurf", "SUBSURF")
     sub.levels = sub.render_levels = 1
     # a dark woven fabric
@@ -247,9 +252,9 @@ def make_sleeve(tag, mirror):
     nt = mat.node_tree
     bsdf = nt.nodes["Principled BSDF"]
     col = [lin(float(v)) for v in args.sleeve.split(",")]
-    bsdf.inputs["Base Color"].default_value = (col[0] * 6, col[1] * 6, col[2] * 6, 1)   # sRGB-ish values given; kept dark
+    bsdf.inputs["Base Color"].default_value = (col[0] * 3, col[1] * 3, col[2] * 3, 1)   # dark charcoal
     bsdf.inputs["Roughness"].default_value = 0.85
-    for name, v in (("Sheen Weight", 0.8), ("Sheen Roughness", 0.5)):
+    for name, v in (("Sheen Weight", 0.25), ("Sheen Roughness", 0.6)):
         if name in bsdf.inputs:
             bsdf.inputs[name].default_value = v
     tex = nt.nodes.new("ShaderNodeTexBrick")
