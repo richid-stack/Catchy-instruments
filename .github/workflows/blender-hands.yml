@@ -75,7 +75,7 @@ jobs:
           basic=$(printf 'x-access-token:%s' "$PRIVATE_REPO_TOKEN" | base64 -w0)
           echo "::add-mask::$basic"
           cd /tmp/work
-          git pull -q --rebase -c http.extraheader="AUTHORIZATION: basic $basic" origin catchy-hands-render || true
+          git -c http.extraheader="AUTHORIZATION: basic $basic" pull -q --rebase origin catchy-hands-render || true
           mkdir -p "results/${{ inputs.name }}"
           cp /tmp/out/*.png "results/${{ inputs.name }}/" 2>/dev/null || true
           git add -A

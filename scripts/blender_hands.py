@@ -15,6 +15,7 @@ It runs with the `bpy` package (pip install bpy==5.3.1), nothing else of Blender
 Coordinates: Blender's world is the stage's world divided by the model scale (poses.json "scale"): X right on the picture, Y up the picture, Z up from the keys.
 """
 import argparse
+import itertools
 import json
 import math
 import os
@@ -70,8 +71,7 @@ def import_hand(tag, mirror):
     root = bpy.data.objects.new("hand_" + tag, None)
     scn.collection.objects.link(root)
     # the model's own numbers are the stage's numbers (divided by the scale), so the imported hand is turned back from Blender's z-up
-    F = Matrix.Translation((W / SCALE, 0, 0)) @ Matrix.Scale(-1, 4, (1, 0, 0)) if mirror else Matrix.Identity(4)
-    root.matrix_world = F @ Cg.inverted()
+    root.matrix_world = Matrix.Identity(4)                                                # the turn into the model's frame is worked out below, from where the bones are
     for o in new:
         if o.parent is None or o.parent not in new:
             o.parent = root
@@ -125,6 +125,51 @@ def order(arm, mp):
 
 
 ordL, ordR = order(armL, mapL), order(armR, mapR)
+
+
+def rotations():
+    out = []
+    for perm in itertools.permutations(range(3)):
+        for signs in itertools.product((1, -1), repeat=3):
+            rows = [[0, 0, 0] for _ in range(3)]
+            for r, (c, sg) in enumerate(zip(perm, signs)):
+                rows[r][c] = sg
+            M = Matrix(rows)
+            if M.determinant() > 0:
+                out.append(M.to_4x4())
+    return out
+
+
+# Which turn of the imported hand, and which pose of the stage's model, is the one Blender has?  Compared on the bone heads of the right hand (bones that sit at the origin
+# are the unused control bones and say nothing).
+cand = {}
+for k in meta["rests"]:
+    cand[k] = [Matrix.Translation(v[:3]) @ Quaternion((v[6], v[3], v[4], v[5])).to_matrix().to_4x4() for v in meta["rests"][k]]
+heads = []
+for b in armR.data.bones:
+    i = want.get(norm(b.name))
+    if i is not None and (armR.matrix_world @ b.matrix_local).translation.length > 1e-6:
+        heads.append((i, (armR.matrix_world @ b.matrix_local).translation.copy()))
+best = None
+for k, mats in cand.items():
+    for R in rotations():
+        num = den = 0.0
+        for i, h in heads:
+            c = mats[i].translation
+            num += (R @ h).dot(c); den += c.dot(c)
+        sc = num / den if den > 0 else 1.0
+        errs = [((R @ h) - sc * mats[i].translation).length for i, h in heads if mats[i].translation.length > 1e-6]
+        e = sum(errs) / max(1, len(errs))
+        if best is None or e < best[0]:
+            best = (e, k, R, sc, len(errs))
+    print(f"rest candidate {k}: best so far {best[0]:.5f} ({best[1]})")
+err, REST_NAME, RROT, RSCALE, nerr = best
+if args.rest != "auto":
+    REST_NAME = args.rest
+print(f"hand turned by\n{RROT.to_3x3()}\nrest pose: {REST_NAME}, translation scale {RSCALE:.4f}, mean head error {err:.5f} over {nerr} bones")
+rootR.matrix_world = RROT
+rootL.matrix_world = Matrix.Translation((W / SCALE, 0, 0)) @ Matrix.Scale(-1, 4, (1, 0, 0)) @ RROT
+bpy.context.view_layer.update()
 rest = {}                                                                              # world matrices of the bones at rest
 
 
@@ -142,32 +187,10 @@ def trs(v):
     return Matrix.Translation((x, y, z)) @ Quaternion((qw, qx, qy, qz)).to_matrix().to_4x4()
 
 
-# Which pose of the stage's model is the rest pose of the imported armature?  The three candidates (the animation's first frame, the pose stored in the file,
-# the bind pose) are compared with where Blender put the heads of its rest bones (the right hand sits in the model's own space).
-cand = {k: [trs(v) for v in meta["rests"][k]] for k in meta["rests"]}
-best, best_err = None, 1e9
-for k, mats in cand.items():
-    errs = []
-    for b in armR.data.bones:
-        i = want.get(norm(b.name))
-        if i is not None:
-            errs.append((rest[(armR.name, b.name)].translation - mats[i].translation).length)
-    errs.sort()
-    e = sum(errs) / max(1, len(errs))
-    print(f"rest candidate {k}: bone heads off by {e:.4f} on average (median {errs[len(errs) // 2]:.4f}, worst {errs[-1]:.4f}) of {len(errs)} bones")
-    if e < best_err:
-        best, best_err = k, e
-print("rest pose taken from:", best)
-w = armR.matrix_world
-print("right armature world: location", tuple(round(v, 4) for v in w.to_translation()), "scale", tuple(round(v, 4) for v in w.to_scale()))
-o = armR
-while o is not None:
-    print("  chain:", o.name, o.type, "scale", tuple(round(v, 4) for v in o.matrix_basis.to_scale()), "loc", tuple(round(v, 4) for v in o.matrix_basis.to_translation()))
-    o = o.parent
-for b in [b for b in armR.data.bones if want.get(norm(b.name)) is not None][:8]:
-    i = want[norm(b.name)]
-    print(f"  {b.name}: blender head {tuple(round(v, 3) for v in rest[(armR.name, b.name)].translation)}  " + "  ".join(f"{k} {tuple(round(v, 3) for v in cand[k][i].translation)}" for k in cand))
-REST = cand[args.rest if args.rest != "auto" else best]
+REST = []
+for m in cand[REST_NAME]:
+    m2 = m.copy(); m2.translation = m.translation * RSCALE
+    REST.append(m2)
 Fm = Matrix.Translation((W / SCALE, 0, 0)) @ Matrix.Scale(-1, 4, (1, 0, 0))
 
 
