@@ -76,7 +76,7 @@ print(f"islands: back {back.sum()} px, palm {palm.sum()} px, nails {nails.sum()}
 blur = lambda a, s: ndimage.gaussian_filter(a, s) if ndimage else np.asarray(Image.fromarray((a * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(s))) / 255.0
 mean_l = blur(np.where(mask, lum, lum[mask].mean()), 40)
 rel = np.clip(lum / np.maximum(mean_l, 1e-3), 0.3, 1.8)
-creases = np.clip(rel ** 3.0, 0.25, 1.5)                                                 # dark where the stock picture dips
+creases = np.clip(rel ** 1.7, 0.50, 1.25)                                                 # dark where the stock picture dips
 inner = ndimage.binary_erosion(mask, iterations=7) if ndimage else mask                  # the rim of an island is where the model's seams are: no dark line there
 creases = np.where(inner, creases, 1.0)
 rel = np.where(inner, rel, 1.0)
@@ -101,9 +101,9 @@ alb[palm] = palm_c
 alb[nails] = nail_c
 # the back of the hand is not one colour: the knuckles and fingers are a little darker and greyer, the middle and the tendons a little warmer
 warm = np.clip(blur(rel, 25) - 1, -0.4, 0.4)
-alb *= (1.0 + 0.35 * warm)[..., None]
-alb *= creases[..., None] ** np.array([1.0, 1.15, 1.25])                                 # creases go dark and a little less red
-alb *= (1.0 + 0.07 * grain_map)[..., None]
+alb *= (1.0 + 0.22 * warm)[..., None]
+alb *= creases[..., None] ** np.array([1.0, 1.12, 1.2])                                 # creases go dark and a little less red
+alb *= (1.0 + 0.045 * grain_map)[..., None]
 alb[~mask] = (alb[mask].mean(0))                                                         # the margin: skin colour, so that the picture's filtering does not pull in black
 alb = np.clip(alb, 0, 1)
 Image.fromarray((alb * 255 + 0.5).astype(np.uint8)).save(f"{args.out}/albedo.png")
@@ -115,7 +115,7 @@ rough += 0.12 * (1 - creases).clip(0, 1)                                        
 rough = np.clip(rough, 0.1, 0.9)
 Image.fromarray((rough * 255 + 0.5).astype(np.uint8)).save(f"{args.out}/rough.png")
 
-height = 0.5 + 0.10 * grain_map + 0.9 * (creases - 1.0) * 0.5                            # creases are low, pores are small dips, the skin round them stays level
+height = 0.5 + 0.035 * grain_map + 0.55 * (creases - 1.0) * 0.5                            # creases are low, pores are small dips, the skin round them stays level
 height[nails] = 0.5
 height = np.clip(height, 0, 1)
 Image.fromarray((height * 255 + 0.5).astype(np.uint8)).save(f"{args.out}/detail.png")

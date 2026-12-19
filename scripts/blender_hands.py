@@ -38,7 +38,7 @@ ap.add_argument("--out", default="out")
 ap.add_argument("--bg-dir", default="")
 ap.add_argument("--skin-dir", default="", help="folder with albedo.png, rough.png, detail.png made by scripts/skin_from_photos.py from the owner's photos")
 ap.add_argument("--tint", default="1,1,1", help="sRGB multiplier for the skin (the owner's skin tone)")
-ap.add_argument("--sss", type=float, default=0.22, help="how much of the skin's light goes in under the surface")
+ap.add_argument("--sss", type=float, default=0.15, help="how much of the skin's light goes in under the surface")
 ap.add_argument("--inspect", action="store_true", help="print what the model contains")
 ap.add_argument("--top", type=int, default=560, help="first picture row (of the stage's 1184) that is rendered")
 ap.add_argument("--sleeve", default="0.13,0.13,0.15", help="sRGB colour of the sleeve")
@@ -127,8 +127,8 @@ def skin_material():
     put("Subsurface Radius", (1.0, 0.35, 0.22))
     put("Subsurface Scale", 0.25 * cm)                                                  # a couple of millimetres of light spread under the skin
     put("Metallic", 0.0)
-    put("Specular IOR Level", 0.5)
-    put("Coat Weight", 0.07)                                                            # the thin oily layer: a soft glint on the knuckles
+    put("Specular IOR Level", 0.38)
+    put("Coat Weight", 0.0)                                                            # the thin oily layer: a soft glint on the knuckles
     put("Coat Roughness", 0.32)
     if have:
         rough = image(os.path.join(skin_dir, "rough.png"), False)
@@ -141,8 +141,8 @@ def skin_material():
         nt.links.new(tex.outputs["Color"], bw.inputs[0])
         src_h = bw.outputs[0]
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.8
-    bump.inputs["Distance"].default_value = 0.0045                                      # about half a millimetre from the bottom of a crease to the top
+    bump.inputs["Strength"].default_value = 0.5
+    bump.inputs["Distance"].default_value = 0.004                                      # about half a millimetre from the bottom of a crease to the top
     nt.links.new(src_h, bump.inputs["Height"])
     nt.links.new(bump.outputs[0], bsdf.inputs["Normal"])
     return mat
@@ -312,7 +312,7 @@ world = bpy.data.worlds.new("room")
 world.use_nodes = True
 bg = world.node_tree.nodes["Background"]
 bg.inputs["Color"].default_value = (0.40, 0.42, 0.48, 1)
-bg.inputs["Strength"].default_value = 0.45
+bg.inputs["Strength"].default_value = 0.30
 scn.world = world
 
 
