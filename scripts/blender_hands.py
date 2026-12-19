@@ -150,6 +150,11 @@ for b in armR.data.bones:
     i = want.get(norm(b.name))
     if i is not None and (armR.matrix_world @ b.matrix_local).translation.length > 1e-6:
         heads.append((i, (armR.matrix_world @ b.matrix_local).translation.copy()))
+if args.inspect:
+    for b in armR.data.bones:
+        i = want.get(norm(b.name))
+        if i is not None:
+            print(f"  {b.name:24s} head_local {tuple(round(v, 3) for v in b.head_local)}  world {tuple(round(v, 3) for v in (armR.matrix_world @ b.matrix_local).translation)}  anim {tuple(round(v, 3) for v in cand['anim'][i].translation)}  file {tuple(round(v, 3) for v in cand['file'][i].translation)}  bind {tuple(round(v, 3) for v in cand['bind'][i].translation)}")
 best = None
 for k, mats in cand.items():
     for R in rotations():
