@@ -63,12 +63,9 @@ def import_hand(tag, mirror):
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=args.glb)
     new = [o for o in bpy.data.objects if o not in before]
-    for o in [o for o in new if o.type in ("LIGHT", "CAMERA")]:
+    for o in [o for o in new if o.type in ("LIGHT", "CAMERA") or (o.type == "MESH" and "icosphere" in o.name.lower())]:   # lights, cameras and a helper ball come with the model
         bpy.data.objects.remove(o, do_unlink=True)
-    new = [o for o in new if o.name in bpy.data.objects]
-    for o in [o for o in new if o.type == "MESH" and "icosphere" in o.name.lower()]:     # a small helper ball that comes with the model
-        bpy.data.objects.remove(o, do_unlink=True)
-    new = [o for o in new if o.name in bpy.data.objects]
+    new = [o for o in bpy.data.objects if o not in before]
     root = bpy.data.objects.new("hand_" + tag, None)
     scn.collection.objects.link(root)
     # the model's own numbers are the stage's numbers (divided by the scale), so the imported hand is turned back from Blender's z-up
