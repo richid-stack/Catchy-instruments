@@ -41,7 +41,7 @@ ap.add_argument("--tint", default="1,1,1", help="sRGB multiplier for the skin (t
 ap.add_argument("--sss", type=float, default=0.15, help="how much of the skin's light goes in under the surface")
 ap.add_argument("--inspect", action="store_true", help="print what the model contains")
 ap.add_argument("--top", type=int, default=560, help="first picture row (of the stage's 1184) that is rendered")
-ap.add_argument("--sleeve", default="0.13,0.13,0.15", help="sRGB colour of the sleeve")
+ap.add_argument("--sleeve", default="0.17,0.17,0.19", help="sRGB colour of the sleeve")
 ap.add_argument("--res", type=float, default=1.0, help="render size factor (0.5 for quick looks)")
 args = ap.parse_args()
 os.makedirs(args.out, exist_ok=True)
@@ -127,7 +127,7 @@ def skin_material():
     put("Subsurface Radius", (1.0, 0.35, 0.22))
     put("Subsurface Scale", 0.25 * cm)                                                  # a couple of millimetres of light spread under the skin
     put("Metallic", 0.0)
-    put("Specular IOR Level", 0.38)
+    put("Specular IOR Level", 0.25)
     put("Coat Weight", 0.0)                                                            # the thin oily layer: a soft glint on the knuckles
     put("Coat Roughness", 0.32)
     if have:
@@ -266,7 +266,9 @@ def make_sleeve(tag, mirror):
     bsdf = nt.nodes["Principled BSDF"]
     col = [lin(float(v)) for v in args.sleeve.split(",")]
     bsdf.inputs["Base Color"].default_value = (col[0], col[1], col[2], 1)
-    bsdf.inputs["Roughness"].default_value = 0.85
+    bsdf.inputs["Roughness"].default_value = 0.9
+    if "Specular IOR Level" in bsdf.inputs:
+        bsdf.inputs["Specular IOR Level"].default_value = 0.12
     for name, v in (("Sheen Weight", 0.06), ("Sheen Roughness", 0.6)):
         if name in bsdf.inputs:
             bsdf.inputs[name].default_value = v
@@ -312,7 +314,7 @@ world = bpy.data.worlds.new("room")
 world.use_nodes = True
 bg = world.node_tree.nodes["Background"]
 bg.inputs["Color"].default_value = (0.40, 0.42, 0.48, 1)
-bg.inputs["Strength"].default_value = 0.30
+bg.inputs["Strength"].default_value = 0.22
 scn.world = world
 
 
