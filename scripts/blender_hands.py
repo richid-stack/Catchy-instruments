@@ -127,7 +127,7 @@ def skin_material():
     put("Subsurface Radius", (1.0, 0.35, 0.22))
     put("Subsurface Scale", 0.25 * cm)                                                  # a couple of millimetres of light spread under the skin
     put("Metallic", 0.0)
-    put("Specular IOR Level", 0.3)
+    put("Specular IOR Level", 0.4)
     put("Coat Weight", 0.0)                                                            # the thin oily layer: a soft glint on the knuckles
     put("Coat Roughness", 0.32)
     if have:
@@ -222,13 +222,13 @@ def sleeve_geometry():
     verts = []
     for i in range(rings + 1):
         u = i / rings
-        centre = SC - SF * (0.06 * RA + u * length)
+        centre = SC + SF * (0.30 * RA) - SF * (u * length)
         # a snug cuff at the wrist that opens up the arm, with a few soft folds
         grow = 1.0 + 0.62 * (u ** 1.6)
         for j in range(seg):
             a = 2 * math.pi * j / seg
             fold = 1.0 + 0.10 * u * math.sin(9.0 * u + 3.0 * a) + 0.06 * u * math.sin(2.0 * a + 13.0 * u) + 0.03 * math.sin(5.0 * a + 4.0 * u)
-            verts.append(centre + SS * math.cos(a) * RA * 1.16 * grow * fold + SU * math.sin(a) * RB * 1.45 * grow * fold)
+            verts.append(centre + SS * math.cos(a) * RA * 1.55 * grow * fold + SU * math.sin(a) * RB * 2.1 * grow * fold)
     faces = []
     for i in range(rings):
         for j in range(seg):
@@ -314,7 +314,7 @@ world = bpy.data.worlds.new("room")
 world.use_nodes = True
 bg = world.node_tree.nodes["Background"]
 bg.inputs["Color"].default_value = (0.40, 0.42, 0.48, 1)
-bg.inputs["Strength"].default_value = 0.40
+bg.inputs["Strength"].default_value = 0.26
 scn.world = world
 
 
@@ -328,7 +328,7 @@ def sun(name, direction, energy, colour, angle):
     return ob
 
 
-sun("key", (0.30, 0.40, -0.87), 3.0, (1.0, 0.98, 0.95), 32)                               # the stage's key light: from the left, near the player, high
+sun("key", (0.30, 0.40, -0.87), 4.6, (1.0, 0.97, 0.92), 18)                               # the stage's key light: from the left, near the player, high
 sun("rim", (-0.7, -0.7, -0.4), 1.6, (0.85, 0.9, 1.0), 10)
 
 th = math.atan(SHEAR)
