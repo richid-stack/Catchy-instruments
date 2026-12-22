@@ -1,0 +1,53 @@
+name: Blender scan look
+
+# A look test of one high-detail hand scan (scripts/blender_scan_look.py). Reads and writes only the PRIVATE repo; no artifacts.
+on:
+  workflow_dispatch:
+    inputs:
+      uid:
+        description: "model id on the private branch hand-models"
+        default: "145bf7391dab43f28914215f8adf6e32"
+      name:
+        description: "folder name for the result"
+        default: "scan1"
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      PRIVATE_REPO: richid-stack/Game-Asset
+      PRIVATE_REPO_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN || secrets.GAME_ASSET_TOKEN }}
+      HAND_UID: ${{ inputs.uid }}
+      NAME: ${{ inputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Blender as a Python package
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libsm6 libxkbcommon0 libegl1 > /dev/null
+          pip install -q bpy==5.3.1 numpy
+      - name: Render and save on the private branch
+        run: |
+          set -e
+          basic=$(printf 'x-access-token:%s' "$PRIVATE_REPO_TOKEN" | base64 -w0)
+          echo "::add-mask::$basic"
+          auth="http.extraheader=AUTHORIZATION: basic $basic"
+          git -c "$auth" clone -q --depth 1 -b hand-models "https://github.com/$PRIVATE_REPO.git" /tmp/models
+          git -c "$auth" clone -q --depth 1 -b catchy-hands-render "https://github.com/$PRIVATE_REPO.git" /tmp/work
+          mkdir -p "/tmp/work/results/$NAME"
+          python -u scripts/blender_scan_look.py "/tmp/models/hands/$HAND_UID/model.glb" "/tmp/work/results/$NAME" | grep "^vertices\|Error\|Traceback" || true
+          test -f "/tmp/work/results/$NAME/scan_a.png"
+          cd /tmp/work
+          git config user.name hands-render
+          git config user.email noreply@github.com
+          git add -A
+          git commit -q -m "scan look $NAME"
+          git -c "$auth" pull -q --rebase origin catchy-hands-render
+          git -c "$auth" push -q origin HEAD:catchy-hands-render
